@@ -32,47 +32,11 @@ import { getStoreTimezone } from "@/utils/date-timezone";
 import { isOrderPaid } from "@/utils/orderPaid";
 import { formatPaymentMethod } from "@/utils/payment-method";
 
-// Helpers para URLs universais do Google Maps e Waze para celular
-export function buildGoogleMapsRouteUrl(
-  origin: { lat: number; lng: number } | null,
-  orders: { lat: number; lng: number }[],
-  returnToStore = false
-): string {
-  if (!orders || orders.length === 0) return "";
-
-  const start = origin ? `${origin.lat},${origin.lng}` : `${orders[0].lat},${orders[0].lng}`;
-  const stops = origin ? orders : orders.slice(1);
-
-  if (stops.length === 0) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${start}&travelmode=driving`;
-  }
-
-  let destination: string;
-  let waypoints: string[];
-
-  if (returnToStore && origin) {
-    destination = `${origin.lat},${origin.lng}`;
-    waypoints = stops.map((s) => `${s.lat},${s.lng}`);
-  } else {
-    const lastStop = stops[stops.length - 1];
-    destination = `${lastStop.lat},${lastStop.lng}`;
-    waypoints = stops.slice(0, -1).map((s) => `${s.lat},${s.lng}`);
-  }
-
-  let url = `https://www.google.com/maps/dir/?api=1&origin=${start}&destination=${destination}&travelmode=driving`;
-  if (waypoints.length > 0) {
-    url += `&waypoints=${waypoints.map((wp) => encodeURIComponent(wp)).join("%7C")}`;
-  }
-  return url;
-}
-
-export function buildSingleStopMapsUrl(lat: number, lng: number): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
-}
-
-export function buildSingleStopWazeUrl(lat: number, lng: number): string {
-  return `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
-}
+import {
+  buildSingleStopMapsUrl,
+  buildSingleStopWazeUrl,
+  buildGoogleMapsRouteChunks,
+} from "@/utils/delivery-maps-links";
 
 export function sortOrdersByProximity(
   orders: any[],
@@ -113,7 +77,7 @@ const defaultCenter = {
 };
 
 // Simple Geocoding cache to avoid hitting limits
-const geocodeCache: Record<string, google.maps.LatLngLiteral> = {};
+const geocodeCache: Record<string, Coords> = {};
 
 type RouteGroup = {
   id: number;
@@ -161,9 +125,16 @@ export default function DeliveryMapPage() {
   });
 
   const registerFeeMutation = useMutation({
-    mutationFn: (data: { courierId: string; amount: number; description: string; orderIds?: string[] }) => couriersService.registerFee(data),
-    onSuccess: () => {
-      toast.success("Taxa registrada para o motoboy!");
+    mutationFn: (data: {
+      courierId: string;
+      amount: number;
+      description: string;
+      orderIds?: string[];
+      returnToStore?: boolean;
+      routeMetadata?: any;
+    }) => couriersService.registerFee(data),
+    onSuccess: (savedTx: any) => {
+      toast.success("Taxa registrada e rota criada!");
       if (sendRouteModal.routeId) {
         setRoutes((prev) => prev.filter((r) => r.id !== sendRouteModal.routeId));
       }
@@ -171,6 +142,7 @@ export default function DeliveryMapPage() {
       setDeliveryFee("");
       setSelectedCourierId("");
       queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["courier-route"] });
     },
     onError: () => toast.error("Erro ao registrar taxa")
   });
@@ -259,7 +231,7 @@ export default function DeliveryMapPage() {
 
       for (const order of activeOrders) {
         if (!isMounted) break;
-        const addressStr = `${order.street}, ${order.number} - ${order.neighborhood}, ${order.city} - ${order.state}, ${order.cep}`;
+        const addressStr = `${order.street}, ${order.number} - ${order.neighborhood}, ${order.city} - ${order.state}, ${order.cep}, Brasil`;
 
         if (geocodeCache[addressStr]) {
           newCoords[order.id] = geocodeCache[addressStr];
@@ -268,18 +240,33 @@ export default function DeliveryMapPage() {
 
         try {
           const result = await new Promise<google.maps.GeocoderResult[]>((resolve, reject) => {
-            geocoder.geocode({ address: addressStr }, (results, status) => {
-              if (status === "OK" && results) {
-                resolve(results);
-              } else {
-                reject(status);
+            geocoder.geocode(
+              {
+                address: addressStr,
+                componentRestrictions: { country: "BR" },
+                region: "BR",
+              },
+              (results, status) => {
+                if (status === "OK" && results) {
+                  resolve(results);
+                } else {
+                  reject(status);
+                }
               }
-            });
+            );
           });
 
           if (result && result.length > 0) {
-            const location = result[0].geometry.location;
-            const found = { lat: location.lat(), lng: location.lng() };
+            const first = result[0];
+            const location = first.geometry.location;
+            const precision = first.geometry.location_type as any;
+            const placeId = first.place_id || null;
+            const found: Coords = {
+              lat: location.lat(),
+              lng: location.lng(),
+              placeId,
+              precision,
+            };
             geocodeCache[addressStr] = found;
             newCoords[order.id] = found;
           }
@@ -343,24 +330,37 @@ export default function DeliveryMapPage() {
     } else if (settings.cep) {
       addressStr = settings.cep;
     } else if (settings.city) {
-      addressStr = `${settings.city} - ${settings.state || "BR"}`;
+      addressStr = `${settings.city} - ${settings.state || "SP"}, Brasil`;
     } else {
       return;
     }
 
     if (geocodeCache[addressStr]) {
-      setStoreLocation(geocodeCache[addressStr]);
+      setStoreLocation({ lat: geocodeCache[addressStr].lat, lng: geocodeCache[addressStr].lng });
       return;
     }
 
     const geocoder = new window.google.maps.Geocoder();
-    geocoder.geocode({ address: addressStr }, (results, status) => {
-      if (status === "OK" && results && results.length > 0) {
-        const coords = { lat: results[0].geometry.location.lat(), lng: results[0].geometry.location.lng() };
-        geocodeCache[addressStr] = coords;
-        setStoreLocation(coords);
+    geocoder.geocode(
+      {
+        address: addressStr,
+        componentRestrictions: { country: "BR" },
+        region: "BR",
+      },
+      (results, status) => {
+        if (status === "OK" && results && results.length > 0) {
+          const first = results[0];
+          const coords: Coords = {
+            lat: first.geometry.location.lat(),
+            lng: first.geometry.location.lng(),
+            placeId: first.place_id || null,
+            precision: first.geometry.location_type as any,
+          };
+          geocodeCache[addressStr] = coords;
+          setStoreLocation({ lat: coords.lat, lng: coords.lng });
+        }
       }
-    });
+    );
   }, [settings, window.__googleMapsLoaded]);
 
   const routedOrderIds = useMemo(() => new Set(routes.flatMap(r => r.optimizedOrders.map(o => o.id))), [routes]);
@@ -399,9 +399,9 @@ export default function DeliveryMapPage() {
   });
 
   const routeInfoByTx = useMemo(() => {
-    const map: Record<string, { orders: { status?: string }[]; courierName: string | null }> = {};
+    const map: Record<string, { orders: { id: string; orderNumber: number; status?: string }[]; courierName: string | null; publicToken?: string | null; routeMetadata?: any }> = {};
     (routeRows ?? []).forEach((r) => {
-      map[r.id] = { orders: r.orders, courierName: r.courierName };
+      map[r.id] = { orders: r.orders, courierName: r.courierName, publicToken: r.publicToken, routeMetadata: r.routeMetadata };
     });
     return map;
   }, [routeRows]);
@@ -429,6 +429,8 @@ export default function DeliveryMapPage() {
         orders,
         cancelled,
         analysis,
+        publicToken: info?.publicToken || null,
+        routeMetadata: info?.routeMetadata || null,
         courierName:
           info?.courierName ||
           (orders[0] as any)?.courier?.name ||
@@ -896,39 +898,73 @@ export default function DeliveryMapPage() {
                             return;
                           }
                           
-                          const sortedOrders = sortOrdersByProximity(ar.orders, storeLocation);
+                          // Respeita a ordem salva em routeMetadata.orderIds se existir, senão usa ordenação
+                          const savedOrderIds: string[] = ar.routeMetadata?.orderIds || [];
+                          let sortedOrders = [...ar.orders];
+                          if (savedOrderIds.length > 0) {
+                            const orderMap = new Map(ar.orders.map(o => [o.id, o]));
+                            const ordered: any[] = [];
+                            savedOrderIds.forEach(id => {
+                              const found = orderMap.get(id);
+                              if (found) {
+                                ordered.push(found);
+                                orderMap.delete(id);
+                              }
+                            });
+                            orderMap.forEach(o => ordered.push(o));
+                            sortedOrders = ordered;
+                          } else {
+                            sortedOrders = sortOrdersByProximity(ar.orders, storeLocation);
+                          }
+
+                          const routeUrl = ar.publicToken ? `${window.location.origin}/rota/${ar.publicToken}` : "";
 
                           let wppText = `*ROTA DE ENTREGAS (Reenvio)*\n`;
                           wppText += `Motoboy: ${courier.name}\n`;
-                          wppText += `Total de Entregas: ${sortedOrders.length}\n\n`;
+                          wppText += `Total de Entregas: ${sortedOrders.length} paradas\n`;
 
-                          sortedOrders.forEach((o: any, i: number) => {
-                            wppText += `*PARADA ${i + 1} - ${String.fromCharCode(65 + i)}*\n`;
-                            wppText += `- Pedido: #${o.orderNumber}\n`;
-                            wppText += `- Cliente: ${o.customerName}\n`;
-                            if (o.customerPhone) {
-                              wppText += `- Fone: ${o.customerPhone}\n`;
-                            }
-                            wppText += `- Endereço: ${o.street}, ${o.number}${o.complement ? ` (${o.complement})` : ''} - ${o.neighborhood}, ${o.city}\n`;
-                            
-                            const isPaid = o.paymentStatus === 'PAID';
-                            const paymentLabel = formatPaymentMethod(o.paymentMethod);
-                            wppText += `- Pagamento: ${isPaid ? 'PAGO' : paymentLabel}\n`;
-                            if (!isPaid) {
-                              wppText += `- Valor a cobrar: R$ ${Number(o.totalOrder).toFixed(2).replace('.', ',')}\n`;
-                              const change = o.changeAmount || (o as any).changeAmount;
-                              const amountProvided = o.amountProvided || (o as any).amountProvided;
-                              if ((o.paymentMethod?.toLowerCase() === 'cash' || o.paymentMethod?.toLowerCase() === 'dinheiro') && change > 0) {
-                                wppText += `  *Levar troco:* R$ ${Number(change).toFixed(2).replace('.', ',')} (Cliente dará R$ ${Number(amountProvided).toFixed(2).replace('.', ',')})\n`;
+                          let totalCobrar = 0;
+                          let totalTroco = 0;
+                          let countDinheiro = 0;
+                          let countMaquininha = 0;
+
+                          sortedOrders.forEach((o: any) => {
+                            if (o.paymentStatus !== "PAID") {
+                              totalCobrar += Number(o.totalOrder) || 0;
+                              const method = (o.paymentMethod || "").toLowerCase();
+                              if (method === "cash" || method === "dinheiro") {
+                                countDinheiro++;
+                                const change = Number((o as any).changeAmount) || 0;
+                                if (change > 0) totalTroco += change;
+                              } else {
+                                countMaquininha++;
                               }
                             }
-                            wppText += `- GPS Maps: ${buildSingleStopMapsUrl(o.lat, o.lng)}\n`;
-                            wppText += `- GPS Waze: ${buildSingleStopWazeUrl(o.lat, o.lng)}\n\n`;
                           });
 
-                          const assignedHasCollection = sortedOrders.some((o: any) => !isOrderPaid(o));
-                          const mapsUrl = buildGoogleMapsRouteUrl(storeLocation, sortedOrders, assignedHasCollection);
-                          wppText += `*LINK DA ROTA COMPLETA NO MAPS:*\n${mapsUrl}\n`;
+                          if (totalCobrar > 0) {
+                            wppText += `Cobrar na Rua: R$ ${totalCobrar.toFixed(2).replace('.', ',')}`;
+                            const formas: string[] = [];
+                            if (countDinheiro > 0) formas.push(`${countDinheiro} dinheiro`);
+                            if (countMaquininha > 0) formas.push(`${countMaquininha} maquininha`);
+                            if (formas.length > 0) wppText += ` (${formas.join(' · ')})`;
+                            wppText += `\n`;
+                          }
+                          if (totalTroco > 0) {
+                            wppText += `Troco a Levar: R$ ${totalTroco.toFixed(2).replace('.', ',')}\n`;
+                          }
+
+                          if (routeUrl) {
+                            wppText += `\n*Abrir rota completa:*\n${routeUrl}\n`;
+                          } else {
+                            // Fallback se não tiver publicToken antigo
+                            sortedOrders.forEach((o: any, i: number) => {
+                              wppText += `\n*PARADA ${i + 1} - ${String.fromCharCode(65 + i)}*\n`;
+                              wppText += `- Pedido: #${o.orderNumber}\n`;
+                              wppText += `- Cliente: ${o.customerName}\n`;
+                              wppText += `- Endereço: ${o.street}, ${o.number} - ${o.neighborhood}, ${o.city}\n`;
+                            });
+                          }
 
                           openWhatsApp(courier.phone, wppText);
                         }}>
@@ -1135,15 +1171,46 @@ export default function DeliveryMapPage() {
 
           {availableMarkers.map((marker) => {
             const isSelected = selectedOrderIds.has(marker.id);
+            const isApproximate = marker.precision === "APPROXIMATE" && !marker.manual;
             return (
               <Marker
                 key={marker.id}
                 position={{ lat: marker.lat, lng: marker.lng }}
+                draggable={true}
+                onDragEnd={(e) => {
+                  if (e.latLng) {
+                    const newLat = e.latLng.lat();
+                    const newLng = e.latLng.lng();
+                    setCoords((prev) => ({
+                      ...prev,
+                      [marker.id]: {
+                        ...prev[marker.id],
+                        lat: newLat,
+                        lng: newLng,
+                        manual: true,
+                        precision: "MANUAL",
+                      },
+                    }));
+                    toast.success(`Localização ajustada manualmente para o pedido #${marker.orderNumber}`);
+                  }
+                }}
                 onClick={() => setSelectedMarker(marker)}
                 opacity={isSelected ? 1 : 0.85}
+                icon={
+                  isApproximate
+                    ? {
+                        path: window.google?.maps?.SymbolPath?.BACKWARD_CLOSED_ARROW || 0,
+                        scale: 6,
+                        fillColor: "#eab308",
+                        fillOpacity: 1,
+                        strokeColor: "#854d0e",
+                        strokeWeight: 1.5,
+                      }
+                    : undefined
+                }
                 label={{
                   text: marker.orderNumber.toString(),
-                  color: isSelected ? "white" : "#ffe4e6", // a faint white/pink to contrast the red pin
+                  color: isApproximate ? "#713f12" : isSelected ? "white" : "#ffe4e6",
                   fontWeight: "bold",
                   fontSize: "12px",
                 }}
@@ -1160,10 +1227,20 @@ export default function DeliveryMapPage() {
                 <div className="font-bold text-sm mb-1">Pedido #{selectedMarker.orderNumber}</div>
                 <div className="text-xs mb-1 font-semibold">{selectedMarker.customerName}</div>
                 <div className="text-[10px] uppercase font-bold text-slate-500 mb-1">Pagamento: {formatPaymentMethod(selectedMarker.paymentMethod)}</div>
-                <div className="text-xs text-slate-500 mb-3 leading-snug">
+                <div className="text-xs text-slate-500 mb-2 leading-snug">
                   {selectedMarker.street}, {selectedMarker.number}<br/>
                   {selectedMarker.neighborhood} - {selectedMarker.city}
                 </div>
+                {selectedMarker.precision === "APPROXIMATE" && !selectedMarker.manual && (
+                  <div className="text-[10px] bg-amber-50 text-amber-800 p-1 rounded font-semibold mb-2 border border-amber-200">
+                    Localização aproximada. Você pode arrastar o pino no mapa para ajustar.
+                  </div>
+                )}
+                {selectedMarker.manual && (
+                  <div className="text-[10px] bg-emerald-50 text-emerald-800 p-1 rounded font-semibold mb-2 border border-emerald-200">
+                    Posição ajustada manualmente no mapa.
+                  </div>
+                )}
                 <Button 
                   size="sm" 
                   className="w-full h-8 text-xs font-bold" 
@@ -1230,59 +1307,86 @@ export default function DeliveryMapPage() {
                 const courier = couriers?.find(c => c.id === selectedCourierId);
                 if (!courier) return;
 
-                // 1. Generate text and open WhatsApp
-                let wppText = `*ROTA DE ENTREGAS*\n`;
-                wppText += `Motoboy: ${courier.name}\n`;
-                wppText += `Total de Entregas: ${route.optimizedOrders.length}\n`;
-                if (deliveryFee) {
-                  wppText += `Valor da Corrida: R$ ${Number(deliveryFee).toFixed(2).replace('.', ',')}\n`;
-                }
-                wppText += `\n`;
+                // Montar resumo enxuto para WhatsApp
+                const totalStops = route.optimizedOrders.length;
+                let totalCobrar = 0;
+                let totalTroco = 0;
+                let countDinheiro = 0;
+                let countMaquininha = 0;
 
-                route.optimizedOrders.forEach((o, i) => {
-                  wppText += `*PARADA ${i + 1} - ${String.fromCharCode(65 + i)}*\n`;
-                  wppText += `- Pedido: #${o.orderNumber}\n`;
-                  const orderCreatedAt = new Date(o.createdAt);
-                  if (!Number.isNaN(orderCreatedAt.getTime())) {
-                    const createdAtLocal = new Intl.DateTimeFormat("pt-BR", {
-                      timeZone: storeTimezone,
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    }).format(orderCreatedAt);
-                    wppText += `- Recebido em: ${createdAtLocal} (${storeTimezone})\n`;
-                  }
-                  wppText += `- Cliente: ${o.customerName}\n`;
-                  if (o.customerPhone) {
-                    wppText += `- Fone: ${o.customerPhone}\n`;
-                  }
-                  wppText += `- Endereço: ${o.street}, ${o.number}${o.complement ? ` (${o.complement})` : ''} - ${o.neighborhood}, ${o.city}\n`;
-                  
-                  const isPaid = o.paymentStatus === 'PAID';
-                  const paymentLabel = formatPaymentMethod(o.paymentMethod);
-                  wppText += `- Pagamento: ${isPaid ? 'PAGO' : paymentLabel}\n`;
-                  if (!isPaid) {
-                    wppText += `- *Cobrar do cliente:* R$ ${Number(o.totalOrder).toFixed(2).replace('.', ',')}\n`;
-                    const change = (o as any).changeAmount;
-                    const amountProvided = (o as any).amountProvided;
-                    if ((o.paymentMethod?.toLowerCase() === 'cash' || o.paymentMethod?.toLowerCase() === 'dinheiro') && change > 0) {
-                      wppText += `  *Levar troco:* R$ ${Number(change).toFixed(2).replace('.', ',')} (Cliente dará R$ ${Number(amountProvided).toFixed(2).replace('.', ',')})\n`;
+                route.optimizedOrders.forEach((o) => {
+                  if (o.paymentStatus !== "PAID") {
+                    totalCobrar += Number(o.totalOrder) || 0;
+                    const method = (o.paymentMethod || "").toLowerCase();
+                    if (method === "cash" || method === "dinheiro") {
+                      countDinheiro++;
+                      const change = Number((o as any).changeAmount) || 0;
+                      if (change > 0) totalTroco += change;
+                    } else {
+                      countMaquininha++;
                     }
                   }
-                  wppText += `- GPS Maps: ${buildSingleStopMapsUrl(o.lat, o.lng)}\n`;
-                  wppText += `- GPS Waze: ${buildSingleStopWazeUrl(o.lat, o.lng)}\n\n`;
                 });
 
-                const mapsUrl = buildGoogleMapsRouteUrl(storeLocation, route.optimizedOrders, route.returnToStore ?? false);
-                wppText += `*LINK DA ROTA COMPLETA NO MAPS:*\n${mapsUrl}\n`;
+                // Coletar coordenadas salvas de cada parada para persistir
+                const stopsCoordinates: Record<string, any> = {};
+                route.optimizedOrders.forEach((o) => {
+                  const c = coords[o.id];
+                  if (c) {
+                    stopsCoordinates[o.id] = {
+                      lat: c.lat,
+                      lng: c.lng,
+                      placeId: c.placeId || null,
+                      precision: c.precision || "APPROXIMATE",
+                      manual: !!c.manual,
+                    };
+                  }
+                });
+                if (storeLocation) {
+                  stopsCoordinates["__store__"] = {
+                    lat: storeLocation.lat,
+                    lng: storeLocation.lng,
+                  };
+                }
 
-                openWhatsApp(courier.phone, wppText);
-
-                // 2. Register Fee in Backend
+                // 2. Registrar no Backend e depois abrir WhatsApp com o publicToken retornado
                 registerFeeMutation.mutate({
                   courierId: selectedCourierId,
                   amount: parseFloat(deliveryFee.replace(',', '.')),
                   description: `Taxa Rota ${route.id} (${route.optimizedOrders.length} paradas)`,
-                  orderIds: route.optimizedOrders.map(o => o.id)
+                  orderIds: route.optimizedOrders.map(o => o.id),
+                  returnToStore: !!(route.returnToStore ?? customReturnToStore ?? hasCollectionRequired),
+                  routeMetadata: {
+                    stopsCoordinates,
+                  },
+                }, {
+                  onSuccess: (savedTx: any) => {
+                    const token = savedTx?.publicToken;
+                    const routeUrl = token ? `${window.location.origin}/rota/${token}` : "";
+
+                    let wppText = `*ROTA DE ENTREGAS*\n`;
+                    wppText += `Motoboy: ${courier.name}\n`;
+                    wppText += `Total de Entregas: ${totalStops} paradas\n`;
+                    if (deliveryFee) {
+                      wppText += `Taxa da Corrida: R$ ${Number(deliveryFee).toFixed(2).replace('.', ',')}\n`;
+                    }
+                    if (totalCobrar > 0) {
+                      wppText += `Cobrar na Rua: R$ ${totalCobrar.toFixed(2).replace('.', ',')}`;
+                      const formas: string[] = [];
+                      if (countDinheiro > 0) formas.push(`${countDinheiro} dinheiro`);
+                      if (countMaquininha > 0) formas.push(`${countMaquininha} maquininha`);
+                      if (formas.length > 0) wppText += ` (${formas.join(' · ')})`;
+                      wppText += `\n`;
+                    }
+                    if (totalTroco > 0) {
+                      wppText += `Troco a Levar: R$ ${totalTroco.toFixed(2).replace('.', ',')}\n`;
+                    }
+                    if (routeUrl) {
+                      wppText += `\n*Abrir rota completa:*\n${routeUrl}\n`;
+                    }
+
+                    openWhatsApp(courier.phone, wppText);
+                  }
                 });
               }}
             >

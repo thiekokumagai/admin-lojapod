@@ -38,6 +38,8 @@ export interface Courier {
 export interface CourierRoute {
   id: string;
   amount: number;
+  publicToken?: string | null;
+  routeMetadata?: any;
   courierId: string | null;
   courierName: string | null;
   orders: { id: string; orderNumber: number; status: string }[];
@@ -65,10 +67,29 @@ export const couriersService = {
     return response.json();
   },
 
-  registerFee: async (data: { courierId: string; amount: number; description: string; orderIds?: string[] }) => {
+  registerFee: async (data: {
+    courierId: string;
+    amount: number;
+    description: string;
+    orderIds?: string[];
+    returnToStore?: boolean;
+    routeMetadata?: any;
+  }) => {
     const response = await apiFetch('/couriers/fee', {
       method: 'POST',
       body: JSON.stringify(data),
+    });
+    return response.json();
+  },
+
+  getPublicRoute: async (token: string) => {
+    const response = await apiFetch(`/couriers/public-route/${token}`);
+    return response.json();
+  },
+
+  startPublicRoute: async (token: string) => {
+    const response = await apiFetch(`/couriers/public-route/${token}/start`, {
+      method: 'POST',
     });
     return response.json();
   },

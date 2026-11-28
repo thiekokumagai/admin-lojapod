@@ -7,6 +7,9 @@
 export interface Coords {
   lat: number;
   lng: number;
+  placeId?: string | null;
+  precision?: "ROOFTOP" | "RANGE_INTERPOLATED" | "GEOMETRIC_CENTER" | "APPROXIMATE" | "MANUAL";
+  manual?: boolean;
 }
 
 interface OrderLike {

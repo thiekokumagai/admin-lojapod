@@ -91,6 +91,8 @@ function LegacyRedirect({ to }: { to: string }) {
   return <Navigate to={`${to}${location.search}`} replace />;
 }
 
+const PublicCourierRoutePage = lazy(() => import("@/pages/PublicCourierRoutePage"));
+
 function RouteFallback() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center" aria-busy="true" aria-label="Carregando">
@@ -124,6 +126,7 @@ const App = () => (
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/rota/:token" element={<PublicCourierRoutePage />} />
               <Route element={<ProtectedRoute />}>
                 <Route path="/suspended" element={<SuspendedStorePage />} />
                 <Route path="/sem-acesso" element={<NoAccessPage />} />
