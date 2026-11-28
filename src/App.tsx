@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -60,6 +60,8 @@ const LinksManagerPage = lazyWithRetry(() => import("@/pages/LinksManagerPage"))
 const CashRegistersPage = lazyWithRetry(() => import("@/pages/CashRegistersPage"));
 const CashRegisterDetailsPage = lazyWithRetry(() => import("@/pages/CashRegisterDetailsPage"));
 const CurrentCashRegisterPage = lazyWithRetry(() => import("@/pages/CurrentCashRegisterPage"));
+const DailyCashCheckPage = lazyWithRetry(() => import("@/pages/DailyCashCheckPage"));
+const CourierSettlementPage = lazyWithRetry(() => import("@/pages/CourierSettlementPage"));
 const CustosFixosPage = lazyWithRetry(() => import("@/pages/CustosFixosPage"));
 const InvestmentsPage = lazyWithRetry(() => import("@/pages/InvestmentsPage"));
 const PurchaseAnalysisPage = lazyWithRetry(() => import("@/pages/PurchaseAnalysisPage"));
@@ -83,6 +85,11 @@ const OrderBumpsPage = lazyWithRetry(() => import("@/pages/OrderBumpsPage"));
 const UsersPage = lazyWithRetry(() => import("@/pages/UsersPage"));
 const CompositionsPage = lazyWithRetry(() => import("@/pages/CompositionsPage"));
 const NoAccessPage = lazyWithRetry(() => import("@/pages/NoAccessPage"));
+
+function LegacyRedirect({ to }: { to: string }) {
+  const location = useLocation();
+  return <Navigate to={`${to}${location.search}`} replace />;
+}
 
 function RouteFallback() {
   return (
@@ -167,7 +174,11 @@ const App = () => (
                     <Route path="/marketing/links" element={<LinksManagerPage />} />
                     <Route path="/caixa" element={<CashRegistersPage />} />
                     <Route path="/caixa/:id" element={<CashRegisterDetailsPage />} />
-                    <Route path="/financeiro/atual" element={<CurrentCashRegisterPage />} />
+                    <Route path="/financeiro/atual" element={<CurrentCashRegisterPage tab="caixa" />} />
+                    <Route path="/financeiro/atual/conferencia" element={<CurrentCashRegisterPage tab="conferencia" />} />
+                    <Route path="/financeiro/atual/acerto-motoboy" element={<CurrentCashRegisterPage tab="acerto-motoboy" />} />
+                    <Route path="/financeiro/conferencia" element={<LegacyRedirect to="/financeiro/atual/conferencia" />} />
+                    <Route path="/financeiro/acerto-motoboy" element={<LegacyRedirect to="/financeiro/atual/acerto-motoboy" />} />
                     <Route path="/financeiro/custos-fixos" element={<CustosFixosPage />} />
                     <Route path="/investimentos" element={<InvestmentsPage />} />
                     <Route path="/investimentos/simulacao" element={<PurchaseAnalysisPage />} />

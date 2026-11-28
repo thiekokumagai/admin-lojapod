@@ -24,6 +24,7 @@ import {
   ShoppingCart,
   BarChart3,
   AppWindow,
+  ClipboardCheck,
 } from "lucide-react";
 
 export const superAdminNavItems = [

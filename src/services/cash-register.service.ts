@@ -26,7 +26,61 @@ export interface CashRegisterSummary {
   orders: Order[];
 }
 
+/** O que ainda falta acertar com um motoboy (o detalhe fica no Acerto do Motoboy). */
+export interface DailyCourierSummary {
+  courierId: string;
+  courierName: string;
+  pendingCount: number;
+  pendingTotal: number;
+  /** Troco que ainda está com ele (pedidos em dinheiro sem acerto). */
+  pendingChange: number;
+  /** Cartão (crédito/débito) ainda sem acerto: os comprovantes estão com ele. */
+  pendingCard: number;
+}
+
+export interface DailyCashCheck {
+  date: string;
+  totalReceived: number;
+  orderCount: number;
+  methods: Array<{ method: string; total: number; orderCount: number }>;
+  orders: Array<{
+    id: string;
+    orderNumber: number;
+    customerName: string;
+    paymentMethod: string | null;
+    totalReceived: number;
+    paymentDate: string | null;
+  }>;
+  unpaidOrders: Array<{
+    id: string;
+    orderNumber: number;
+    customerName: string;
+    paymentMethod: string | null;
+    status: string;
+    totalOrder: number;
+    createdAt: string;
+    courierId: string | null;
+    courierName: string | null;
+  }>;
+  unpaidTotal: number;
+  couriers: DailyCourierSummary[];
+  transactions: Array<{
+    id: string;
+    type: "ENTRY" | "OUTFLOW" | string;
+    category: string | null;
+    amount: number;
+    description: string;
+    date: string;
+  }>;
+}
+
 export const cashRegisterService = {
+  /** Conferência do dia (`date` = AAAA-MM-DD, no fuso da loja). */
+  getDailyCheck: async (date: string): Promise<DailyCashCheck> => {
+    const response = await apiFetch(`/cash-registers/daily-check?date=${encodeURIComponent(date)}`);
+    return response.json();
+  },
+
   findAll: async (): Promise<CashRegister[]> => {
     const response = await apiFetch("/cash-registers");
     return response.json();

@@ -207,7 +207,7 @@ export function AdminLayout() {
             </div>
           )}
 
-          <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 pb-20 md:pb-6 min-w-0 max-w-full">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 pb-24 md:pb-12 min-w-0 max-w-full">
             <ErrorBoundary fallbackTitle="Erro ao carregar o conteúdo desta página">
               <Outlet />
             </ErrorBoundary>

@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Landmark, Plus, ArrowUpRight, ArrowDownRight, Trash2, ShoppingBag, TrendingUp, Calendar, Package, RefreshCw, FileDown, Users, Award, Eye } from "lucide-react";
+import { ArrowLeft, Landmark, Plus, ArrowUpRight, ArrowDownRight, Trash2, ShoppingBag, TrendingUp, Calendar, Package, FileDown, Users, Award, Eye } from "lucide-react";
 import OrderDetailDrawer from "@/components/OrderDetailDrawer";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { createStoreSocket } from "@/services/socket";
+import { useStoreRealtime } from "@/hooks/useStoreRealtime";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { generateCashRegisterPDF } from "@/utils/cash-register-pdf";
@@ -80,7 +80,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
   const [txCategory, setTxCategory] = useState<string>("MOTOBOY");
   const [selectedOrderIdForDrawer, setSelectedOrderIdForDrawer] = useState<string | null>(null);
 
-  const { data, isLoading, refetch, isRefetching } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["cash-register-summary", id],
     queryFn: () => cashRegisterService.getSummary(id!),
     enabled: !!id,
@@ -135,37 +135,13 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
     },
   });
 
-  // Escutar eventos de novos pedidos e atualizações de produtos/pedidos
-  useEffect(() => {
-    if (!id) return;
-    const socket = createStoreSocket();
-
-    socket.on('connect', () => {
-      console.log('Connected to websocket server for cash register updates');
-    });
-
-    socket.on('order.new', (order) => {
-      console.log('New order received via websocket:', order);
+  // Escutar eventos via useStoreRealtime com debounce de ~500 ms
+  useStoreRealtime(() => {
+    if (id) {
       queryClient.invalidateQueries({ queryKey: ["cash-register-summary", id] });
-    });
-
-    socket.on('order.updated', (order) => {
-      console.log('Order updated via websocket:', order);
-      queryClient.invalidateQueries({ queryKey: ["cash-register-summary", id] });
-      if (order && order.id) {
-        queryClient.invalidateQueries({ queryKey: ["orders", order.id] });
-      }
-    });
-
-    // Option: also invalidate on product or status change
-    socket.on('products.refresh', () => {
-      queryClient.invalidateQueries({ queryKey: ["cash-register-summary", id] });
-    });
-
-    return () => {
-      socket.disconnect();
-    };
-  }, [id, queryClient]);
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+    }
+  }, { enabled: !!id });
 
   if (isLoading) return <div className="p-8">Carregando relatório...</div>;
   if (!data) return <div className="p-8">Caixa não encontrado.</div>;
@@ -434,16 +410,11 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Botão de exportar PDF */}
-          <Button variant="outline" onClick={handleExportPDF} className="gap-2 font-semibold text-slate-700 hover:bg-slate-50">
+          <Button variant="outline" onClick={handleExportPDF} className="gap-2 font-semibold text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900">
             <FileDown className="h-4 w-4 text-rose-600" />
             Exportar PDF
           </Button>
 
-          {/* Botão de atualizar / refresh */}
-          <Button variant="outline" size="icon" onClick={() => refetch()} disabled={isRefetching} title="Atualizar dados">
-            <RefreshCw className={`h-4 w-4 ${isRefetching ? "animate-spin" : ""}`} />
-          </Button>
-          
           {/* Botão de movimentação manual */}
           {isActiveRegister && (
             <Button onClick={() => setIsTxOpen(true)} className="gap-2 font-semibold">

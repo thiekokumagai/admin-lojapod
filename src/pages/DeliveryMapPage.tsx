@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { Link } from "react-router-dom";
 import { GoogleMap, Marker, InfoWindow, DirectionsRenderer } from "@react-google-maps/api";
 import { useOrders } from "@/hooks/useOrders";
 import { useSettings } from "@/hooks/useSettings";
@@ -718,6 +719,15 @@ export default function DeliveryMapPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link to="/financeiro/atual/acerto-motoboy">
+            <Button
+              variant="outline"
+              className="rounded-xl h-11 px-4 font-bold shadow-sm border-slate-200 text-slate-700 hover:bg-slate-50"
+            >
+              <Bike className="mr-2 h-4 w-4 text-primary" />
+              Acertar motoboys
+            </Button>
+          </Link>
           {storeLocation && (
             <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white px-3 py-2.5 rounded-xl border border-slate-200 shadow-sm cursor-pointer hover:bg-slate-50 transition-colors select-none">
               <Checkbox

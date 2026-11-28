@@ -25,10 +25,10 @@ export const SCREEN_PERMISSIONS = [
   { key: "loyalty", label: "Cartão Fidelidade", group: "Vendas", paths: ["/fidelidade"] },
   { key: "abandoned_carts", label: "Carrinhos abandonados", group: "Vendas", paths: ["/carrinhos-abandonados"] },
   { key: "delivery_map", label: "Mapa de Entregas", group: "Vendas", paths: ["/mapa-entregas", "/entregas/rotas"] },
-  { key: "couriers", label: "Motoboys", group: "Vendas", paths: ["/motoboys"] },
+  { key: "couriers", label: "Motoboys", group: "Vendas", paths: ["/motoboys", "/financeiro/acerto-motoboy", "/financeiro/atual/acerto-motoboy"] },
   { key: "customers", label: "Clientes", group: "Vendas", paths: ["/clientes"] },
 
-  { key: "cash_current", label: "Caixa Atual", group: "Financeiro", paths: ["/financeiro/atual"] },
+  { key: "cash_current", label: "Caixa Atual", group: "Financeiro", paths: ["/financeiro/atual", "/financeiro/conferencia", "/financeiro/acerto-motoboy"] },
   { key: "fixed_costs", label: "Contas Fixas", group: "Financeiro", paths: ["/financeiro/custos-fixos"] },
   { key: "investments", label: "Módulo de Investimento", group: "Financeiro", paths: ["/investimentos"] },
   { key: "cash_history", label: "Histórico de Caixas", group: "Financeiro", paths: ["/caixa"] },
@@ -78,10 +78,11 @@ export function canAccessPath(pathname: string) {
   if (!isStaff()) return true;
   if (ADMIN_ONLY_PATHS.some((p) => matchesPrefix(pathname, p))) return false;
 
-  const screen = SCREEN_PERMISSIONS.find((s) => s.paths.some((p) => matchesPrefix(pathname, p)));
+  // Uma tela pode pertencer a mais de uma permissão (ex.: Acerto do Motoboy = Motoboys OU Caixa Atual)
+  const screens = SCREEN_PERMISSIONS.filter((s) => s.paths.some((p) => matchesPrefix(pathname, p)));
   // Rotas fora do catálogo (ex.: 404) seguem liberadas
-  if (!screen) return true;
-  return hasPermission(screen.key);
+  if (screens.length === 0) return true;
+  return screens.some((s) => hasPermission(s.key));
 }
 
 /** Primeira tela liberada para o funcionário, usada como página inicial. */
