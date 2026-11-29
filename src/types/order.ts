@@ -1,3 +1,15 @@
+export interface OrderLoyaltyStatus {
+  programType: string;
+  rewardText: string;
+  currentStamps: number;
+  stampsRequired: number;
+  pointsBalance: number;
+  cashbackBalance: number;
+  totalCompleted: number;
+  currentTierPercent: number;
+  status: string;
+}
+
 import type { CourierImpact } from './courier-impact';
 
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'DISPATCHED' | 'COMPLETED' | 'CANCELLED';
@@ -90,6 +102,7 @@ export interface Order {
     rewardType: string;
     status: string;
   } | null;
+  loyaltyStatus?: OrderLoyaltyStatus | null;
   createdAt: string;
   updatedAt: string;
   items: OrderItem[];

@@ -1,3 +1,4 @@
+import { formatLoyaltyStatusLines } from "@/utils/loyalty-print";
 import { useParams } from "react-router-dom";
 import { useOrderDetails } from "@/hooks/useOrders";
 import { useSettings } from "@/hooks/useSettings";
@@ -203,6 +204,15 @@ export default function OrderPrintPage() {
           </>
         )}
       </div>
+
+      {order.loyaltyStatus && formatLoyaltyStatusLines(order.loyaltyStatus).length > 0 && (
+        <div className="mt-4 pt-3 border-t border-dashed border-black">
+          <p className="font-bold">FIDELIDADE</p>
+          {formatLoyaltyStatusLines(order.loyaltyStatus).map((line, idx) => (
+            <p key={idx}>{line}</p>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
