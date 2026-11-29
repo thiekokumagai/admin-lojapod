@@ -167,3 +167,25 @@ export function buildGoogleMapsRouteChunks(
 
   return chunks;
 }
+
+/**
+ * Detecta se o acesso está ocorrendo em dispositivo móvel.
+ */
+export function isMobileDevice(userAgent?: string): boolean {
+  const ua = userAgent ?? (typeof navigator !== "undefined" ? navigator.userAgent : "");
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+}
+
+/**
+ * Abre links externos de navegação (Google Maps / Waze).
+ * No mobile, navega na mesma aba para evitar uma aba em branco parada ao voltar do app nativo.
+ * No desktop, abre em nova aba.
+ */
+export function openExternalMapUrl(url: string): void {
+  if (!url) return;
+  if (isMobileDevice()) {
+    window.location.assign(url);
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}

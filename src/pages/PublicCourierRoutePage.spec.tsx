@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -145,5 +145,133 @@ describe("PublicCourierRoutePage", () => {
 
     // Forma de pagamento traduzida de CASH para Dinheiro
     expect(screen.getAllByText(/Dinheiro/i).length).toBeGreaterThan(0);
+  });
+
+  describe("ajustes mobile e parcelamento", () => {
+    const originalUserAgent = navigator.userAgent;
+    const originalLocation = window.location;
+
+    afterEach(() => {
+      Object.defineProperty(navigator, "userAgent", {
+        value: originalUserAgent,
+        configurable: true,
+      });
+      Object.defineProperty(window, "location", {
+        value: originalLocation,
+        configurable: true,
+      });
+      vi.restoreAllMocks();
+    });
+
+    it("deve exibir parcelamento junto da forma de pagamento quando maior que 1x e omitir em 1x", async () => {
+      const localQueryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      vi.mocked(couriersService.getPublicRoute).mockResolvedValue({
+        ...mockRouteData,
+        orders: [
+          {
+            ...mockRouteData.orders[0],
+            id: "order-parcelado",
+            orderNumber: 7609,
+            paymentMethod: "credit",
+            paymentStatus: "PENDING",
+            installments: 2,
+            totalOrder: 117.16,
+            changeAmount: null,
+          },
+          {
+            ...mockRouteData.orders[0],
+            id: "order-avista",
+            orderNumber: 7610,
+            paymentMethod: "credit",
+            paymentStatus: "PENDING",
+            installments: 1,
+            totalOrder: 50,
+            changeAmount: null,
+          },
+        ],
+      });
+
+      render(
+        <QueryClientProvider client={localQueryClient}>
+          <MemoryRouter initialEntries={["/rota/token-parcelado"]}>
+            <Routes>
+              <Route path="/rota/:token" element={<PublicCourierRoutePage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      );
+
+      expect(await screen.findByText("Cartão de Crédito (2x)")).toBeInTheDocument();
+      expect(screen.getByText("Cartão de Crédito")).toBeInTheDocument();
+      expect(screen.queryByText("Cartão de Crédito (1x)")).not.toBeInTheDocument();
+    });
+
+    it("deve manter o marcador da letra da parada redondo com shrink-0", async () => {
+      const localQueryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      vi.mocked(couriersService.getPublicRoute).mockResolvedValue(mockRouteData);
+
+      render(
+        <QueryClientProvider client={localQueryClient}>
+          <MemoryRouter initialEntries={["/rota/token-badge"]}>
+            <Routes>
+              <Route path="/rota/:token" element={<PublicCourierRoutePage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      );
+
+      const badgeA = await screen.findByText("A");
+      expect(badgeA).toHaveClass("w-7", "h-7", "rounded-full", "shrink-0");
+    });
+
+    it("no mobile deve abrir Maps, Waze e Iniciar Rota na mesma aba sem abrir nova aba em branco", async () => {
+      Object.defineProperty(navigator, "userAgent", {
+        value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+        configurable: true,
+      });
+      const assignMock = vi.fn();
+      Object.defineProperty(window, "location", {
+        value: { ...originalLocation, assign: assignMock },
+        configurable: true,
+      });
+      const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+
+      const localQueryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      vi.mocked(couriersService.getPublicRoute).mockResolvedValue({
+        ...mockRouteData,
+        startedAt: new Date().toISOString(),
+      });
+
+      render(
+        <QueryClientProvider client={localQueryClient}>
+          <MemoryRouter initialEntries={["/rota/token-mobile-nav"]}>
+            <Routes>
+              <Route path="/rota/:token" element={<PublicCourierRoutePage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      );
+
+      const openRouteBtn = await screen.findByRole("button", { name: /Abrir Maps/i });
+      fireEvent.click(openRouteBtn);
+
+      const mapsBtns = screen.getAllByRole("button", { name: /^Maps$/i });
+      fireEvent.click(mapsBtns[0]);
+
+      const wazeBtns = screen.getAllByRole("button", { name: /^Waze$/i });
+      fireEvent.click(wazeBtns[0]);
+
+      expect(assignMock).toHaveBeenCalledTimes(3);
+      expect(assignMock.mock.calls[0][0]).toContain("https://www.google.com/maps/dir/");
+      expect(assignMock.mock.calls[1][0]).toContain("https://www.google.com/maps/dir/");
+      expect(assignMock.mock.calls[2][0]).toContain("https://waze.com/ul?");
+      expect(openSpy).not.toHaveBeenCalled();
+    });
   });
 });

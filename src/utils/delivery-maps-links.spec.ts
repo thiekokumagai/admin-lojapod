@@ -1,8 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   buildSingleStopMapsUrl,
   buildSingleStopWazeUrl,
   buildGoogleMapsRouteChunks,
+  isMobileDevice,
+  openExternalMapUrl,
 } from "./delivery-maps-links";
 
 describe("delivery-maps-links", () => {
@@ -123,6 +125,69 @@ describe("delivery-maps-links", () => {
       expect(chunks[1].endStopIndex).toBe(15);
       // Último chunk deve ter a loja como destino
       expect(chunks[1].url).toContain(`destination=${origin.lat},${origin.lng}`);
+    });
+  });
+
+  describe("openExternalMapUrl", () => {
+    const originalUserAgent = navigator.userAgent;
+    const originalLocation = window.location;
+
+    afterEach(() => {
+      Object.defineProperty(navigator, "userAgent", {
+        value: originalUserAgent,
+        configurable: true,
+      });
+      Object.defineProperty(window, "location", {
+        value: originalLocation,
+        configurable: true,
+      });
+      vi.restoreAllMocks();
+    });
+
+    it("deve detectar corretamente mobile e desktop pelo userAgent", () => {
+      expect(isMobileDevice("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)")).toBe(true);
+      expect(isMobileDevice("Mozilla/5.0 (Linux; Android 14; Pixel 8)")).toBe(true);
+      expect(isMobileDevice("Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe(false);
+    });
+
+    it("no mobile deve navegar na mesma aba com location.assign sem abrir nova aba", () => {
+      Object.defineProperty(navigator, "userAgent", {
+        value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+        configurable: true,
+      });
+      const assignMock = vi.fn();
+      Object.defineProperty(window, "location", {
+        value: { ...originalLocation, assign: assignMock },
+        configurable: true,
+      });
+      const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+
+      openExternalMapUrl("https://waze.com/ul?ll=-23.5,-46.6&navigate=yes");
+
+      expect(assignMock).toHaveBeenCalledWith("https://waze.com/ul?ll=-23.5,-46.6&navigate=yes");
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it("no desktop deve abrir em nova aba com noopener,noreferrer", () => {
+      Object.defineProperty(navigator, "userAgent", {
+        value: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+        configurable: true,
+      });
+      const assignMock = vi.fn();
+      Object.defineProperty(window, "location", {
+        value: { ...originalLocation, assign: assignMock },
+        configurable: true,
+      });
+      const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+
+      openExternalMapUrl("https://www.google.com/maps/dir/?api=1&destination=-23.5,-46.6");
+
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://www.google.com/maps/dir/?api=1&destination=-23.5,-46.6",
+        "_blank",
+        "noopener,noreferrer"
+      );
+      expect(assignMock).not.toHaveBeenCalled();
     });
   });
 });

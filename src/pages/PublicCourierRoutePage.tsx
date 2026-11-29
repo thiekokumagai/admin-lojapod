@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { couriersService } from "@/services/couriers.service";
-import { buildSingleStopMapsUrl, buildSingleStopWazeUrl, buildGoogleMapsRouteChunks } from "@/utils/delivery-maps-links";
+import { buildSingleStopMapsUrl, buildSingleStopWazeUrl, buildGoogleMapsRouteChunks, openExternalMapUrl } from "@/utils/delivery-maps-links";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { formatPaymentMethod } from "@/utils/payment-method";
 import {
@@ -66,7 +66,7 @@ export default function PublicCourierRoutePage() {
 
       // Abre automaticamente o Maps na primeira etapa
       if (chunks.length > 0) {
-        window.open(chunks[0].url, "_blank");
+        openExternalMapUrl(chunks[0].url);
       }
     },
     onError: (err: any) => {
@@ -151,7 +151,7 @@ export default function PublicCourierRoutePage() {
     } else {
       // Já iniciada: abre direto o Maps da etapa 1
       if (chunks.length > 0) {
-        window.open(chunks[0].url, "_blank");
+        openExternalMapUrl(chunks[0].url);
       }
     }
   };
@@ -260,7 +260,7 @@ export default function PublicCourierRoutePage() {
                       variant="outline"
                       size="sm"
                       className="text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      onClick={() => window.open(chunk.url, "_blank")}
+                      onClick={() => openExternalMapUrl(chunk.url)}
                     >
                       <ExternalLink className="w-3.5 h-3.5 mr-1 text-emerald-600" />
                       {chunk.label}
@@ -316,11 +316,11 @@ export default function PublicCourierRoutePage() {
               >
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 shrink-0 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm">
                         {letter}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="font-black text-slate-900 text-base">#{order.orderNumber}</span>
                           {order.createdAt && (
@@ -406,6 +406,7 @@ export default function PublicCourierRoutePage() {
                         <span className="text-[10px] font-semibold text-amber-800 uppercase block">Forma</span>
                         <span className="font-bold text-slate-900">
                           {formatPaymentMethod(order.paymentMethod)}
+                          {order.installments && order.installments > 1 ? ` (${order.installments}x)` : ""}
                         </span>
                       </div>
                       <div className="text-right">
@@ -431,7 +432,7 @@ export default function PublicCourierRoutePage() {
                       variant="outline"
                       size="sm"
                       className="w-full text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      onClick={() => window.open(singleMapsUrl, "_blank")}
+                      onClick={() => openExternalMapUrl(singleMapsUrl)}
                     >
                       <ExternalLink className="w-3.5 h-3.5 mr-1 text-emerald-600" /> Maps
                     </Button>
@@ -439,7 +440,7 @@ export default function PublicCourierRoutePage() {
                       variant="outline"
                       size="sm"
                       className="w-full text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      onClick={() => window.open(singleWazeUrl, "_blank")}
+                      onClick={() => openExternalMapUrl(singleWazeUrl)}
                     >
                       <Navigation className="w-3.5 h-3.5 mr-1 text-sky-600" /> Waze
                     </Button>
