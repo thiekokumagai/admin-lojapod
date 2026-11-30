@@ -92,4 +92,65 @@ describe("formatLoyaltyStatusLines", () => {
       }),
     ).toEqual(["Selos: 6/10 | Pontos: 180 pts"]);
   });
+
+  const base = {
+    rewardText: "Programa",
+    currentStamps: 0,
+    stampsRequired: 10,
+    pointsBalance: 0,
+    cashbackBalance: 0,
+    totalCompleted: 0,
+    currentTierPercent: 0,
+    status: "ACTIVE",
+  };
+
+  it("mostra quanto o pedido vai render quando ainda não foi creditado", () => {
+    expect(
+      formatLoyaltyStatusLines({ ...base, programType: "FREE_PRODUCT", currentStamps: 3, pendingStamps: 1 }),
+    ).toEqual(["Selos: 3/10 (faltam 7)", "Ao pagar: +1 selo (fica 4/10)"]);
+
+    expect(
+      formatLoyaltyStatusLines({ ...base, programType: "FREE_PRODUCT", currentStamps: 9, pendingStamps: 1 }),
+    ).toEqual(["Selos: 9/10 (faltam 1)", "Ao pagar: +1 selo (Cartão completo!)"]);
+
+    expect(
+      formatLoyaltyStatusLines({ ...base, programType: "POINTS_DISCOUNT", pointsBalance: 120, pendingStamps: 1, pendingPoints: 35 }),
+    ).toEqual(["Pontos: 120 pts", "Ao pagar: +35 pts (fica 155 pts)"]);
+
+    const cb = formatLoyaltyStatusLines({
+      ...base,
+      programType: "CASHBACK",
+      cashbackBalance: 10,
+      pendingStamps: 1,
+      pendingCashback: 2.5,
+    });
+    expect(cb[1]).toMatch(/^Ao pagar: \+R\$\s2,50 \(fica R\$\s12,50\)$/);
+
+    expect(
+      formatLoyaltyStatusLines({ ...base, programType: "PROGRESSIVE_DISCOUNT", currentStamps: 4, pendingStamps: 1 }),
+    ).toEqual(["Pedidos: 4", "Ao pagar: +1 pedido (fica 5)"]);
+
+    expect(
+      formatLoyaltyStatusLines({ ...base, programType: "HYBRID", currentStamps: 2, pointsBalance: 50, pendingStamps: 1, pendingPoints: 40 }),
+    ).toEqual(["Selos: 2/10 | Pontos: 50 pts", "Ao pagar: +1 selo | +40 pts"]);
+  });
+
+  it("cliente novo não mostra saldo 0", () => {
+    expect(
+      formatLoyaltyStatusLines({ ...base, programType: "POINTS_DISCOUNT", status: "NEW", pendingStamps: 1, pendingPoints: 35 }),
+    ).toEqual(["Cliente novo no programa", "Ao pagar: +35 pts (fica 35 pts)"]);
+  });
+
+  it("pedido pago usa 'Este pedido' e pendente zero não gera linha extra", () => {
+    expect(
+      formatLoyaltyStatusLines(
+        { ...base, programType: "POINTS_DISCOUNT", pointsBalance: 10, pendingStamps: 1, pendingPoints: 5 },
+        { paymentStatus: "PAID" },
+      ),
+    ).toEqual(["Pontos: 10 pts", "Este pedido: +5 pts (fica 15 pts)"]);
+
+    expect(
+      formatLoyaltyStatusLines({ ...base, programType: "POINTS_DISCOUNT", pointsBalance: 155 }),
+    ).toEqual(["Pontos: 155 pts"]);
+  });
 });

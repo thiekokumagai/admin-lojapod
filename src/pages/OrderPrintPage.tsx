@@ -71,6 +71,7 @@ export default function OrderPrintPage() {
   
   const finalTotal = order.totalOrder || (order.itemsTotal + order.freight - discountAmount + surchargeAmount);
   const finalReceived = order.totalReceived || finalTotal;
+  const loyaltyLines = formatLoyaltyStatusLines(order.loyaltyStatus, order);
 
   return (
     <div className="p-4 sm:p-8 max-w-[80mm] mx-auto text-black bg-white min-h-screen text-[12px] print:p-0 print:m-0 print:w-full print:max-w-none" style={{ fontFamily: "monospace" }}>
@@ -210,10 +211,10 @@ export default function OrderPrintPage() {
         )}
       </div>
 
-      {order.loyaltyStatus && formatLoyaltyStatusLines(order.loyaltyStatus).length > 0 && (
+      {loyaltyLines.length > 0 && (
         <div className="mt-4 pt-3 border-t border-dashed border-black">
           <p className="font-bold">FIDELIDADE</p>
-          {formatLoyaltyStatusLines(order.loyaltyStatus).map((line, idx) => (
+          {loyaltyLines.map((line, idx) => (
             <p key={idx}>{line}</p>
           ))}
         </div>
