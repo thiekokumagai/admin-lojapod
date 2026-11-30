@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CopyReferralLinkButton } from "@/components/referrals/CopyReferralLinkButton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Share2,
@@ -532,7 +533,8 @@ export default function ReferralsPage() {
                         <th className="py-2 pr-3 font-medium">Indicações</th>
                         <th className="py-2 pr-3 font-medium">Total Ganho</th>
                         <th className="py-2 pr-3 font-medium">Usado</th>
-                        <th className="py-2 font-medium">Saldo Atual</th>
+                        <th className="py-2 pr-3 font-medium">Saldo Atual</th>
+                        <th className="py-2 text-right font-medium">Link</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -550,8 +552,11 @@ export default function ReferralsPage() {
                           <td className="py-2.5 pr-3">{c._count?.referrals ?? c.totalReferrals ?? 0}</td>
                           <td className="py-2.5 pr-3">{formatBRL(c.totalEarned)}</td>
                           <td className="py-2.5 pr-3">{formatBRL(c.totalUsed)}</td>
-                          <td className="py-2.5 font-semibold text-emerald-700">
+                          <td className="py-2.5 pr-3 font-semibold text-emerald-700">
                             {formatBRL(c.creditBalance)}
+                          </td>
+                          <td className="py-2.5 text-right">
+                            <CopyReferralLinkButton existingCode={c.code} phone={c.customerPhone} compact />
                           </td>
                         </tr>
                       ))}
