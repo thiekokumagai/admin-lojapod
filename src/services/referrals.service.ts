@@ -210,4 +210,59 @@ export const referralsService = {
     if (!res.ok) throw new Error("Erro ao carregar códigos de indicação");
     return res.json();
   },
+
+  getOrCreateCustomerCode: async (payload: {
+    phone: string;
+    customerId?: string;
+  }): Promise<{ code: string; customerPhone: string; customerId: string | null }> => {
+    const res = await apiFetch("/referrals/codes/for-customer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => null);
+      const msg = Array.isArray(data?.message)
+        ? data.message.join(", ")
+        : data?.message || "Erro ao gerar link de indicação";
+      throw new Error(msg);
+    }
+    return res.json();
+  },
 };
+
+export function buildReferralShareUrl(baseUrl: string, code: string): string {
+  const cleanBase = (baseUrl || "").trim().replace(/\/+$/, "");
+  if (!cleanBase || cleanBase === "#") return "";
+  return `${cleanBase}/?ref=${encodeURIComponent(code)}`;
+}
+
+export async function copyTextWithFallback(text: string): Promise<boolean> {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fallback para HTTP / mobile
+    }
+  }
+  if (typeof document === "undefined") return false;
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  textarea.style.pointerEvents = "none";
+  textarea.style.left = "-9999px";
+  document.body.appendChild(textarea);
+  try {
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return typeof document.execCommand === "function" && document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    document.body.removeChild(textarea);
+  }
+}

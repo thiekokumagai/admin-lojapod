@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatPhone } from "@/utils/formatters";
 
 import { openWhatsApp } from "@/utils/whatsapp";
+import { CopyReferralLinkButton } from "@/components/referrals/CopyReferralLinkButton";
 import { OrderPaymentBadge } from "@/components/orders/OrderPaymentBadge";
 import { hasPermission } from "@/lib/permissions";
 
@@ -158,6 +159,10 @@ export default function CustomerDetailsPage() {
                   <Ban className="h-4 w-4 text-rose-600" />
                   <span>Bloquear (Block List)</span>
                 </Button>
+              )}
+
+              {customer.phone && (
+                <CopyReferralLinkButton phone={customer.phone} customerId={customer.id} />
               )}
 
               {customer.phone && (

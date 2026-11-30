@@ -8,6 +8,7 @@ import { Search, Loader2, Users, ArrowRight, X, ShieldAlert, Ban, UserCheck } fr
 import { useNavigate } from "react-router-dom";
 import { formatPhone } from "@/utils/formatters";
 import { openWhatsApp } from "@/utils/whatsapp";
+import { CopyReferralLinkButton } from "@/components/referrals/CopyReferralLinkButton";
 
 export default function CustomersPage() {
   const [search, setSearch] = useState(() => {
@@ -211,6 +212,9 @@ export default function CustomersPage() {
 
                 <div className="flex items-center gap-2 shrink-0">
                   {customer.phone && (
+                    <CopyReferralLinkButton phone={customer.phone} customerId={customer.id} compact />
+                  )}
+                  {customer.phone && (
                     <button
                       type="button"
                       onClick={(e) => {
@@ -279,6 +283,9 @@ export default function CustomersPage() {
                   </TableCell>
                   <TableCell className="pr-6">
                     <div className="flex items-center gap-2 justify-end">
+                      {customer.phone && (
+                        <CopyReferralLinkButton phone={customer.phone} customerId={customer.id} compact />
+                      )}
                       {customer.phone && (
                         <button
                           type="button"

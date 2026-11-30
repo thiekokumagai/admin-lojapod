@@ -181,4 +181,20 @@ export const loyaltyService = {
     if (!res.ok) throw new Error("Erro ao confirmar entrega do brinde");
     return res.json();
   },
+
+  grantReward: async (
+    cardId: string,
+    data: { mode: "REDEEM" | "COURTESY"; notes?: string }
+  ): Promise<{ card: LoyaltyCard; redemption: LoyaltyRewardRedemption }> => {
+    const res = await apiFetch(`/loyalty/cards/${cardId}/grant-reward`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const msg = Array.isArray(err?.message) ? err.message.join(", ") : err?.message;
+      throw new Error(msg || "Erro ao conceder brinde");
+    }
+    return res.json();
+  },
 };

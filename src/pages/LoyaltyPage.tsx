@@ -453,6 +453,69 @@ export default function LoyaltyPage() {
     });
   };
 
+  // Modal "Dar brinde"
+  const [isGrantOpen, setIsGrantOpen] = useState(false);
+  const [grantCard, setGrantCard] = useState<LoyaltyCard | null>(null);
+  const [grantMode, setGrantMode] = useState<"REDEEM" | "COURTESY">("REDEEM");
+  const [grantNotes, setGrantNotes] = useState("");
+
+  const canRedeemCard = (card: LoyaltyCard | null): boolean => {
+    if (!card) return false;
+    const pType = program?.type || "FREE_PRODUCT";
+    if (pType === "POINTS_DISCOUNT") {
+      const minPts = Math.max(1, Number(program?.minPointsToRedeem || 1));
+      return Number(card.pointsBalance || 0) >= minPts;
+    }
+    if (pType === "CASHBACK") {
+      return Number(card.cashbackBalance || 0) > 0;
+    }
+    if (pType === "PROGRESSIVE_DISCOUNT") {
+      return (card.currentStamps || 0) >= 1;
+    }
+    const req = Math.max(1, Number(program?.stampsRequired || 10));
+    return (card.currentStamps || 0) >= req;
+  };
+
+  const grantRewardMutation = useMutation({
+    mutationFn: (payload: { cardId: string; mode: "REDEEM" | "COURTESY"; notes?: string }) =>
+      loyaltyService.grantReward(payload.cardId, {
+        mode: payload.mode,
+        notes: payload.notes,
+      }),
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["loyalty-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["loyalty-redemptions"] });
+      setIsGrantOpen(false);
+      setGrantCard(null);
+      setGrantNotes("");
+      toast.success(
+        vars.mode === "REDEEM"
+          ? "Prêmio resgatado e marcado como entregue!"
+          : "Brinde cortesia registrado com sucesso!"
+      );
+    },
+    onError: (err: any) => {
+      toast.error(err?.message || "Erro ao conceder brinde");
+    },
+  });
+
+  const handleOpenGrant = (card: LoyaltyCard) => {
+    setGrantCard(card);
+    setGrantMode(canRedeemCard(card) ? "REDEEM" : "COURTESY");
+    setGrantNotes("");
+    setIsGrantOpen(true);
+  };
+
+  const handleConfirmGrant = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!grantCard) return;
+    grantRewardMutation.mutate({
+      cardId: grantCard.id,
+      mode: grantMode,
+      notes: grantNotes.trim() || undefined,
+    });
+  };
+
   const getStatusBadge = (status: string) => {
     if (status === "COMPLETED") {
       return (
@@ -1114,14 +1177,25 @@ export default function LoyaltyPage() {
                           {card.expiresAt ? `Validade: ${formatDate(card.expiresAt)}` : "Sem validade definida"}
                         </span>
                       </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleOpenAdjust(card)}
-                        className="h-8 rounded-lg text-xs font-semibold text-slate-700 hover:text-primary shrink-0"
-                      >
-                        Ajustar
-                      </Button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleOpenGrant(card)}
+                          className="h-8 rounded-lg text-xs font-semibold gap-1 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 shrink-0"
+                        >
+                          <Gift className="w-3.5 h-3.5 shrink-0" />
+                          Dar brinde
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleOpenAdjust(card)}
+                          className="h-8 rounded-lg text-xs font-semibold text-slate-700 hover:text-primary shrink-0"
+                        >
+                          Ajustar
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -1336,14 +1410,25 @@ export default function LoyaltyPage() {
                           </td>
 
                           <td className="px-5 py-4 text-right">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleOpenAdjust(card)}
-                              className="h-8 rounded-lg text-xs font-semibold gap-1 text-slate-700 hover:text-primary"
-                            >
-                              Ajustar
-                            </Button>
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleOpenGrant(card)}
+                                className="h-8 rounded-lg text-xs font-semibold gap-1 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                              >
+                                <Gift className="w-3.5 h-3.5 shrink-0" />
+                                Dar brinde
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleOpenAdjust(card)}
+                                className="h-8 rounded-lg text-xs font-semibold gap-1 text-slate-700 hover:text-primary"
+                              >
+                                Ajustar
+                              </Button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -1989,6 +2074,130 @@ export default function LoyaltyPage() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Dar Brinde */}
+      <Dialog open={isGrantOpen} onOpenChange={setIsGrantOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-lg font-bold">
+              <Gift className="w-5 h-5 text-emerald-600" /> Dar brinde ao cliente
+            </DialogTitle>
+          </DialogHeader>
+
+          {grantCard && (() => {
+            const reqStamps = Math.max(1, Number(program?.stampsRequired || 10));
+            const eligibleForRedeem = canRedeemCard(grantCard);
+            const remainingPreview = Math.max(0, (grantCard.currentStamps || 0) - reqStamps);
+            const pType = program?.type || "FREE_PRODUCT";
+            const progressLabel =
+              pType === "POINTS_DISCOUNT"
+                ? `${Number(grantCard.pointsBalance || 0)} pontos`
+                : pType === "CASHBACK"
+                  ? `R$ ${Number(grantCard.cashbackBalance || 0).toFixed(2).replace(".", ",")} em cashback`
+                  : `${grantCard.currentStamps} / ${reqStamps} selos`;
+
+            return (
+              <form onSubmit={handleConfirmGrant} className="space-y-4 py-1">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-1">
+                  <div className="text-sm font-bold text-slate-900">
+                    {grantCard.customerName || "Cliente sem nome"}
+                  </div>
+                  <div className="text-xs text-slate-500 flex items-center justify-between gap-2">
+                    <span>{formatPhoneNumber(grantCard.customerPhone)}</span>
+                    <span className="font-semibold text-slate-800">{progressLabel}</span>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold">Como deseja registrar?</Label>
+
+                  <label
+                    className={`flex items-start gap-2.5 rounded-xl border p-3 transition-colors ${
+                      !eligibleForRedeem
+                        ? "opacity-60 cursor-not-allowed bg-slate-50 border-slate-200"
+                        : grantMode === "REDEEM"
+                          ? "cursor-pointer border-emerald-500 bg-emerald-50/50"
+                          : "cursor-pointer border-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="grant-reward-mode"
+                      value="REDEEM"
+                      disabled={!eligibleForRedeem}
+                      checked={grantMode === "REDEEM"}
+                      onChange={() => setGrantMode("REDEEM")}
+                      className="mt-1 accent-emerald-600"
+                    />
+                    <div className="text-xs leading-snug">
+                      <div className="font-bold text-slate-900">
+                        Resgatar prêmio (desconta {reqStamps} selos, sobra vai pro próximo ciclo)
+                      </div>
+                      <div className="text-slate-500 mt-0.5">
+                        {eligibleForRedeem
+                          ? remainingPreview > 0
+                            ? `Após o resgate, o cliente iniciará o próximo ciclo com ${remainingPreview} selo(s).`
+                            : "Desconta a meta do ciclo e marca o brinde como entregue."
+                          : `Indisponível: o cliente ainda não atingiu a meta (${progressLabel}).`}
+                      </div>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`flex items-start gap-2.5 rounded-xl border p-3 cursor-pointer transition-colors ${
+                      grantMode === "COURTESY"
+                        ? "border-emerald-500 bg-emerald-50/50"
+                        : "border-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="grant-reward-mode"
+                      value="COURTESY"
+                      checked={grantMode === "COURTESY"}
+                      onChange={() => setGrantMode("COURTESY")}
+                      className="mt-1 accent-emerald-600"
+                    />
+                    <div className="text-xs leading-snug">
+                      <div className="font-bold text-slate-900">
+                        Brinde cortesia (não desconta selos)
+                      </div>
+                      <div className="text-slate-500 mt-0.5">
+                        Registra o brinde entregue sem alterar os selos ou saldo atual do cliente.
+                      </div>
+                    </div>
+                  </label>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Observação (Opcional)</Label>
+                  <Input
+                    type="text"
+                    placeholder="Ex: Pod entregue no balcão, brinde de cortesia..."
+                    value={grantNotes}
+                    onChange={(e) => setGrantNotes(e.target.value)}
+                    maxLength={300}
+                    className="h-10 rounded-xl"
+                  />
+                </div>
+
+                <DialogFooter className="pt-2">
+                  <Button type="button" variant="outline" onClick={() => setIsGrantOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={grantRewardMutation.isPending || (grantMode === "REDEEM" && !eligibleForRedeem)}
+                    className="font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"
+                  >
+                    {grantRewardMutation.isPending ? "Salvando..." : "Confirmar brinde"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            );
+          })()}
         </DialogContent>
       </Dialog>
     </div>

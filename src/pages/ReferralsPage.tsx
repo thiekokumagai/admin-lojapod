@@ -178,7 +178,7 @@ export default function ReferralsPage() {
   const summary = referralsQuery.data?.summary;
 
   return (
-    <div className="w-full min-w-0 space-y-6 p-4 md:p-6 max-w-6xl mx-auto">
+    <div className="w-full min-w-0 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
