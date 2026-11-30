@@ -1123,6 +1123,20 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                     <span>{formatCurrency(cardSurcharge)}</span>
                   </div>
                 )}
+                {Number(order.referralDiscount || 0) > 0 && (
+                  <div className="flex justify-between text-emerald-600 font-bold items-center bg-emerald-50/30 px-1 py-0.5 rounded border border-emerald-100">
+                    <span>
+                      Desconto Indicação{order.referralCodeUsed ? ` (${order.referralCodeUsed})` : ""}
+                    </span>
+                    <span>- {formatCurrency(Number(order.referralDiscount || 0))}</span>
+                  </div>
+                )}
+                {Number(order.referralCreditUsed || 0) > 0 && (
+                  <div className="flex justify-between text-emerald-600 font-bold items-center bg-emerald-50/30 px-1 py-0.5 rounded border border-emerald-100">
+                    <span>Saldo Indique e Ganhe</span>
+                    <span>- {formatCurrency(Number(order.referralCreditUsed || 0))}</span>
+                  </div>
+                )}
                 {(paymentMethod === "pix" || paymentMethod === "PIX") && pixDiscount > 0 && (
                   <div className="flex justify-between text-emerald-600 font-bold items-center bg-emerald-50/30 px-1 py-0.5 rounded">
                     <span>Desconto PIX</span>

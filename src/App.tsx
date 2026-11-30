@@ -54,6 +54,7 @@ const CustomerDetailsPage = lazyWithRetry(() => import("@/pages/CustomerDetailsP
 const ProductDetailsPage = lazyWithRetry(() => import("@/pages/ProductDetailsPage"));
 const CategoriesPage = lazyWithRetry(() => import("@/pages/CategoriesPage"));
 const CouponsPage = lazyWithRetry(() => import("@/pages/CouponsPage"));
+const ReferralsPage = lazyWithRetry(() => import("@/pages/ReferralsPage"));
 const SettingsPage = lazyWithRetry(() => import("@/pages/SettingsPage"));
 const AppsPage = lazyWithRetry(() => import("@/pages/AppsPage"));
 const LinksManagerPage = lazyWithRetry(() => import("@/pages/LinksManagerPage"));
@@ -169,6 +170,7 @@ const App = () => (
                     <Route path="/carrinhos-abandonados" element={<AbandonedCartsPage />} />
                     <Route path="/categorias" element={<CategoriesPage />} />
                     <Route path="/cupons" element={<CouponsPage />} />
+                    <Route path="/indicacoes" element={<ReferralsPage />} />
                     <Route path="/entregas" element={<Navigate to="/configuracoes" replace />} />
                     <Route path="/pagamentos" element={<Navigate to="/configuracoes" replace />} />
                     <Route path="/configuracoes" element={<SettingsPage />} />

@@ -23,6 +23,7 @@ export const SCREEN_PERMISSIONS = [
 
   { key: "orders", label: "Pedidos", group: "Vendas", paths: ["/pedidos"] },
   { key: "loyalty", label: "Cartão Fidelidade", group: "Vendas", paths: ["/fidelidade"] },
+  { key: "referrals", label: "Indique e Ganhe", group: "Vendas", paths: ["/indicacoes"] },
   { key: "abandoned_carts", label: "Carrinhos abandonados", group: "Vendas", paths: ["/carrinhos-abandonados"] },
   { key: "delivery_map", label: "Mapa de Entregas", group: "Vendas", paths: ["/mapa-entregas", "/entregas/rotas"] },
   { key: "couriers", label: "Motoboys", group: "Vendas", paths: ["/motoboys", "/financeiro/acerto-motoboy", "/financeiro/atual/acerto-motoboy"] },

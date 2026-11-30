@@ -68,6 +68,9 @@ export interface Order {
   couponFreightDiscount?: number;
   receiptDiscount?: number;
   receiptSurcharge?: number;
+  referralCodeUsed?: string | null;
+  referralDiscount?: number;
+  referralCreditUsed?: number;
   
   appliedTaxRule?: any;
   appliedCouponRule?: any;

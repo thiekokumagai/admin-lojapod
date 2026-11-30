@@ -19,6 +19,7 @@ import {
   Layers,
   BellRing,
   Award,
+  Share2,
   ListPlus,
   UserCog,
   ShoppingCart,
@@ -92,6 +93,7 @@ export const navSections = [
     items: [
       { title: "Pedidos", url: "/pedidos", icon: ShoppingBag },
       { title: "Cartão Fidelidade", url: "/fidelidade", icon: Award },
+      { title: "Indique e Ganhe", url: "/indicacoes", icon: Share2 },
       { title: "Carrinhos abandonados", url: "/carrinhos-abandonados", icon: ShoppingCart },
       { title: "Mapa de Entregas", url: "/mapa-entregas", icon: MapPin },
       { title: "Motoboys", url: "/motoboys", icon: Bike },

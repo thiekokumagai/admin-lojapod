@@ -61,7 +61,12 @@ export default function OrderPrintPage() {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
   };
 
-  const discountAmount = (order.couponDiscount || 0) + (order.receiptDiscount || 0) + (order.paymentDiscount || 0);
+  const discountAmount =
+    (order.couponDiscount || 0) +
+    (order.receiptDiscount || 0) +
+    (order.paymentDiscount || 0) +
+    (order.referralDiscount || 0) +
+    (order.referralCreditUsed || 0);
   const surchargeAmount = (order.installmentSurcharge || 0) + (order.receiptSurcharge || 0);
   
   const finalTotal = order.totalOrder || (order.itemsTotal + order.freight - discountAmount + surchargeAmount);

@@ -273,5 +273,82 @@ describe("PublicCourierRoutePage", () => {
       expect(assignMock.mock.calls[2][0]).toContain("https://waze.com/ul?");
       expect(openSpy).not.toHaveBeenCalled();
     });
+
+    it("deve copiar o endereço completo da parada com feedback Copiado! individual", async () => {
+      const writeTextMock = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: writeTextMock },
+        configurable: true,
+      });
+
+      const localQueryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      vi.mocked(couriersService.getPublicRoute).mockResolvedValue({
+        ...mockRouteData,
+        orders: [
+          {
+            ...mockRouteData.orders[0],
+            complement: "Apto 42",
+          },
+          mockRouteData.orders[1],
+        ],
+      });
+
+      render(
+        <QueryClientProvider client={localQueryClient}>
+          <MemoryRouter initialEntries={["/rota/token-copy-1"]}>
+            <Routes>
+              <Route path="/rota/:token" element={<PublicCourierRoutePage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      );
+
+      const copyButtons = await screen.findAllByRole("button", { name: /Copiar endereço/i });
+      expect(copyButtons).toHaveLength(2);
+
+      fireEvent.click(copyButtons[0]);
+
+      expect(writeTextMock).toHaveBeenCalledWith(
+        "Av Paulista, 1000 (Apto 42) - Bela Vista, São Paulo - SP"
+      );
+      expect(await screen.findByText("Copiado!")).toBeInTheDocument();
+      // A segunda parada continua com "Copiar"
+      expect(screen.getAllByText("Copiar")).toHaveLength(1);
+    });
+
+    it("deve usar fallback execCommand quando navigator.clipboard falhar ou não existir", async () => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: vi.fn().mockRejectedValue(new Error("NotAllowedError")) },
+        configurable: true,
+      });
+      const execCommandMock = vi.fn().mockReturnValue(true);
+      Object.defineProperty(document, "execCommand", {
+        value: execCommandMock,
+        configurable: true,
+      });
+
+      const localQueryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      vi.mocked(couriersService.getPublicRoute).mockResolvedValue(mockRouteData);
+
+      render(
+        <QueryClientProvider client={localQueryClient}>
+          <MemoryRouter initialEntries={["/rota/token-copy-fallback"]}>
+            <Routes>
+              <Route path="/rota/:token" element={<PublicCourierRoutePage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      );
+
+      const copyButtons = await screen.findAllByRole("button", { name: /Copiar endereço/i });
+      fireEvent.click(copyButtons[1]);
+
+      expect(await screen.findByText("Copiado!")).toBeInTheDocument();
+      expect(execCommandMock).toHaveBeenCalledWith("copy");
+    });
   });
 });
