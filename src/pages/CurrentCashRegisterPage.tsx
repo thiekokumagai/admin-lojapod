@@ -72,13 +72,18 @@ export default function CurrentCashRegisterPage({ tab }: CurrentCashRegisterPage
     <div className="space-y-6 pb-12">
       {/* Abas superiores do Caixa Atual */}
       <div className="border-b border-slate-200">
-        <nav className="-mb-px flex space-x-6" aria-label="Abas do Caixa Atual" role="tablist">
+        {/* No celular: rótulos curtos e rolagem lateral em vez de quebrar em duas linhas */}
+        <nav
+          className="-mb-px flex gap-5 overflow-x-auto whitespace-nowrap [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden"
+          aria-label="Abas do Caixa Atual"
+          role="tablist"
+        >
           {canSeeCash && (
             <Link
               to="/financeiro/atual"
               role="tab"
               aria-selected={activeTab === "caixa"}
-              className={`flex items-center gap-2 border-b-2 py-3 px-1 text-sm font-semibold transition-colors ${
+              className={`flex shrink-0 items-center gap-2 border-b-2 py-3 px-1 text-sm font-semibold transition-colors ${
                 activeTab === "caixa"
                   ? "border-primary text-primary"
                   : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
@@ -94,14 +99,15 @@ export default function CurrentCashRegisterPage({ tab }: CurrentCashRegisterPage
               to="/financeiro/atual/conferencia"
               role="tab"
               aria-selected={activeTab === "conferencia"}
-              className={`flex items-center gap-2 border-b-2 py-3 px-1 text-sm font-semibold transition-colors ${
+              className={`flex shrink-0 items-center gap-2 border-b-2 py-3 px-1 text-sm font-semibold transition-colors ${
                 activeTab === "conferencia"
                   ? "border-primary text-primary"
                   : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
               }`}
             >
               <ClipboardCheck className="h-4 w-4" />
-              Conferência do Dia
+              <span className="sm:hidden">Conferência</span>
+              <span className="hidden sm:inline">Conferência do Dia</span>
             </Link>
           )}
 
@@ -110,7 +116,7 @@ export default function CurrentCashRegisterPage({ tab }: CurrentCashRegisterPage
               to="/financeiro/atual/acerto-motoboy"
               role="tab"
               aria-selected={activeTab === "acerto-motoboy"}
-              className={`flex items-center gap-2 border-b-2 py-3 px-1 text-sm font-semibold transition-colors ${
+              className={`flex shrink-0 items-center gap-2 border-b-2 py-3 px-1 text-sm font-semibold transition-colors ${
                 activeTab === "acerto-motoboy"
                   ? "border-primary text-primary"
                   : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
@@ -118,7 +124,8 @@ export default function CurrentCashRegisterPage({ tab }: CurrentCashRegisterPage
             >
               <Bike className="h-4 w-4" />
               <span>
-                Acerto do Motoboy
+                <span className="sm:hidden">Acerto</span>
+                <span className="hidden sm:inline">Acerto do Motoboy</span>
                 {pendingCouriers > 0 ? ` (${pendingCouriers})` : ""}
               </span>
             </Link>
