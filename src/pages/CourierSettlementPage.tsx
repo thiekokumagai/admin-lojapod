@@ -226,7 +226,7 @@ export default function CourierSettlementPage() {
             <Bike className="h-6 w-6 text-primary" /> Acerto do Motoboy
           </h1>
         </div>
-        <div>
+        <div className="w-full sm:w-auto">
           <Label htmlFor="settlement-date">Dia</Label>
           <Input
             id="settlement-date"
@@ -234,7 +234,7 @@ export default function CourierSettlementPage() {
             value={date}
             max={todayInStore()}
             onChange={(e) => e.target.value && setParam("date", e.target.value)}
-            className="w-44"
+            className="h-11 w-full sm:h-10 sm:w-44"
           />
         </div>
       </div>
@@ -261,7 +261,7 @@ export default function CourierSettlementPage() {
                   role="tab"
                   aria-selected={c.courierId === courierId}
                   onClick={() => setParam("courier", c.courierId)}
-                  className={`rounded-full border px-4 py-2 text-sm font-medium ${
+                  className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium sm:min-h-0 ${
                     c.courierId === courierId ? "border-primary bg-primary text-primary-foreground" : "bg-white text-slate-700"
                   }`}
                 >
@@ -284,19 +284,23 @@ export default function CourierSettlementPage() {
           {courier && (
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_480px] xl:grid-cols-[minmax(0,1fr)_520px]">
               <Card className="min-w-0">
-                <CardHeader className="flex flex-col gap-2 space-y-0 pb-3 sm:flex-row sm:items-center sm:justify-between">
+                <CardHeader className="flex flex-col gap-2 space-y-0 p-4 pb-3 sm:flex-row sm:items-center sm:justify-between sm:p-6 sm:pb-3">
                   <div>
                     <CardTitle className="text-base">Pedidos de {courier.courierName}</CardTitle>
                     <p className="text-xs text-slate-500">
                       {courier.routeCount} rota(s) · {courier.orders.length} pedido(s) · taxa das corridas {brl(courier.feeTotal)}
                     </p>
                   </div>
-                  <Button onClick={handleReceiveAll} disabled={busy || pending.length === 0}>
+                  <Button
+                    onClick={handleReceiveAll}
+                    disabled={busy || pending.length === 0}
+                    className="h-11 w-full sm:h-10 sm:w-auto"
+                  >
                     <CheckCheck className="mr-1 h-4 w-4" />
                     {pending.length > 0 ? `Receber todos (${pending.length})` : "Tudo recebido"}
                   </Button>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
                   {courier.orders.length === 0 && <p className="text-sm text-slate-500">Nenhum pedido nas rotas deste motoboy.</p>}
                   <div className="grid gap-3 md:grid-cols-2">
                     {courier.orders.map((o) => {
@@ -343,7 +347,7 @@ export default function CourierSettlementPage() {
                                   onChange={(e) =>
                                     setOverrides((prev) => ({ ...prev, [o.id]: e.target.value as SettlementMethod }))
                                   }
-                                  className="h-9 min-w-0 flex-1 rounded-md border bg-white px-2 text-sm"
+                                  className="h-11 min-w-0 flex-1 basis-full rounded-md border bg-white px-2 text-sm sm:h-9 sm:basis-0"
                                   disabled={busy}
                                 >
                                   {methodOptions.map((m) => (
