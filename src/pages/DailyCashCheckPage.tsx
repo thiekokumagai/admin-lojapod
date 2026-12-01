@@ -193,7 +193,7 @@ export default function DailyCashCheckPage() {
             caixa.
           </p>
         </div>
-        <div>
+        <div className="w-full md:w-auto">
           <Label htmlFor="cash-check-date">Dia</Label>
           <Input
             id="cash-check-date"
@@ -201,7 +201,7 @@ export default function DailyCashCheckPage() {
             value={date}
             max={todayInStore()}
             onChange={(e) => e.target.value && setDate(e.target.value)}
-            className="w-44"
+            className="h-11 w-full md:h-10 md:w-44"
           />
         </div>
       </div>
@@ -216,35 +216,35 @@ export default function DailyCashCheckPage() {
         </div>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
             <Card>
-              <CardHeader className="pb-2">
+              <CardHeader className="p-4 pb-1 md:p-6 md:pb-2">
                 <CardTitle className="text-sm font-medium text-slate-500">Esperado</CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">{brl(summary.expected)}</p>
+              <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
+                <p className="text-xl font-bold md:text-2xl">{brl(summary.expected)}</p>
                 <p className="text-xs text-slate-500">
                   {data?.orderCount ?? 0} pedido(s) pago(s){changeFund > 0 ? ` + fundo de troco ${brl(changeFund)}` : ""}
                 </p>
               </CardContent>
             </Card>
             <Card>
-              <CardHeader className="pb-2">
+              <CardHeader className="p-4 pb-1 md:p-6 md:pb-2">
                 <CardTitle className="text-sm font-medium text-slate-500">Contado</CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">{brl(summary.counted)}</p>
+              <CardContent className="p-4 pt-0 md:p-6 md:pt-0">
+                <p className="text-xl font-bold md:text-2xl">{brl(summary.counted)}</p>
                 <p className="text-xs text-slate-500">
                   {summary.pending > 0 ? `${summary.pending} forma(s) ainda sem contagem` : "Todas as formas contadas"}
                 </p>
               </CardContent>
             </Card>
             <Card>
-              <CardHeader className="pb-2">
+              <CardHeader className="p-4 pb-1 md:p-6 md:pb-2">
                 <CardTitle className="text-sm font-medium text-slate-500">Diferença</CardTitle>
               </CardHeader>
-              <CardContent className="flex items-center justify-between">
-                <p className="text-2xl font-bold">
+              <CardContent className="flex items-center justify-between p-4 pt-0 md:p-6 md:pt-0">
+                <p className="text-xl font-bold md:text-2xl">
                   <DifferenceText value={summary.status === "pending" ? null : summary.difference} />
                 </p>
                 {summary.status === "ok" ? (
@@ -274,13 +274,14 @@ export default function DailyCashCheckPage() {
                   placeholder="0,00"
                   value={counts.changeFund}
                   onChange={(e) => setCounts((prev) => ({ ...prev, changeFund: maskMoneyInput(e.target.value) }))}
-                  className="w-full sm:w-36"
+                  className="h-11 w-full sm:h-10 sm:w-36"
                 />
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
+              {/* No celular cada forma vira um bloco (sem rolagem lateral); no desktop segue tabela */}
+              <div className="md:overflow-x-auto">
+                <table className="block w-full text-sm md:table">
+                  <thead className="hidden md:table-header-group">
                     <tr className="border-b text-left text-xs uppercase tracking-wide text-slate-500">
                       <th className="py-2 pr-3">Forma</th>
                       <th className="py-2 pr-3 text-right">Sistema</th>
@@ -290,15 +291,15 @@ export default function DailyCashCheckPage() {
                       <th className="py-2">Situação</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="block md:table-row-group">
                     {rows.map((row) => (
                       <tr
                         key={row.label}
-                        className={`border-b last:border-0 transition-colors duration-700 ${
+                        className={`grid grid-cols-2 items-center gap-x-3 gap-y-2 border-b py-3 last:border-0 transition-colors duration-700 md:table-row md:py-0 ${
                           updatedRows[row.label] ? "bg-amber-100/70 animate-pulse" : ""
                         }`}
                       >
-                        <td className="py-2 pr-3">
+                        <td className="order-1 min-w-0 md:table-cell md:py-2 md:pr-3">
                           <div className="flex items-center gap-1.5">
                             <p className="font-medium text-slate-800">{row.label}</p>
                             {updatedRows[row.label] && (
@@ -312,22 +313,35 @@ export default function DailyCashCheckPage() {
                             <p className="text-xs font-medium text-amber-700">Troco com motoboys: {brl(changeWithCouriers)}</p>
                           )}
                         </td>
-                        <td className="py-2 pr-3 text-right">{brl(row.system)}</td>
-                        <td className="py-2 pr-3 text-right font-medium">{brl(row.expected)}</td>
-                        <td className="py-2 pr-3">
+                        <td className="order-3 md:table-cell md:py-2 md:pr-3 md:text-right">
+                          <span className="block text-[11px] uppercase tracking-wide text-slate-400 md:hidden">Sistema</span>
+                          {brl(row.system)}
+                        </td>
+                        <td className="order-4 text-right font-medium md:table-cell md:py-2 md:pr-3">
+                          <span className="block text-[11px] font-normal uppercase tracking-wide text-slate-400 md:hidden">
+                            Esperado
+                          </span>
+                          {brl(row.expected)}
+                        </td>
+                        <td className="order-5 md:table-cell md:py-2 md:pr-3">
+                          <span className="block text-[11px] uppercase tracking-wide text-slate-400 md:hidden">Contado</span>
                           <Input
                             aria-label={`Valor contado em ${row.label}`}
+                            type="text"
                             inputMode="decimal"
                             placeholder="0,00"
                             value={counts.counted[row.label] ?? ""}
                             onChange={(e) => setCounted(row.label, maskMoneyInput(e.target.value))}
-                            className="h-9 w-32"
+                            className="h-11 w-full md:h-9 md:w-32"
                           />
                         </td>
-                        <td className="py-2 pr-3 text-right">
-                          <DifferenceText value={row.difference} />
+                        <td className="order-6 self-end text-right md:table-cell md:py-2 md:pr-3">
+                          <span className="block text-[11px] uppercase tracking-wide text-slate-400 md:hidden">Diferença</span>
+                          <span className="inline-flex h-11 items-center md:h-auto">
+                            <DifferenceText value={row.difference} />
+                          </span>
                         </td>
-                        <td className="py-2">
+                        <td className="order-2 justify-self-end md:table-cell md:py-2">
                           <StatusBadge status={row.status} />
                         </td>
                       </tr>
@@ -357,7 +371,7 @@ export default function DailyCashCheckPage() {
                   : "Motoboys: tudo acertado ✓"}
               </span>
               {pendingCouriers.length > 0 && (
-                <Button asChild size="sm" variant="outline">
+                <Button asChild size="sm" variant="outline" className="h-11 w-full sm:h-9 sm:w-auto">
                   <Link to={settlementLink}>Acertar motoboys</Link>
                 </Button>
               )}
@@ -374,7 +388,7 @@ export default function DailyCashCheckPage() {
             {data?.unpaidOrders.length ? (
               <ul className="max-h-80 divide-y overflow-auto text-sm">
                 {data.unpaidOrders.map((o) => (
-                  <li key={o.id} className="flex items-center justify-between py-2">
+                  <li key={o.id} className="flex items-center justify-between gap-3 py-2">
                     <span>
                       <span className="font-medium">#{o.orderNumber}</span>{" "}
                       <span className="text-slate-500">{o.customerName}</span>
@@ -391,7 +405,7 @@ export default function DailyCashCheckPage() {
                         </Link>
                       )}
                     </span>
-                    <span className="font-medium">{brl(o.totalOrder)}</span>
+                    <span className="shrink-0 font-medium">{brl(o.totalOrder)}</span>
                   </li>
                 ))}
               </ul>
@@ -407,7 +421,7 @@ export default function DailyCashCheckPage() {
             {data?.orders.length ? (
               <ul className="max-h-80 divide-y overflow-auto text-sm">
                 {data.orders.map((o) => (
-                  <li key={o.id} className="flex items-center justify-between py-2">
+                  <li key={o.id} className="flex items-center justify-between gap-3 py-2">
                     <span>
                       <span className="font-medium">#{o.orderNumber}</span>{" "}
                       <span className="text-slate-500">{o.customerName}</span>
@@ -415,7 +429,7 @@ export default function DailyCashCheckPage() {
                         {timeInStore(o.paymentDate)} · {formatPaymentMethod(o.paymentMethod, "Outros")}
                       </span>
                     </span>
-                    <span className="font-medium">{brl(o.totalReceived)}</span>
+                    <span className="shrink-0 font-medium">{brl(o.totalReceived)}</span>
                   </li>
                 ))}
               </ul>
@@ -428,12 +442,12 @@ export default function DailyCashCheckPage() {
             {data?.transactions.length ? (
               <ul className="max-h-80 divide-y overflow-auto text-sm">
                 {data.transactions.map((t) => (
-                  <li key={t.id} className="flex items-center justify-between py-2">
+                  <li key={t.id} className="flex items-center justify-between gap-3 py-2">
                     <span>
                       {t.description}
                       <span className="block text-xs text-slate-400">{timeInStore(t.date)}</span>
                     </span>
-                    <span className={`font-medium ${t.type === "OUTFLOW" ? "text-red-600" : "text-emerald-700"}`}>
+                    <span className={`shrink-0 font-medium ${t.type === "OUTFLOW" ? "text-red-600" : "text-emerald-700"}`}>
                       {t.type === "OUTFLOW" ? "−" : "+"}
                       {brl(t.amount)}
                     </span>
