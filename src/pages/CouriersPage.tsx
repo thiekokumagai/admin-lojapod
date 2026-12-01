@@ -641,7 +641,7 @@ export default function CouriersPage() {
 
       {/* Modal Pagar Motoboy */}
       <Dialog open={isPayOpen} onOpenChange={setIsPayOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl p-5 sm:w-full sm:rounded-lg sm:p-6">
           <DialogHeader>
             <DialogTitle>Pagar {selectedCourier?.name}</DialogTitle>
           </DialogHeader>
@@ -661,8 +661,8 @@ export default function CouriersPage() {
                 </span>
                 <Input
                   type="text"
-                  inputMode="numeric"
-                  autoComplete="tel"
+                  inputMode="decimal"
+                  autoComplete="off"
                   value={
                     payAmount !== ""
                       ? new Intl.NumberFormat("pt-BR", {
@@ -675,7 +675,7 @@ export default function CouriersPage() {
                     const digits = e.target.value.replace(/\D/g, "");
                     setPayAmount(digits ? (Number(digits) / 100).toString() : "");
                   }}
-                  className="pl-9"
+                  className="h-11 pl-9 sm:h-10"
                   placeholder="0,00"
                   required
                 />
@@ -690,12 +690,13 @@ export default function CouriersPage() {
                 value={payDesc}
                 onChange={(e) => setPayDesc(e.target.value)}
                 placeholder="Ex: Acerto da semana"
+                className="h-11 sm:h-10"
               />
             </div>
             <Button
               type="submit"
               disabled={isPaying}
-              className="w-full bg-indigo-600 hover:bg-indigo-700"
+              className="h-11 w-full bg-indigo-600 hover:bg-indigo-700 sm:h-10"
             >
               {isPaying ? "Confirmando..." : "Confirmar Pagamento"}
             </Button>
