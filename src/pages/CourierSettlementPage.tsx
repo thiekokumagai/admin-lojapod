@@ -282,7 +282,7 @@ export default function CourierSettlementPage() {
           </div>
 
           {courier && (
-            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_480px] xl:grid-cols-[minmax(0,1fr)_520px]">
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_480px] xl:grid-cols-[minmax(0,1fr)_520px]">
               <Card className="min-w-0">
                 <CardHeader className="flex flex-col gap-2 space-y-0 p-4 pb-3 sm:flex-row sm:items-center sm:justify-between sm:p-6 sm:pb-3">
                   <div>
@@ -302,7 +302,9 @@ export default function CourierSettlementPage() {
                 </CardHeader>
                 <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
                   {courier.orders.length === 0 && <p className="text-sm text-slate-500">Nenhum pedido nas rotas deste motoboy.</p>}
-                  <div className="grid gap-3 md:grid-cols-2">
+                  {/* grid-cols-1 = minmax(0,1fr): sem isso a coluna implícita "auto" cresce até o
+                      <select> mais largo e todos os cards passam da borda no celular */}
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {courier.orders.map((o) => {
                       const paid = o.paymentStatus === "PAID";
                       const method = effectiveMethod(o, overrides);
@@ -310,14 +312,14 @@ export default function CourierSettlementPage() {
                         <div
                           key={o.id}
                           data-testid={`order-card-${o.orderNumber}`}
-                          className={`flex flex-col justify-between gap-3 rounded-xl border p-3 ${paid ? "bg-slate-50" : "bg-white"}`}
+                          className={`flex min-w-0 flex-col justify-between gap-3 rounded-xl border p-3 ${paid ? "bg-slate-50" : "bg-white"}`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                               <p className="truncate font-semibold text-slate-800">
                                 #{o.orderNumber} <span className="font-normal text-slate-500">{o.customerName}</span>
                               </p>
-                              <p className="text-xs text-slate-500">
+                              <p className="break-words text-xs text-slate-500">
                                 {o.neighborhood ?? ""}
                                 {method === "cash" && o.changeAmount > 0 ? `${o.neighborhood ? " · " : ""}troco ${brl(o.changeAmount)}` : ""}
                               </p>
@@ -391,10 +393,10 @@ export default function CourierSettlementPage() {
                       <p className="text-xs font-semibold text-amber-800">
                         Voltaram sem entregar ({courier.returnedOrders.length}) · fora do que ele deve trazer
                       </p>
-                      <ul className="mt-1 grid gap-x-6 divide-y divide-amber-100 text-sm md:grid-cols-2 md:divide-y-0">
+                      <ul className="mt-1 grid grid-cols-1 gap-x-6 divide-y divide-amber-100 text-sm md:grid-cols-2 md:divide-y-0">
                         {courier.returnedOrders.map((o) => (
-                          <li key={`returned-${o.id}`} className="flex items-center justify-between py-1.5">
-                            <span>
+                          <li key={`returned-${o.id}`} className="flex min-w-0 items-center justify-between gap-2 py-1.5">
+                            <span className="min-w-0 break-words">
                               #{o.orderNumber} <span className="text-slate-500">{o.customerName}</span>
                               {o.isCash && o.changeAmount > 0 && changeFromDrawer && (
                                 <span className="block text-xs text-slate-500">troco {brl(o.changeAmount)} volta com ele</span>
