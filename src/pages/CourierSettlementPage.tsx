@@ -359,11 +359,23 @@ export default function CourierSettlementPage() {
                               ) : (
                                 <span className="flex-1 text-xs text-slate-500">{formatPaymentMethod(o.paymentMethod, "Outros")}</span>
                               )}
-                              <Button size="sm" variant="outline" disabled={busy} onClick={() => receiveMutation.mutate([o])}>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-10 flex-1 sm:h-9 sm:flex-none"
+                                disabled={busy}
+                                onClick={() => receiveMutation.mutate([o])}
+                              >
                                 <CheckCircle2 className="mr-1 h-3 w-3" /> Recebido
                               </Button>
                               {o.status !== "COMPLETED" && (
-                                <Button size="sm" variant="ghost" className="text-amber-700" disabled={busy} onClick={() => handleReturn(o)}>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-10 flex-1 text-amber-700 sm:h-9 sm:flex-none"
+                                  disabled={busy}
+                                  onClick={() => handleReturn(o)}
+                                >
                                   <Undo2 className="mr-1 h-3 w-3" /> Voltou
                                 </Button>
                               )}
@@ -407,9 +419,9 @@ export default function CourierSettlementPage() {
                       value: <DifferenceText value={summary.status === "pending" && summary.brought === 0 ? null : summary.difference} />,
                     },
                   ].map((box) => (
-                    <div key={box.label} className="rounded-xl border bg-card p-3">
+                    <div key={box.label} className="min-w-0 rounded-xl border bg-card p-2.5 sm:p-3">
                       <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{box.label}</p>
-                      <p className="mt-1 text-base font-bold">{box.value}</p>
+                      <p className="mt-1 break-words text-sm font-bold sm:text-base">{box.value}</p>
                     </div>
                   ))}
                 </div>
@@ -430,11 +442,11 @@ export default function CourierSettlementPage() {
                       {rows.map((r) => (
                         <div
                           key={r.key}
-                          className={`flex items-center gap-3 py-2.5 transition-colors duration-700 ${
+                          className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 transition-colors duration-700 sm:flex-nowrap ${
                             updatedRows[r.key] ? "bg-amber-100/70 rounded-lg px-2 animate-pulse" : ""
                           }`}
                         >
-                          <div className="min-w-0 flex-1">
+                          <div className="min-w-0 flex-1 basis-full sm:basis-0">
                             <div className="flex items-center gap-1.5">
                               <p className="text-sm font-medium text-slate-800">{r.label}</p>
                               {updatedRows[r.key] && (
@@ -451,13 +463,14 @@ export default function CourierSettlementPage() {
                           </div>
                           <Input
                             aria-label={`Valor trazido em ${r.label}`}
+                            type="text"
                             inputMode="decimal"
                             placeholder="0,00"
                             value={brought[r.key] ?? ""}
                             onChange={(e) => setBrought((prev) => ({ ...prev, [r.key]: maskMoneyInput(e.target.value) }))}
-                            className="h-9 w-28 text-right"
+                            className="h-11 min-w-0 flex-1 text-right sm:h-9 sm:w-28 sm:flex-none"
                           />
-                          <div className="w-24 text-right text-sm">
+                          <div className="w-24 shrink-0 text-right text-sm">
                             <DifferenceText value={r.difference} />
                           </div>
                         </div>
