@@ -402,7 +402,7 @@ export default function CourierSettlementPage() {
                                 <span className="block text-xs text-slate-500">troco {brl(o.changeAmount)} volta com ele</span>
                               )}
                             </span>
-                            <span className="text-slate-500 line-through">{brl(o.totalOrder)}</span>
+                            <span className="shrink-0 text-slate-500 line-through">{brl(o.totalOrder)}</span>
                           </li>
                         ))}
                       </ul>

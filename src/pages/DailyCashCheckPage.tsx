@@ -216,7 +216,7 @@ export default function DailyCashCheckPage() {
         </div>
       ) : (
         <>
-          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
             <Card>
               <CardHeader className="p-4 pb-1 md:p-6 md:pb-2">
                 <CardTitle className="text-sm font-medium text-slate-500">Esperado</CardTitle>
@@ -389,7 +389,7 @@ export default function DailyCashCheckPage() {
               <ul className="max-h-80 divide-y overflow-auto text-sm">
                 {data.unpaidOrders.map((o) => (
                   <li key={o.id} className="flex items-center justify-between gap-3 py-2">
-                    <span>
+                    <span className="min-w-0 break-words">
                       <span className="font-medium">#{o.orderNumber}</span>{" "}
                       <span className="text-slate-500">{o.customerName}</span>
                       <span className="block text-xs text-slate-400">
@@ -422,7 +422,7 @@ export default function DailyCashCheckPage() {
               <ul className="max-h-80 divide-y overflow-auto text-sm">
                 {data.orders.map((o) => (
                   <li key={o.id} className="flex items-center justify-between gap-3 py-2">
-                    <span>
+                    <span className="min-w-0 break-words">
                       <span className="font-medium">#{o.orderNumber}</span>{" "}
                       <span className="text-slate-500">{o.customerName}</span>
                       <span className="block text-xs text-slate-400">
@@ -443,7 +443,7 @@ export default function DailyCashCheckPage() {
               <ul className="max-h-80 divide-y overflow-auto text-sm">
                 {data.transactions.map((t) => (
                   <li key={t.id} className="flex items-center justify-between gap-3 py-2">
-                    <span>
+                    <span className="min-w-0 break-words">
                       {t.description}
                       <span className="block text-xs text-slate-400">{timeInStore(t.date)}</span>
                     </span>
