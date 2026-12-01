@@ -64,6 +64,8 @@ export function useCancelOrder() {
       showCourierImpact(data?.courierImpact);
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["orders", id] });
+      // Mapa de entregas: o pedido pode ter saído de uma rota aberta (ou a rota vazia ter sido apagada)
+      queryClient.invalidateQueries({ queryKey: ["courier-route"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
       queryClient.invalidateQueries({ queryKey: ["cash-register-summary"] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
@@ -149,9 +151,11 @@ export function useUpdateOrderStatus() {
       );
       return { snapshot };
     },
-    onSuccess: (data) => {
+    onSuccess: (data, { payload }) => {
       // Cancelou ou reativou pedido que estava numa rota de motoboy: abre o modal para ajustar a taxa
       showCourierImpact(data?.courierImpact);
+      // Mudança de status pode tirar o pedido de uma rota aberta: o mapa de entregas relê as rotas
+      if (payload.status) queryClient.invalidateQueries({ queryKey: ["courier-route"] });
     },
     onError: (_err, _vars, context) => {
       // Desfaz o visual se a API falhar

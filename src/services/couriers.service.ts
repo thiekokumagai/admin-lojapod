@@ -45,6 +45,20 @@ export interface CourierRoute {
   orders: { id: string; orderNumber: number; status: string }[];
 }
 
+export interface CourierRouteIdentity {
+  name?: string | null;
+  phone?: string | null;
+}
+
+const courierIdentityHeaders = (identity?: CourierRouteIdentity | null): Record<string, string> => {
+  const headers: Record<string, string> = {};
+  const digits = (identity?.phone ?? '').replace(/\D/g, '');
+  const name = (identity?.name ?? '').trim();
+  if (digits) headers['x-courier-phone'] = digits;
+  if (name) headers['x-courier-name'] = encodeURIComponent(name);
+  return headers;
+};
+
 export const couriersService = {
   getCouriers: async (): Promise<Courier[]> => {
     const response = await apiFetch('/couriers');
@@ -67,8 +81,9 @@ export const couriersService = {
     return response.json();
   },
 
+  /** Sem `courierId` cria a rota aberta (compartilhar no grupo: o primeiro motoboy que aceitar fica com ela). */
   registerFee: async (data: {
-    courierId: string;
+    courierId?: string | null;
     amount: number;
     description: string;
     orderIds?: string[];
@@ -82,14 +97,44 @@ export const couriersService = {
     return response.json();
   },
 
-  getPublicRoute: async (token: string) => {
-    const response = await apiFetch(`/couriers/public-route/${token}`);
+  /** Sem nome e telefone do motoboy da rota a API devolve só a prévia (sem dados dos clientes). */
+  getPublicRoute: async (token: string, identity?: CourierRouteIdentity | null) => {
+    const response = await apiFetch(`/couriers/public-route/${token}`, {
+      headers: courierIdentityHeaders(identity),
+    });
     return response.json();
   },
 
-  startPublicRoute: async (token: string) => {
+  startPublicRoute: async (token: string, identity?: CourierRouteIdentity | null) => {
     const response = await apiFetch(`/couriers/public-route/${token}/start`, {
       method: 'POST',
+      headers: courierIdentityHeaders(identity),
+    });
+    return response.json();
+  },
+
+  /** Entrar na rota com nome e telefone (aceita a rota aberta ou retoma num celular novo). */
+  acceptPublicRoute: async (
+    token: string,
+    data: { name: string; phone: string },
+  ): Promise<{ resumed: boolean; courier: { id: string; name: string } }> => {
+    const response = await apiFetch(`/couriers/public-route/${token}/accept`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return response.json();
+  },
+
+  /** Motoboy marca a parada como entregue (não altera o pagamento: conferência fica no acerto). */
+  deliverPublicRouteOrder: async (
+    token: string,
+    identity: CourierRouteIdentity | null | undefined,
+    data: { orderId: string },
+  ) => {
+    const response = await apiFetch(`/couriers/public-route/${token}/deliver`, {
+      method: 'POST',
+      headers: courierIdentityHeaders(identity),
+      body: JSON.stringify(data),
     });
     return response.json();
   },

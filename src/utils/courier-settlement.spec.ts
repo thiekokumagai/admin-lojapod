@@ -91,3 +91,4 @@ describe("courier-settlement", () => {
     expect(pendingOrders(courier).map((o) => o.orderNumber)).toEqual([1, 2, 3, 4]);
   });
 });
+

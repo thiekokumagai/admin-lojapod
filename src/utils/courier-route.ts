@@ -51,3 +51,35 @@ export function affectsCourierRoutes(order: { id?: unknown; courierTransactionId
 export function shouldShowCancelledOnlyRoute(analysis: RouteAnalysis): boolean {
   return analysis.known && analysis.allCancelled;
 }
+
+/**
+ * Mensagem enxuta para compartilhar uma rota aberta no grupo de WhatsApp.
+ * Nunca inclui nome, telefone ou endereço de clientes: só paradas, bairros, taxa e link.
+ */
+export function buildGroupRouteShareMessage(params: {
+  stopsCount: number;
+  neighborhoods: Array<string | null | undefined>;
+  feeAmount?: number | null;
+  routeUrl?: string | null;
+}): string {
+  const uniqueNeighborhoods = Array.from(
+    new Set(
+      params.neighborhoods
+        .map((n) => (n ?? "").trim())
+        .filter((n) => n.length > 0),
+    ),
+  );
+
+  let text = "*ROTA DISPONÍVEL*\n";
+  text += `Entregas: ${params.stopsCount} ${params.stopsCount === 1 ? "parada" : "paradas"}\n`;
+  if (uniqueNeighborhoods.length > 0) {
+    text += `Bairros: ${uniqueNeighborhoods.join(", ")}\n`;
+  }
+  if (params.feeAmount && Number(params.feeAmount) > 0) {
+    text += `Taxa da Corrida: R$ ${Number(params.feeAmount).toFixed(2).replace(".", ",")}\n`;
+  }
+  if (params.routeUrl) {
+    text += `\n*Aceitar rota:*\n${params.routeUrl}\n`;
+  }
+  return text;
+}

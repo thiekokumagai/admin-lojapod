@@ -112,6 +112,12 @@ function humanize(raw: string): string {
  * Nome em português da forma de pagamento. Valor vazio -> `fallback` (padrão "Não informado");
  * valor desconhecido -> versão legível do próprio valor (nunca o código cru com sublinhado).
  */
+/** Forma canônica ("cash", "pix", "credit"...) a partir do texto gravado no pedido, ou null. */
+export function canonicalPaymentMethod(value?: string | null): CanonicalMethod | null {
+  if (value === undefined || value === null || String(value).trim() === "") return null;
+  return ALIASES[normalizePaymentMethodKey(String(value))] ?? null;
+}
+
 export function formatPaymentMethod(value?: string | null, fallback = "Não informado"): string {
   if (value === undefined || value === null || String(value).trim() === "") return fallback;
   const raw = String(value);

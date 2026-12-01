@@ -5,6 +5,15 @@ import { couriersService } from "@/services/couriers.service";
 import { buildSingleStopMapsUrl, buildSingleStopWazeUrl, buildGoogleMapsRouteChunks, openExternalMapUrl } from "@/utils/delivery-maps-links";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { formatPaymentMethod } from "@/utils/payment-method";
+import RouteEntryScreen from "@/components/courier-route/RouteEntryScreen";
+import DeliverStopDialog, { type DeliverStopOrder } from "@/components/courier-route/DeliverStopDialog";
+import {
+  amountToSettle,
+  hasCourierIdentity,
+  loadCourierIdentity,
+  saveCourierIdentity,
+  type CourierIdentity,
+} from "@/utils/courier-route-access";
 import {
   Bike,
   MapPin,
@@ -22,6 +31,8 @@ import {
   Loader2,
   Copy,
   Check,
+  PackageCheck,
+  Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -111,6 +122,11 @@ export default function PublicCourierRoutePage() {
   const [confirmStartOpen, setConfirmStartOpen] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Nome e telefone salvos no celular (enviados nos headers da rota)
+  const [identity, setIdentity] = useState<CourierIdentity>(() => loadCourierIdentity());
+  const activeIdentity = hasCourierIdentity(identity) ? identity : null;
+  const [entryError, setEntryError] = useState<string | null>(null);
+  const [deliverTarget, setDeliverTarget] = useState<DeliverStopOrder | null>(null);
 
   useEffect(() => {
     return () => {
@@ -146,15 +162,48 @@ export default function PublicCourierRoutePage() {
   };
 
   const { data: route, isLoading, error } = useQuery({
-    queryKey: ["public-route", token],
-    queryFn: () => couriersService.getPublicRoute(token!),
+    queryKey: ["public-route", token, activeIdentity?.name || "", activeIdentity?.phone || ""],
+    queryFn: () => couriersService.getPublicRoute(token!, activeIdentity),
     enabled: !!token,
+    placeholderData: (previous) => previous,
     staleTime: 10_000,
     retry: 1,
   });
 
+  const acceptMutation = useMutation({
+    mutationFn: (nextIdentity: CourierIdentity) => couriersService.acceptPublicRoute(token!, nextIdentity),
+    onSuccess: (data, nextIdentity) => {
+      saveCourierIdentity(nextIdentity);
+      setEntryError(null);
+      setIdentity(nextIdentity);
+      queryClient.invalidateQueries({ queryKey: ["public-route", token] });
+      toast.success(data.resumed ? "Rota retomada neste celular." : "Rota aceita! Boa entrega.");
+    },
+    onError: (err: any) => {
+      setEntryError(err?.message || "Não foi possível entrar na rota.");
+      queryClient.invalidateQueries({ queryKey: ["public-route", token] });
+    },
+  });
+
+  const deliverMutation = useMutation({
+    mutationFn: (orderId: string) =>
+      couriersService.deliverPublicRouteOrder(token!, activeIdentity, { orderId }),
+    onSuccess: () => {
+      toast.success("Entrega registrada!");
+      setDeliverTarget(null);
+      queryClient.invalidateQueries({ queryKey: ["public-route", token] });
+    },
+    onError: (err: any) => {
+      toast.error(err?.message || "Erro ao registrar a entrega");
+      if (err?.status === 403) {
+        setDeliverTarget(null);
+        queryClient.invalidateQueries({ queryKey: ["public-route", token] });
+      }
+    },
+  });
+
   const startRouteMutation = useMutation({
-    mutationFn: () => couriersService.startPublicRoute(token!),
+    mutationFn: () => couriersService.startPublicRoute(token!, activeIdentity),
     onSuccess: (data) => {
       toast.success("Rota iniciada com sucesso!");
       queryClient.invalidateQueries({ queryKey: ["public-route", token] });
@@ -167,6 +216,10 @@ export default function PublicCourierRoutePage() {
     },
     onError: (err: any) => {
       toast.error(err?.message || "Erro ao iniciar rota");
+      if (err?.status === 403) {
+        setConfirmStartOpen(false);
+        queryClient.invalidateQueries({ queryKey: ["public-route", token] });
+      }
     },
   });
 
@@ -193,8 +246,23 @@ export default function PublicCourierRoutePage() {
     );
   }
 
+  if (route.access === "PREVIEW") {
+    return (
+      <RouteEntryScreen
+        route={route}
+        initialIdentity={loadCourierIdentity()}
+        isSubmitting={acceptMutation.isPending}
+        errorMessage={entryError}
+        onSubmit={(identity) => acceptMutation.mutate(identity)}
+      />
+    );
+  }
+
   const orders = route.orders || [];
   const activeOrders = orders.filter((o: any) => o.status !== "CANCELLED");
+  const deliveries: Record<string, { deliveredAt: string }> = route.deliveries || {};
+  const toSettle = amountToSettle(activeOrders, deliveries);
+  const deliveredCount = activeOrders.filter((o: any) => o.status === "COMPLETED").length;
 
   // Totais de cobrança
   let totalToCollect = 0;
@@ -253,7 +321,7 @@ export default function PublicCourierRoutePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 pb-16">
+    <div className="min-h-screen bg-slate-100 pb-28">
       {/* Topo fixo com identidade */}
       <header className="bg-slate-900 text-white px-4 py-4 sticky top-0 z-20 shadow-md">
         <div className="max-w-xl mx-auto flex items-center justify-between">
@@ -388,6 +456,7 @@ export default function PublicCourierRoutePage() {
             const isDispatched = order.status === "DISPATCHED";
             const isCompleted = order.status === "COMPLETED";
 
+            const delivery = deliveries[order.id];
             const coord = stopsCoords[order.id] || { lat: 0, lng: 0 };
             const singleMapsUrl = buildSingleStopMapsUrl({
               lat: coord.lat,
@@ -448,7 +517,9 @@ export default function PublicCourierRoutePage() {
                             </Badge>
                           )}
                         </div>
-                        <div className="text-xs font-semibold text-slate-700">{order.customerName}</div>
+                        <div className={`text-xs font-semibold text-slate-700 ${isCompleted ? "line-through opacity-70" : ""}`}>
+                          {order.customerName}
+                        </div>
                       </div>
                     </div>
 
@@ -479,7 +550,7 @@ export default function PublicCourierRoutePage() {
                   <div className="text-xs text-slate-600 bg-slate-50/80 p-2.5 rounded-md border border-slate-100 flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2 min-w-0 flex-1">
                       <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                      <div className="leading-snug min-w-0">
+                      <div className={`leading-snug min-w-0 ${isCompleted ? "line-through opacity-70" : ""}`}>
                         <span className="font-semibold text-slate-800 break-words">
                           {order.street}, {order.number}
                           {order.complement ? ` (${order.complement})` : ""}
@@ -520,8 +591,16 @@ export default function PublicCourierRoutePage() {
                     </button>
                   </div>
 
+                  {/* Entregue: o que o motoboy informou */}
+                  {isCompleted && delivery && (
+                    <div className="flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800">
+                      <PackageCheck className="w-3.5 h-3.5 shrink-0" />
+                      Entregue às {formatOrderTime(delivery.deliveredAt)}
+                    </div>
+                  )}
+
                   {/* Detalhe de Pagamento / Troco */}
-                  {!isPaid && (
+                  {!isPaid && !isCompleted && (
                     <div className="flex items-center justify-between bg-amber-50/80 border border-amber-200/80 rounded-md p-2 text-xs">
                       <div>
                         <span className="text-[10px] font-semibold text-amber-800 uppercase block">Forma</span>
@@ -566,12 +645,46 @@ export default function PublicCourierRoutePage() {
                       <Navigation className="w-3.5 h-3.5 mr-1 text-sky-600" /> Waze
                     </Button>
                   </div>
+
+                  {!isCompleted && !isCancelled && (
+                    <Button
+                      className="w-full h-11 font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
+                      onClick={() => setDeliverTarget(order)}
+                    >
+                      <PackageCheck className="w-4 h-4 mr-1.5" /> Entregue
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             );
           })}
         </div>
       </main>
+
+      {/* Rodapé: quanto o motoboy tem para acertar com a loja */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+        <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm text-slate-600">
+            <Wallet className="w-4 h-4 text-amber-600" />
+            <span>
+              {deliveredCount} de {activeOrders.length} entregues
+            </span>
+          </div>
+          <div className="text-right">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">A acertar com a loja</span>
+            <span className="text-base font-black text-amber-700" data-testid="amount-to-settle">
+              R$ {toSettle.toFixed(2).replace(".", ",")}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <DeliverStopDialog
+        order={deliverTarget}
+        isSubmitting={deliverMutation.isPending}
+        onClose={() => setDeliverTarget(null)}
+        onConfirm={(orderId) => deliverMutation.mutate(orderId)}
+      />
 
       {/* Modal de confirmação ao clicar em Iniciar Rota */}
       <Dialog open={confirmStartOpen} onOpenChange={setConfirmStartOpen}>

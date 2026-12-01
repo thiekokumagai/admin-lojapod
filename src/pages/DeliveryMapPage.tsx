@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { GoogleMap, Marker, InfoWindow, DirectionsRenderer } from "@react-google-maps/api";
 import { useOrders } from "@/hooks/useOrders";
 import { useSettings } from "@/hooks/useSettings";
-import { Loader2, MapPin, Send, Bike, ChevronUp, ChevronDown, RotateCcw } from "lucide-react";
+import { Loader2, MapPin, Send, Bike, ChevronUp, ChevronDown, RotateCcw, Share2 } from "lucide-react";
 import { Order } from "@/types/order";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,7 +13,12 @@ import { buildImageUrl } from "@/utils/image-url";
 import { createStoreSocket } from "@/services/socket";
 import { useQueryClient, useQuery, useMutation } from "@tanstack/react-query";
 import { Courier, couriersService } from "@/services/couriers.service";
-import { affectsCourierRoutes, analyzeRoute, shouldShowCancelledOnlyRoute } from "@/utils/courier-route";
+import {
+  affectsCourierRoutes,
+  analyzeRoute,
+  buildGroupRouteShareMessage,
+  shouldShowCancelledOnlyRoute,
+} from "@/utils/courier-route";
 import {
   buildMarkers,
   type Coords,
@@ -27,7 +32,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatWhatsAppNumber, openWhatsApp } from "@/utils/whatsapp";
+import { formatWhatsAppNumber, openWhatsApp, openWhatsAppShare } from "@/utils/whatsapp";
 import { getStoreTimezone } from "@/utils/date-timezone";
 import { isOrderPaid } from "@/utils/orderPaid";
 import { formatPaymentMethod } from "@/utils/payment-method";
@@ -126,7 +131,7 @@ export default function DeliveryMapPage() {
 
   const registerFeeMutation = useMutation({
     mutationFn: (data: {
-      courierId: string;
+      courierId?: string | null;
       amount: number;
       description: string;
       orderIds?: string[];
@@ -144,7 +149,7 @@ export default function DeliveryMapPage() {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["courier-route"] });
     },
-    onError: () => toast.error("Erro ao registrar taxa")
+    onError: (err: Error) => toast.error(err?.message || "Erro ao registrar taxa")
   });
 
   // Fetch a generous amount of recent orders to find the active ones
@@ -399,9 +404,9 @@ export default function DeliveryMapPage() {
   });
 
   const routeInfoByTx = useMemo(() => {
-    const map: Record<string, { orders: { id: string; orderNumber: number; status?: string }[]; courierName: string | null; publicToken?: string | null; routeMetadata?: any }> = {};
+    const map: Record<string, { orders: { id: string; orderNumber: number; status?: string }[]; courierId: string | null; courierName: string | null; amount: number; publicToken?: string | null; routeMetadata?: any }> = {};
     (routeRows ?? []).forEach((r) => {
-      map[r.id] = { orders: r.orders, courierName: r.courierName, publicToken: r.publicToken, routeMetadata: r.routeMetadata };
+      map[r.id] = { orders: r.orders, courierId: r.courierId ?? null, courierName: r.courierName, amount: Number(r.amount) || 0, publicToken: r.publicToken, routeMetadata: r.routeMetadata };
     });
     return map;
   }, [routeRows]);
@@ -431,11 +436,13 @@ export default function DeliveryMapPage() {
         analysis,
         publicToken: info?.publicToken || null,
         routeMetadata: info?.routeMetadata || null,
+        courierId: info?.courierId ?? null,
+        amount: info?.amount ?? 0,
         courierName:
           info?.courierName ||
           (orders[0] as any)?.courier?.name ||
           (cancelled[0] as any)?.courier?.name ||
-          "Desconhecido",
+          null,
       }];
     });
   }, [markers, cancelledByTx, routeInfoByTx]);
@@ -887,12 +894,27 @@ export default function DeliveryMapPage() {
                 return (
                   <div key={ar.txId} className="mb-6 opacity-80">
                     <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-                      <h4 className="text-sm font-extrabold uppercase tracking-wider text-slate-500">
-                        Atribuída: {ar.courierName}
+                      <h4 className={`text-sm font-extrabold uppercase tracking-wider ${!ar.courierId && !ar.courierName ? "text-amber-600" : "text-slate-500"}`}>
+                        {ar.courierName ? `Atribuída: ${ar.courierName}` : "Aguardando motoboy"}
                       </h4>
                       <div className="flex gap-1">
                         <Button variant="ghost" size="sm" disabled={ar.orders.length === 0} className="h-6 text-blue-500 hover:text-blue-600 px-2 text-[10px] font-bold" onClick={() => {
-                          const courier = couriers?.find(c => c.name === ar.courierName);
+                          const routeUrl = ar.publicToken ? `${window.location.origin}/rota/${ar.publicToken}` : "";
+                          if (!ar.courierId && !ar.courierName) {
+                            if (!routeUrl) {
+                              toast.error("Link da rota indisponível para compartilhar");
+                              return;
+                            }
+                            const wppText = buildGroupRouteShareMessage({
+                              stopsCount: ar.orders.length,
+                              neighborhoods: ar.orders.map((o: any) => o.neighborhood),
+                              feeAmount: ar.amount,
+                              routeUrl,
+                            });
+                            openWhatsAppShare(wppText);
+                            return;
+                          }
+                          const courier = couriers?.find(c => (ar.courierId && c.id === ar.courierId) || c.name === ar.courierName);
                           if (!courier) {
                             toast.error("Motoboy não encontrado para reenviar mensagem");
                             return;
@@ -916,8 +938,6 @@ export default function DeliveryMapPage() {
                           } else {
                             sortedOrders = sortOrdersByProximity(ar.orders, storeLocation);
                           }
-
-                          const routeUrl = ar.publicToken ? `${window.location.origin}/rota/${ar.publicToken}` : "";
 
                           let wppText = `*ROTA DE ENTREGAS (Reenvio)*\n`;
                           wppText += `Motoboy: ${courier.name}\n`;
@@ -968,7 +988,11 @@ export default function DeliveryMapPage() {
 
                           openWhatsApp(courier.phone, wppText);
                         }}>
-                          <Send className="w-3 h-3 mr-1" /> Reenviar
+                          {!ar.courierId && !ar.courierName ? (
+                            <><Share2 className="w-3 h-3 mr-1" /> Compartilhar</>
+                          ) : (
+                            <><Send className="w-3 h-3 mr-1" /> Reenviar</>
+                          )}
                         </Button>
                         {ar.analysis.canDelete ? (
                           <Button variant="ghost" size="sm" className="h-6 text-red-500 hover:text-red-600 px-2 text-[10px] font-bold" onClick={() => {
@@ -1393,6 +1417,68 @@ export default function DeliveryMapPage() {
               {registerFeeMutation.isPending ? "Registrando..." : (
                 <><Bike className="w-4 h-4 mr-2" /> Enviar Rota e Registrar Taxa</>
               )}
+            </Button>
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-slate-200" />
+              <span className="mx-3 flex-shrink text-xs text-slate-400">ou</span>
+              <div className="flex-grow border-t border-slate-200" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+              disabled={!deliveryFee || Number(deliveryFee) <= 0 || registerFeeMutation.isPending}
+              onClick={() => {
+                if (!deliveryFee) return;
+                const route = routes.find(r => r.id === sendRouteModal.routeId);
+                if (!route) return;
+
+                const stopsCoordinates: Record<string, any> = {};
+                route.optimizedOrders.forEach((o) => {
+                  const c = coords[o.id];
+                  if (c) {
+                    stopsCoordinates[o.id] = {
+                      lat: c.lat,
+                      lng: c.lng,
+                      placeId: c.placeId || null,
+                      precision: c.precision || "APPROXIMATE",
+                      manual: !!c.manual,
+                    };
+                  }
+                });
+                if (storeLocation) {
+                  stopsCoordinates["__store__"] = {
+                    lat: storeLocation.lat,
+                    lng: storeLocation.lng,
+                  };
+                }
+
+                const feeNumber = parseFloat(deliveryFee.replace(',', '.'));
+                registerFeeMutation.mutate({
+                  courierId: null,
+                  amount: feeNumber,
+                  description: `Taxa Rota ${route.id} (${route.optimizedOrders.length} paradas)`,
+                  orderIds: route.optimizedOrders.map(o => o.id),
+                  returnToStore: !!(route.returnToStore ?? customReturnToStore ?? hasCollectionRequired),
+                  routeMetadata: {
+                    stopsCoordinates,
+                  },
+                }, {
+                  onSuccess: (savedTx: any) => {
+                    const token = savedTx?.publicToken;
+                    const routeUrl = token ? `${window.location.origin}/rota/${token}` : "";
+                    const wppText = buildGroupRouteShareMessage({
+                      stopsCount: route.optimizedOrders.length,
+                      neighborhoods: route.optimizedOrders.map((o) => o.neighborhood),
+                      feeAmount: feeNumber,
+                      routeUrl,
+                    });
+                    openWhatsAppShare(wppText);
+                  },
+                });
+              }}
+            >
+              <Share2 className="w-4 h-4 mr-2" /> Compartilhar no Grupo (sem motoboy)
             </Button>
           </div>
         </DialogContent>

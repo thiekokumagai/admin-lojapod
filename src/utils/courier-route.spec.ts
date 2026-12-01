@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { affectsCourierRoutes, analyzeRoute, shouldShowCancelledOnlyRoute } from "./courier-route";
+import { buildGroupRouteShareMessage } from "./courier-route";
 
 const orders = (...statuses: (string | undefined)[]) => statuses.map((status) => ({ status }));
 
@@ -54,5 +55,22 @@ describe("affectsCourierRoutes (quando o mapa precisa rebuscar as rotas)", () =>
     expect(affectsCourierRoutes({ id: "o1" })).toBe(false);
     expect(affectsCourierRoutes(undefined)).toBe(false);
     expect(affectsCourierRoutes(null)).toBe(false);
+  });
+});
+
+describe("buildGroupRouteShareMessage", () => {
+  it("monta mensagem com paradas, bairros sem duplicata, taxa e link sem dados de cliente", () => {
+    const msg = buildGroupRouteShareMessage({
+      stopsCount: 3,
+      neighborhoods: ["Centro", "Jardim", "Centro", null, "  "],
+      feeAmount: 25.5,
+      routeUrl: "https://loja.com/rota/abc123",
+    });
+
+    expect(msg).toContain("*ROTA DISPONÍVEL*");
+    expect(msg).toContain("Entregas: 3 paradas");
+    expect(msg).toContain("Bairros: Centro, Jardim");
+    expect(msg).toContain("Taxa da Corrida: R$ 25,50");
+    expect(msg).toContain("https://loja.com/rota/abc123");
   });
 });
