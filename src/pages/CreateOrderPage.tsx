@@ -21,6 +21,8 @@ import { Label } from "@/components/ui/label";
 import { SimpleAddressForm } from "@/components/orders/SimpleAddressForm";
 import { ManualOrderLoyaltyCard, SelectedLoyaltyReward } from "@/components/orders/ManualOrderLoyaltyCard";
 import type { Combo } from "@/services/combo.service";
+import { ComboVariationDialog } from "@/components/orders/ComboVariationDialog";
+import { comboItemsWithoutFixedVariation, comboSelectionLabel, type ComboSelection } from "@/utils/combo-variation";
 import { WeighingDialog, type WeighingResult } from "@/components/orders/WeighingDialog";
 import { formatWeighedLine, weighedPrice, type WeightSource } from "@/lib/weight";
 
@@ -29,6 +31,8 @@ interface OrderItem {
   productItemId?: string;
   comboId?: string;
   isCombo?: boolean;
+  /** Variações escolhidas para os itens do combo sem variação fixa. */
+  comboSelections?: ComboSelection[];
   title: string;
   price: number;
   quantity: number;
@@ -73,6 +77,7 @@ export default function CreateOrderPage() {
   const [orderNote, setOrderNote] = useState("");
   
   const [productForVariation, setProductForVariation] = useState<ProductResponse | null>(null);
+  const [comboForVariation, setComboForVariation] = useState<Combo | null>(null);
   const [productToWeigh, setProductToWeigh] = useState<ProductResponse | null>(null);
 
   const { data: storeSettings } = useSettings();
@@ -330,11 +335,15 @@ export default function CreateOrderPage() {
           productId: item.isCombo ? undefined : item.productId,
           comboId: item.isCombo ? (item.comboId || item.productId) : undefined,
           isCombo: !!item.isCombo,
+          comboSelections: item.comboSelections?.length
+            ? item.comboSelections.map(({ productId, productItemId, variation }) => ({ productId, productItemId, variation }))
+            : undefined,
           productItemId: item.productItemId,
           productName: item.title,
           quantity: item.quantity,
           price: item.price,
-          variation: item.variation || "",
+          // No combo a variação de cada item vai em comboSelections; o rótulo da linha é só da tela
+          variation: item.isCombo ? "" : item.variation || "",
           ...(item.weightKg
             ? { weightKg: item.weightKg, unitPricePerKg: item.unitPricePerKg, weightSource: item.weightSource }
             : {}),
@@ -359,13 +368,26 @@ export default function CreateOrderPage() {
   };
 
   const handleAddCombo = (combo: Combo) => {
+    if (comboItemsWithoutFixedVariation(combo).length > 0) {
+      setComboForVariation(combo);
+      return;
+    }
+    addComboLine(combo, []);
+  };
+
+  const isSameCombo = (item: OrderItem, comboId: string | undefined, variation: string | undefined) =>
+    !!item.isCombo && (item.comboId === comboId || item.productId === comboId) && (item.variation || "") === (variation || "");
+
+  const addComboLine = (combo: Combo, selections: ComboSelection[]) => {
+    setComboForVariation(null);
+    const variation = comboSelectionLabel(selections) || undefined;
     setOrderItems((prev) => {
-      const existing = prev.find((item) => item.isCombo && (item.comboId === combo.id || item.productId === combo.id));
+      const existing = prev.find((item) => isSameCombo(item, combo.id, variation));
       if (existing) {
         const newQuantity = existing.quantity + 1;
         if (combo.stock !== undefined && newQuantity > combo.stock) return prev;
         return prev.map((item) => 
-          item.isCombo && (item.comboId === combo.id || item.productId === combo.id)
+          isSameCombo(item, combo.id, variation)
             ? { ...item, quantity: newQuantity }
             : item
         );
@@ -376,6 +398,8 @@ export default function CreateOrderPage() {
           productId: combo.id,
           comboId: combo.id,
           isCombo: true,
+          comboSelections: selections.length ? selections : undefined,
+          variation,
           title: combo.name,
           price: Number(combo.price),
           quantity: 1,
@@ -484,7 +508,7 @@ export default function CreateOrderPage() {
     setOrderItems((prev) => 
       prev.map((item) => {
         const matches = isCombo
-          ? item.isCombo && (item.comboId === productId || item.productId === productId)
+          ? isSameCombo(item, productId, variation)
           : !item.isCombo && item.productId === productId && item.variation === variation;
 
         if (matches) {
@@ -501,7 +525,7 @@ export default function CreateOrderPage() {
   const handleRemoveProduct = (productId: string | undefined, variation: string | undefined, isCombo?: boolean) => {
     setOrderItems((prev) => prev.filter((item) => {
       if (isCombo) {
-        return !(item.isCombo && (item.comboId === productId || item.productId === productId));
+        return !isSameCombo(item, productId, variation);
       }
       return !(!item.isCombo && item.productId === productId && item.variation === variation);
     }));
@@ -786,6 +810,11 @@ export default function CreateOrderPage() {
         </div>
       </div>
       
+      <ComboVariationDialog
+        combo={comboForVariation}
+        onCancel={() => setComboForVariation(null)}
+        onConfirm={addComboLine}
+      />
       {/* Variations Dialog */}
       <Dialog open={!!productForVariation} onOpenChange={(open) => !open && setProductForVariation(null)}>
         <DialogContent>

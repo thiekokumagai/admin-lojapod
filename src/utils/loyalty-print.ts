@@ -86,6 +86,18 @@ export function formatLoyaltyPendingLine(
   }
 }
 
+/**
+ * No cupom impresso a fidelidade só aparece quando o pedido pontua: rende algo ao pagar/concluir
+ * ou já rendeu (reimpressão de pedido creditado).
+ */
+export function orderEarnsLoyalty(
+  status?: OrderLoyaltyStatus | null,
+  order?: LoyaltyPrintOrderContext | null,
+): boolean {
+  if (!status || !status.programType) return false;
+  return status.orderEarned === true || formatLoyaltyPendingLine(status, order) !== null;
+}
+
 export function formatLoyaltyStatusLines(
   status?: OrderLoyaltyStatus | null,
   order?: LoyaltyPrintOrderContext | null,

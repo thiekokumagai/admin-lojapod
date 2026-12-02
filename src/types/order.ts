@@ -12,6 +12,8 @@ export interface OrderLoyaltyStatus {
   pendingStamps?: number;
   pendingPoints?: number;
   pendingCashback?: number;
+  /** O pedido já pontuou (creditado). */
+  orderEarned?: boolean;
 }
 
 import type { CourierImpact } from './courier-impact';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLoyaltyStatusLines } from "./loyalty-print";
+import { formatLoyaltyStatusLines, orderEarnsLoyalty } from "./loyalty-print";
 
 describe("formatLoyaltyStatusLines", () => {
   it("retorna vazio quando não há loyaltyStatus", () => {
@@ -152,5 +152,30 @@ describe("formatLoyaltyStatusLines", () => {
     expect(
       formatLoyaltyStatusLines({ ...base, programType: "POINTS_DISCOUNT", pointsBalance: 155 }),
     ).toEqual(["Pontos: 155 pts"]);
+  });
+});
+
+describe("orderEarnsLoyalty (cupom só mostra fidelidade quando o pedido pontua)", () => {
+  const status = {
+    programType: "FREE_PRODUCT",
+    rewardText: "1 Pod",
+    currentStamps: 3,
+    stampsRequired: 10,
+    pointsBalance: 0,
+    cashbackBalance: 0,
+    totalCompleted: 0,
+    currentTierPercent: 0,
+    status: "ACTIVE",
+  };
+
+  it("vai pontuar ao pagar ou já pontuou: mostra", () => {
+    expect(orderEarnsLoyalty({ ...status, pendingStamps: 1 })).toBe(true);
+    expect(orderEarnsLoyalty({ ...status, pendingStamps: 0, orderEarned: true })).toBe(true);
+  });
+
+  it("não pontua (abaixo do mínimo, brinde, cancelado) ou sem programa: não mostra", () => {
+    expect(orderEarnsLoyalty({ ...status, pendingStamps: 0, orderEarned: false })).toBe(false);
+    expect(orderEarnsLoyalty({ ...status, status: "NEW", pendingStamps: 0 })).toBe(false);
+    expect(orderEarnsLoyalty(null)).toBe(false);
   });
 });
