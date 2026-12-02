@@ -78,7 +78,7 @@ export default function CustomersPage() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full max-w-full min-w-0 overflow-x-hidden">
       {/* Title */}
       <div className="space-y-1">
         <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight">
@@ -113,47 +113,47 @@ export default function CustomersPage() {
         </div>
 
         {/* Status Segmented Control */}
-        <div className="grid grid-cols-3 sm:flex items-center p-1 bg-slate-100/80 rounded-2xl border border-slate-200/50 gap-1 w-full md:w-auto">
+        <div className="grid grid-cols-3 sm:flex items-center p-1 bg-slate-100/80 rounded-2xl border border-slate-200/50 gap-1 w-full min-w-0 md:w-auto">
           {/* Todos */}
           <button
             type="button"
             onClick={() => setStatusFilter("all")}
-            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm transition-all ${
+            className={`flex min-w-0 items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm transition-all ${
               statusFilter === "all"
                 ? "bg-white text-slate-800 shadow-sm font-semibold"
                 : "text-slate-600 hover:text-slate-800 hover:bg-white/50 font-medium"
             }`}
           >
             <Users className="h-4 w-4 shrink-0 text-slate-700" />
-            <span>Todos</span>
+            <span className="truncate">Todos</span>
           </button>
 
           {/* Ativos */}
           <button
             type="button"
             onClick={() => setStatusFilter("active")}
-            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm transition-all ${
+            className={`flex min-w-0 items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm transition-all ${
               statusFilter === "active"
                 ? "bg-white text-slate-800 shadow-sm font-semibold"
                 : "text-slate-600 hover:text-slate-800 hover:bg-white/50 font-medium"
             }`}
           >
             <UserCheck className="h-4 w-4 shrink-0 text-slate-700" />
-            <span>Ativos</span>
+            <span className="truncate">Ativos</span>
           </button>
 
           {/* Bloqueados (Block List) */}
           <button
             type="button"
             onClick={() => setStatusFilter("blocked")}
-            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm transition-all ${
+            className={`flex min-w-0 items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm transition-all ${
               statusFilter === "blocked"
                 ? "bg-white text-red-600 shadow-sm font-bold"
                 : "text-red-600 font-medium hover:bg-red-50/50"
             }`}
           >
             <Ban className="h-4 w-4 shrink-0 text-red-600" />
-            <span className="leading-tight text-center sm:whitespace-nowrap">
+            <span className="min-w-0 break-words leading-tight text-center sm:whitespace-nowrap">
               Bloqueados (Block List)
             </span>
           </button>
@@ -183,51 +183,55 @@ export default function CustomersPage() {
       ) : (
         <>
           {/* Mobile Grid View */}
-          <div className="grid md:hidden gap-3">
+          <div className="grid grid-cols-1 md:hidden gap-3 w-full min-w-0">
             {customers.map((customer) => (
-              <div 
-                key={customer.id} 
+              <div
+                key={customer.id}
                 onClick={() => handleOpenCustomer(customer.id)}
-                className={`bg-white rounded-xl border p-4 shadow-sm flex items-center justify-between active:bg-violet-50/40 cursor-pointer gap-2 ${
+                className={`w-full max-w-full min-w-0 bg-white rounded-xl border p-3.5 sm:p-4 shadow-sm flex flex-col gap-3 active:bg-violet-50/40 cursor-pointer ${
                   customer.isBlocked ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200/60'
                 }`}
               >
-                <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-slate-800 text-sm truncate">{customer.name}</span>
+                <div className="flex flex-col min-w-0">
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <span className="font-bold text-slate-800 text-sm break-words min-w-0">
+                      {customer.name}
+                    </span>
                     {customer.isBlocked ? (
-                      <Badge variant="destructive" className="text-[10px] h-5 px-1.5 gap-1">
+                      <Badge variant="destructive" className="text-[10px] h-5 px-1.5 gap-1 shrink-0">
                         <Ban className="h-2.5 w-2.5" />
                         Bloqueado
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-[10px] h-5 px-1.5 text-emerald-600 border-emerald-200 bg-emerald-50">
+                      <Badge variant="outline" className="text-[10px] h-5 px-1.5 text-emerald-600 border-emerald-200 bg-emerald-50 shrink-0">
                         Ativo
                       </Badge>
                     )}
                   </div>
-                  <span className="font-mono text-slate-500 text-xs mt-0.5">{formatPhone(customer.phone)}</span>
+                  <span className="font-mono text-slate-500 text-xs mt-0.5 break-all">{formatPhone(customer.phone)}</span>
                   <span className="text-slate-400 text-[10px] mt-1">Cadastro: {new Date(customer.createdAt).toLocaleDateString("pt-BR")}</span>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {customer.phone && (
-                    <CopyReferralLinkButton phone={customer.phone} customerId={customer.id} compact />
-                  )}
-                  {customer.phone && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openWhatsApp(customer.phone, `Olá ${customer.name}`);
-                      }}
-                      className="w-8 h-8 shrink-0 rounded-full bg-emerald-50 hover:bg-emerald-100 flex items-center justify-center text-emerald-600 hover:text-emerald-700 transition-colors border border-emerald-200/60"
-                      title="Chamar no WhatsApp"
-                    >
-                      <img src="/whatsapp.svg" alt="WhatsApp" className="h-4 w-4 shrink-0" />
-                    </button>
-                  )}
-                  <div className="w-8 h-8 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-400">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    {customer.phone && (
+                      <CopyReferralLinkButton phone={customer.phone} customerId={customer.id} compact />
+                    )}
+                    {customer.phone && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openWhatsApp(customer.phone, `Olá ${customer.name}`);
+                        }}
+                        className="w-8 h-8 shrink-0 rounded-full bg-emerald-50 hover:bg-emerald-100 flex items-center justify-center text-emerald-600 hover:text-emerald-700 transition-colors border border-emerald-200/60"
+                        title="Chamar no WhatsApp"
+                      >
+                        <img src="/whatsapp.svg" alt="WhatsApp" className="h-4 w-4 shrink-0" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="w-8 h-8 shrink-0 ml-auto rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-400">
                     <ArrowRight className="h-4 w-4" />
                   </div>
                 </div>
