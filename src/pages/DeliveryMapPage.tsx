@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { GoogleMap, Marker, InfoWindow, DirectionsRenderer } from "@react-google-maps/api";
 import { useOrders } from "@/hooks/useOrders";
 import { useSettings } from "@/hooks/useSettings";
-import { Loader2, MapPin, Send, Bike, ChevronUp, ChevronDown, RotateCcw, Share2 } from "lucide-react";
+import { Loader2, MapPin, Send, Bike, ChevronUp, ChevronDown, RotateCcw, Share2, Pencil, XCircle } from "lucide-react";
+import EditCourierRouteDialog from "@/components/courier-route/EditCourierRouteDialog";
 import { Order } from "@/types/order";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,7 +17,9 @@ import { Courier, couriersService } from "@/services/couriers.service";
 import {
   affectsCourierRoutes,
   analyzeRoute,
+  buildCourierRouteUrl,
   buildGroupRouteShareMessage,
+  buildRouteEntryUrl,
   shouldShowCancelledOnlyRoute,
 } from "@/utils/courier-route";
 import {
@@ -118,6 +121,19 @@ export default function DeliveryMapPage() {
     },
     // A API explica o motivo quando recusa (ex.: rota com pedido já enviado ou entregue)
     onError: (error: Error) => toast.error(error.message || "Erro ao excluir a rota")
+  });
+
+  // Rota já criada sendo alterada (incluir/tirar pedidos) e cancelamento da rota inteira
+  const [editRouteTxId, setEditRouteTxId] = useState<string | null>(null);
+  const cancelRouteMutation = useMutation({
+    mutationFn: (txId: string) => couriersService.cancelRoute(txId),
+    onSuccess: () => {
+      toast.success("Rota cancelada. Os pedidos voltaram para o mapa e a taxa do motoboy foi apagada.");
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["courier-route"] });
+      queryClient.invalidateQueries({ queryKey: ["couriers"] });
+    },
+    onError: (error: Error) => toast.error(error.message || "Não foi possível cancelar a rota"),
   });
 
   const [sendRouteModal, setSendRouteModal] = useState<{ open: boolean, routeId: number | null }>({ open: false, routeId: null });
@@ -893,14 +909,18 @@ export default function DeliveryMapPage() {
                 const color = "#94a3b8"; // cinza para rotas já salvas
                 return (
                   <div key={ar.txId} className="mb-6 opacity-80">
-                    <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
-                      <h4 className={`text-sm font-extrabold uppercase tracking-wider ${!ar.courierId && !ar.courierName ? "text-amber-600" : "text-slate-500"}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-3 border-b border-slate-100 pb-2">
+                      <h4 className={`min-w-0 text-sm font-extrabold uppercase tracking-wider ${!ar.courierId && !ar.courierName ? "text-amber-600" : "text-slate-500"}`}>
                         {ar.courierName ? `Atribuída: ${ar.courierName}` : "Aguardando motoboy"}
                       </h4>
-                      <div className="flex gap-1">
+                      <div className="flex flex-wrap gap-1">
                         <Button variant="ghost" size="sm" disabled={ar.orders.length === 0} className="h-6 text-blue-500 hover:text-blue-600 px-2 text-[10px] font-bold" onClick={() => {
-                          const routeUrl = ar.publicToken ? `${window.location.origin}/rota/${ar.publicToken}` : "";
-                          if (!ar.courierId && !ar.courierName) {
+                          const isOpenRoute = !ar.courierId && !ar.courierName;
+                          // Grupo: link de entrada (nome e telefone). Motoboy já atribuído: abre direto na rota.
+                          const routeUrl = isOpenRoute
+                            ? buildRouteEntryUrl(window.location.origin, ar.publicToken)
+                            : buildCourierRouteUrl(window.location.origin, ar.publicToken);
+                          if (isOpenRoute) {
                             if (!routeUrl) {
                               toast.error("Link da rota indisponível para compartilhar");
                               return;
@@ -1000,17 +1020,46 @@ export default function DeliveryMapPage() {
                               deleteTransactionMutation.mutate(ar.txId);
                             }
                           }}>Excluir</Button>
-                        ) : ar.analysis.started ? (
-                          // Motoboy já saiu/entregou: apagar o lançamento tiraria a taxa de quem já trabalhou.
-                          <span className="px-2 text-[10px] font-semibold text-slate-400" title="Há pedido já enviado ou entregue nesta rota">
-                            Em andamento: ver em Motoboys
-                          </span>
-                        ) : ar.analysis.known ? (
-                          // Rota com pedido ainda válido: o "Excluir" do mapa só vale para rota 100% cancelada.
-                          <span className="px-2 text-[10px] font-semibold text-slate-400" title="Cancele os pedidos da rota para poder excluí-la">
-                            Cancele os pedidos para excluir
-                          </span>
-                        ) : null}
+                        ) : (
+                          <>
+                            {/* Incluir/tirar pedidos; quem já saiu ou foi entregue fica travado (a API confere) */}
+                            {ar.analysis.known && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 px-2 text-[10px] font-bold text-slate-600 hover:text-slate-800 md:h-6"
+                                onClick={() => setEditRouteTxId(ar.txId)}
+                              >
+                                <Pencil className="mr-1 h-3 w-3" /> Alterar
+                              </Button>
+                            )}
+                            {ar.analysis.known && !ar.analysis.started ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={cancelRouteMutation.isPending}
+                                className="h-8 px-2 text-[10px] font-bold text-red-500 hover:text-red-600 md:h-6"
+                                onClick={() => {
+                                  if (
+                                    confirm(
+                                      "Cancelar esta rota?\n\nOs pedidos voltam livres para o mapa e a taxa do motoboy é apagada. " +
+                                        "Avise o motoboy: o link dele deixa de funcionar.",
+                                    )
+                                  ) {
+                                    cancelRouteMutation.mutate(ar.txId);
+                                  }
+                                }}
+                              >
+                                <XCircle className="mr-1 h-3 w-3" /> Cancelar rota
+                              </Button>
+                            ) : ar.analysis.started ? (
+                              // Motoboy já saiu/entregou: cancelar tiraria a taxa de quem já trabalhou.
+                              <span className="px-2 text-[10px] font-semibold text-slate-400" title="Há pedido já enviado ou entregue nesta rota">
+                                Em andamento: ver em Motoboys
+                              </span>
+                            ) : null}
+                          </>
+                        )}
                       </div>
                     </div>
                     <div className="space-y-2">
@@ -1285,6 +1334,39 @@ export default function DeliveryMapPage() {
         onClose={() => setSelectedOrderId(null)}
       />
 
+      <EditCourierRouteDialog
+        route={(() => {
+          const ar = editRouteTxId ? assignedRoutes.find((r) => r.txId === editRouteTxId) : null;
+          if (!ar) return null;
+          // Lista completa da API (inclui quem já saiu); nome e bairro vêm do mapa quando o pedido aparece nele.
+          const known = new Map<string, Order>([...ar.orders, ...ar.cancelled].map((o) => [o.id, o as Order]));
+          const orders = (routeInfoByTx[ar.txId]?.orders ?? ar.orders).map((o) => ({
+            id: o.id,
+            orderNumber: o.orderNumber,
+            status: o.status ?? known.get(o.id)?.status ?? null,
+            customerName: known.get(o.id)?.customerName ?? null,
+            neighborhood: known.get(o.id)?.neighborhood ?? null,
+          }));
+          return { txId: ar.txId, courierName: ar.courierName, orders };
+        })()}
+        availableOrders={availableMarkers.map((m) => ({
+          id: m.id,
+          orderNumber: m.orderNumber,
+          status: m.status,
+          customerName: m.customerName,
+          neighborhood: m.neighborhood,
+        }))}
+        coordinatesFor={(orderId) => {
+          const c = coords[orderId];
+          return c
+            ? { lat: c.lat, lng: c.lng, placeId: c.placeId || null, precision: c.precision || "APPROXIMATE", manual: !!c.manual }
+            : null;
+        }}
+        onOpenChange={(open) => {
+          if (!open) setEditRouteTxId(null);
+        }}
+      />
+
       <Dialog open={sendRouteModal.open} onOpenChange={(val) => setSendRouteModal({ open: val, routeId: sendRouteModal.routeId })}>
         <DialogContent>
           <DialogHeader>
@@ -1386,7 +1468,8 @@ export default function DeliveryMapPage() {
                 }, {
                   onSuccess: (savedTx: any) => {
                     const token = savedTx?.publicToken;
-                    const routeUrl = token ? `${window.location.origin}/rota/${token}` : "";
+                    // Motoboy já escolhido: o link abre direto na rota, sem formulário.
+                    const routeUrl = buildCourierRouteUrl(window.location.origin, token);
 
                     let wppText = `*ROTA DE ENTREGAS*\n`;
                     wppText += `Motoboy: ${courier.name}\n`;
@@ -1466,7 +1549,8 @@ export default function DeliveryMapPage() {
                 }, {
                   onSuccess: (savedTx: any) => {
                     const token = savedTx?.publicToken;
-                    const routeUrl = token ? `${window.location.origin}/rota/${token}` : "";
+                    // Rota do grupo: link de entrada (nome e telefone) que depois abre a rota.
+                    const routeUrl = buildRouteEntryUrl(window.location.origin, token);
                     const wppText = buildGroupRouteShareMessage({
                       stopsCount: route.optimizedOrders.length,
                       neighborhoods: route.optimizedOrders.map((o) => o.neighborhood),

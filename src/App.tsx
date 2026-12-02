@@ -93,6 +93,7 @@ function LegacyRedirect({ to }: { to: string }) {
 }
 
 const PublicCourierRoutePage = lazy(() => import("@/pages/PublicCourierRoutePage"));
+const PublicCourierRouteEntryPage = lazy(() => import("@/pages/PublicCourierRouteEntryPage"));
 
 function RouteFallback() {
   return (
@@ -128,6 +129,7 @@ const App = () => (
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/rota/:token" element={<PublicCourierRoutePage />} />
+              <Route path="/rota/:token/entrar" element={<PublicCourierRouteEntryPage />} />
               <Route element={<ProtectedRoute />}>
                 <Route path="/suspended" element={<SuspendedStorePage />} />
                 <Route path="/sem-acesso" element={<NoAccessPage />} />

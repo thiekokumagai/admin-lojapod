@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import PublicCourierRoutePage from "./PublicCourierRoutePage";
+import PublicCourierRouteEntryPage from "./PublicCourierRouteEntryPage";
 import { couriersService } from "@/services/couriers.service";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -71,14 +72,21 @@ const full = (deliveries: Record<string, unknown> = {}, o1Status = "DISPATCHED")
   ],
 });
 
-function renderPage() {
+function LocationProbe() {
+  const location = useLocation();
+  return <span data-testid="location">{location.pathname + location.search}</span>;
+}
+
+function renderPage(entry = "/rota/tok-1") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/rota/tok-1"]}>
+      <MemoryRouter initialEntries={[entry]}>
         <Routes>
           <Route path="/rota/:token" element={<PublicCourierRoutePage />} />
+          <Route path="/rota/:token/entrar" element={<PublicCourierRouteEntryPage />} />
         </Routes>
+        <LocationProbe />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -104,14 +112,77 @@ describe("PublicCourierRoutePage: rota compartilhada no grupo", () => {
     expect(screen.getByLabelText("Nome")).toHaveValue("Carlos");
     expect(screen.getByLabelText("Telefone / WhatsApp")).toHaveValue("(66) 99999-0000");
     expect(screen.getByRole("button", { name: "Aceitar rota" })).toBeEnabled();
-    expect(svc.getPublicRoute).toHaveBeenCalledWith("tok-1", { name: "Carlos", phone: "66999990000" });
+    expect(svc.getPublicRoute).toHaveBeenCalledWith("tok-1");
+    // O formulário fica no link de entrada, não na página da rota
+    expect(screen.getByTestId("location")).toHaveTextContent("/rota/tok-1/entrar");
   });
 
-  it("aceitar guarda nome e telefone no celular e abre a rota completa sem chave", async () => {
+  it("link do grupo (/entrar) volta para a rota depois de aceitar", async () => {
     let accepted = false;
-    svc.getPublicRoute.mockImplementation((_t: string, id: { name?: string; phone?: string } | null) =>
-      Promise.resolve(accepted && id?.name === "Carlos" ? full() : preview),
-    );
+    svc.getPublicRoute.mockImplementation(() => Promise.resolve(accepted ? full() : preview));
+    svc.acceptPublicRoute.mockImplementation(() => {
+      accepted = true;
+      return Promise.resolve({ resumed: false, courier: { id: "c-1", name: "Carlos" } });
+    });
+
+    renderPage("/rota/tok-1/entrar");
+    fireEvent.change(await screen.findByLabelText("Nome"), { target: { value: "Carlos" } });
+    fireEvent.change(screen.getByLabelText("Telefone / WhatsApp"), { target: { value: "66999990000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Aceitar rota" }));
+
+    expect(await screen.findByText("Olá, Carlos")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveProperty("textContent", "/rota/tok-1");
+  });
+
+  it("telefone já cadastrado com outro nome: depois de aceitar vai para a rota e ela abre de novo ao recarregar", async () => {
+    // Depois do aceite a rota tem motoboy: a API abre a rota completa só com o link (sem chave).
+    let accepted = false;
+    svc.getPublicRoute.mockImplementation(() => Promise.resolve(accepted ? full() : preview));
+    svc.acceptPublicRoute.mockImplementation(() => {
+      accepted = true;
+      return Promise.resolve({ resumed: false, courier: { id: "c-1", name: "Carlos", phone: "(66) 99999-0000" } });
+    });
+
+    const first = renderPage("/rota/tok-1/entrar");
+    fireEvent.change(await screen.findByLabelText("Nome"), { target: { value: "Carlinhos" } });
+    fireEvent.change(screen.getByLabelText("Telefone / WhatsApp"), { target: { value: "66999990000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Aceitar rota" }));
+
+    expect(await screen.findByText("Olá, Carlos")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveProperty("textContent", "/rota/tok-1");
+    expect(screen.getByText("Maria Souza")).toBeInTheDocument();
+
+    // Recarregar (outro celular, nada salvo) abre a rota, sem formulário
+    first.unmount();
+    localStorage.clear();
+    renderPage("/rota/tok-1");
+    expect(await screen.findByText("Olá, Carlos")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nome")).not.toBeInTheDocument();
+  });
+
+  it("link da rota já atribuída abre direto, sem chave e sem nome e telefone", async () => {
+    svc.getPublicRoute.mockResolvedValue(full());
+
+    renderPage("/rota/tok-1");
+
+    expect(await screen.findByText("Olá, Carlos")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nome")).not.toBeInTheDocument();
+    expect(svc.getPublicRoute).toHaveBeenCalledWith("tok-1");
+    expect(screen.getByTestId("location")).toHaveProperty("textContent", "/rota/tok-1");
+  });
+
+  it("rota que já tem motoboy: o link de entrada pula o formulário", async () => {
+    svc.getPublicRoute.mockResolvedValue(full());
+
+    renderPage("/rota/tok-1/entrar");
+
+    expect(await screen.findByText("Olá, Carlos")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveProperty("textContent", "/rota/tok-1");
+  });
+
+  it("aceitar guarda nome e telefone no celular (para o próximo formulário) e abre a rota completa sem chave", async () => {
+    let accepted = false;
+    svc.getPublicRoute.mockImplementation(() => Promise.resolve(accepted ? full() : preview));
     svc.acceptPublicRoute.mockImplementation(() => {
       accepted = true;
       return Promise.resolve({ resumed: false, courier: { id: "c-1", name: "Carlos" } });
@@ -142,8 +213,7 @@ describe("PublicCourierRoutePage: rota compartilhada no grupo", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Você já tem uma rota em andamento.");
   });
 
-  it("rota de outro motoboy fica na prévia com o botão de entrar", async () => {
-    localStorage.setItem("courier-route:identity", JSON.stringify({ name: "Pedro", phone: "(66) 91111-2222" }));
+  it("rota com motoboy desativado fica na prévia, no link de entrada", async () => {
     svc.getPublicRoute.mockResolvedValue({ ...preview, status: "ASSIGNED", courier: { name: "Carlos" } });
 
     renderPage();
@@ -152,7 +222,6 @@ describe("PublicCourierRoutePage: rota compartilhada no grupo", () => {
   });
 
   it("'Entregue' só marca a entrega como concluída, deixando o recebimento em aberto para conferência no acerto", async () => {
-    localStorage.setItem("courier-route:identity", JSON.stringify({ name: "Carlos", phone: "(66) 99999-0000" }));
     let delivered = false;
     svc.getPublicRoute.mockImplementation(() =>
       Promise.resolve(
@@ -175,14 +244,13 @@ describe("PublicCourierRoutePage: rota compartilhada no grupo", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirmar entrega" }));
 
     await waitFor(() =>
-      expect(svc.deliverPublicRouteOrder).toHaveBeenCalledWith("tok-1", { name: "Carlos", phone: "(66) 99999-0000" }, { orderId: "o-1" }),
+      expect(svc.deliverPublicRouteOrder).toHaveBeenCalledWith("tok-1", { orderId: "o-1" }),
     );
     expect(await screen.findByText(/Entregue às/)).toBeInTheDocument();
     expect(screen.getByTestId("amount-to-settle")).toHaveTextContent("R$ 50,00");
   });
 
   it("pedido pago online só pede confirmação de entrega sem perguntar pagamento", async () => {
-    localStorage.setItem("courier-route:identity", JSON.stringify({ name: "Carlos", phone: "(66) 99999-0000" }));
     svc.getPublicRoute.mockResolvedValue(full());
 
     renderPage();

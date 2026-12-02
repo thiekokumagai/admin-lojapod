@@ -1,19 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { couriersService } from "@/services/couriers.service";
 import { buildSingleStopMapsUrl, buildSingleStopWazeUrl, buildGoogleMapsRouteChunks, openExternalMapUrl } from "@/utils/delivery-maps-links";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { formatPaymentMethod } from "@/utils/payment-method";
-import RouteEntryScreen from "@/components/courier-route/RouteEntryScreen";
 import DeliverStopDialog, { type DeliverStopOrder } from "@/components/courier-route/DeliverStopDialog";
-import {
-  amountToSettle,
-  hasCourierIdentity,
-  loadCourierIdentity,
-  saveCourierIdentity,
-  type CourierIdentity,
-} from "@/utils/courier-route-access";
+import { amountToSettle } from "@/utils/courier-route-access";
 import {
   Bike,
   MapPin,
@@ -122,10 +115,6 @@ export default function PublicCourierRoutePage() {
   const [confirmStartOpen, setConfirmStartOpen] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Nome e telefone salvos no celular (enviados nos headers da rota)
-  const [identity, setIdentity] = useState<CourierIdentity>(() => loadCourierIdentity());
-  const activeIdentity = hasCourierIdentity(identity) ? identity : null;
-  const [entryError, setEntryError] = useState<string | null>(null);
   const [deliverTarget, setDeliverTarget] = useState<DeliverStopOrder | null>(null);
 
   useEffect(() => {
@@ -162,32 +151,18 @@ export default function PublicCourierRoutePage() {
   };
 
   const { data: route, isLoading, error } = useQuery({
-    queryKey: ["public-route", token, activeIdentity?.name || "", activeIdentity?.phone || ""],
-    queryFn: () => couriersService.getPublicRoute(token!, activeIdentity),
+    queryKey: ["public-route", token],
+    // Rota com motoboy abre completa só com o link (sem chave e sem nome/telefone).
+    queryFn: () => couriersService.getPublicRoute(token!),
     enabled: !!token,
     placeholderData: (previous) => previous,
     staleTime: 10_000,
     retry: 1,
   });
 
-  const acceptMutation = useMutation({
-    mutationFn: (nextIdentity: CourierIdentity) => couriersService.acceptPublicRoute(token!, nextIdentity),
-    onSuccess: (data, nextIdentity) => {
-      saveCourierIdentity(nextIdentity);
-      setEntryError(null);
-      setIdentity(nextIdentity);
-      queryClient.invalidateQueries({ queryKey: ["public-route", token] });
-      toast.success(data.resumed ? "Rota retomada neste celular." : "Rota aceita! Boa entrega.");
-    },
-    onError: (err: any) => {
-      setEntryError(err?.message || "Não foi possível entrar na rota.");
-      queryClient.invalidateQueries({ queryKey: ["public-route", token] });
-    },
-  });
-
   const deliverMutation = useMutation({
     mutationFn: (orderId: string) =>
-      couriersService.deliverPublicRouteOrder(token!, activeIdentity, { orderId }),
+      couriersService.deliverPublicRouteOrder(token!, { orderId }),
     onSuccess: () => {
       toast.success("Entrega registrada!");
       setDeliverTarget(null);
@@ -203,7 +178,7 @@ export default function PublicCourierRoutePage() {
   });
 
   const startRouteMutation = useMutation({
-    mutationFn: () => couriersService.startPublicRoute(token!, activeIdentity),
+    mutationFn: () => couriersService.startPublicRoute(token!),
     onSuccess: (data) => {
       toast.success("Rota iniciada com sucesso!");
       queryClient.invalidateQueries({ queryKey: ["public-route", token] });
@@ -246,16 +221,9 @@ export default function PublicCourierRoutePage() {
     );
   }
 
+  // Rota ainda sem motoboy (grupo): nome e telefone ficam no link de entrada, que volta para cá depois do aceite.
   if (route.access === "PREVIEW") {
-    return (
-      <RouteEntryScreen
-        route={route}
-        initialIdentity={loadCourierIdentity()}
-        isSubmitting={acceptMutation.isPending}
-        errorMessage={entryError}
-        onSubmit={(identity) => acceptMutation.mutate(identity)}
-      />
-    );
+    return <Navigate to={`/rota/${token}/entrar`} replace />;
   }
 
   const orders = route.orders || [];

@@ -83,3 +83,13 @@ export function buildGroupRouteShareMessage(params: {
   }
   return text;
 }
+
+/** Link da rota já atribuída: abre a rota direto, sem chave e sem pedir nome e telefone. */
+export function buildCourierRouteUrl(origin: string, token?: string | null): string {
+  return token ? `${origin}/rota/${token}` : "";
+}
+
+/** Link do grupo (rota aberta): abre o formulário de nome e telefone e, depois, a rota. */
+export function buildRouteEntryUrl(origin: string, token?: string | null): string {
+  return token ? `${origin}/rota/${token}/entrar` : "";
+}
