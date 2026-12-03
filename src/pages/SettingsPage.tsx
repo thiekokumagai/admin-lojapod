@@ -6,9 +6,8 @@ import { GeneralSettingsForm } from "@/components/settings/GeneralSettingsForm";
 import { PaymentRulesSettingsForm } from "@/components/settings/PaymentRulesSettingsForm";
 import { BusinessHoursSettingsForm } from "@/components/settings/BusinessHoursSettingsForm";
 import { UberDirectSettingsForm } from "@/components/settings/UberDirectSettingsForm";
-import { AppsSection } from "@/pages/AppsPage";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Store, QrCode, Percent, Truck, Clock, Globe, Car, AppWindow } from "lucide-react";
+import { Store, QrCode, Percent, Truck, Clock, Globe, Car } from "lucide-react";
 import DomainPage from "@/pages/DomainPage";
 import { isStaff } from "@/lib/permissions";
 
@@ -24,7 +23,7 @@ export default function SettingsPage() {
       </div>
 
       <Tabs defaultValue="geral" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-7 gap-2 h-auto p-1.5 bg-muted/60">
+        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-6 gap-2 h-auto p-1.5 bg-muted/60">
           <TabsTrigger value="geral" className="flex items-center gap-2 py-2 px-3 justify-center text-xs font-semibold">
             <Store className="h-4 w-4" />
             Identidade Visual
@@ -48,10 +47,6 @@ export default function SettingsPage() {
           <TabsTrigger value="dominio" className="flex items-center gap-2 py-2 px-3 justify-center text-xs font-semibold">
             <Globe className="h-4 w-4" />
             Domínio Próprio
-          </TabsTrigger>
-          <TabsTrigger value="apps" className="flex items-center gap-2 py-2 px-3 justify-center text-xs font-semibold">
-            <AppWindow className="h-4 w-4" />
-            Apps
           </TabsTrigger>
         </TabsList>
 
@@ -80,10 +75,6 @@ export default function SettingsPage() {
 
         <TabsContent value="dominio" className="space-y-4 outline-none">
           <DomainPage />
-        </TabsContent>
-
-        <TabsContent value="apps" className="space-y-4 outline-none">
-          <AppsSection />
         </TabsContent>
       </Tabs>
     </div>
