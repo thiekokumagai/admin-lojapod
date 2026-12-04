@@ -3,6 +3,7 @@ import { PaymentSettingsForm } from "@/components/settings/PaymentSettingsForm";
 import { PaymentGatewaysSettingsForm } from "@/components/settings/PaymentGatewaysSettingsForm";
 import { MercadoPagoSettingsForm } from "@/components/settings/MercadoPagoSettingsForm";
 import { GeneralSettingsForm } from "@/components/settings/GeneralSettingsForm";
+import { SeasonalThemeSettingsForm } from "@/components/settings/SeasonalThemeSettingsForm";
 import { PaymentRulesSettingsForm } from "@/components/settings/PaymentRulesSettingsForm";
 import { BusinessHoursSettingsForm } from "@/components/settings/BusinessHoursSettingsForm";
 import { UberDirectSettingsForm } from "@/components/settings/UberDirectSettingsForm";
@@ -52,6 +53,7 @@ export default function SettingsPage() {
 
         <TabsContent value="geral" className="space-y-4 outline-none">
           <GeneralSettingsForm />
+          <SeasonalThemeSettingsForm />
         </TabsContent>
 
         <TabsContent value="recebimentos" className="space-y-6 outline-none">
