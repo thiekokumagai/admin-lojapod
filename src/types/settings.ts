@@ -1,3 +1,5 @@
+import type { SeasonalThemeConfig } from "@/seasonal/seasonal-themes";
+
 export interface PaymentRule {
   id: string;
   paymentMethod: string; // 'pix' | 'cash' | 'debit' | 'credit'
@@ -105,6 +107,8 @@ export interface StoreSettings {
   primaryColor?: string | null;
   secondaryColor?: string | null;
   priceColor?: string | null;
+  /** Tema sazonal (decoração da loja, ex.: Natal). Não é o templateId. */
+  seasonalTheme?: SeasonalThemeConfig | null;
   defaultProductSort?: string | null;
 
   // Estoque e Disponibilidade
