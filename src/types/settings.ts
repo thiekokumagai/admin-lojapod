@@ -113,6 +113,8 @@ export interface StoreSettings {
 
   // Estoque e Disponibilidade
   autoHideOutOfStock?: boolean;
+  /** Padrão da loja para controle de estoque (cada produto pode seguir, forçar ou desligar). */
+  trackStockDefault?: boolean;
   enableStockAlertNotification?: boolean;
   showVariationsOnCard?: boolean;
   searchFilters?: SearchFilterGroup[];

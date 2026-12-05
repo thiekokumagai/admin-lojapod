@@ -37,6 +37,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { ProductImage, ProductItem, ProductResponse, UpdateProductItemPayload } from "@/types/product";
 import type { Variation } from "@/types/variation";
 import type { QuickEditMode } from "@/components/products/ProductStockEditor";
+import { ProductStockTrackingField } from "@/components/products/ProductStockTrackingField";
+import {
+  modeFromTrackStock,
+  resolveStockTracked,
+  trackStockFromMode,
+  type StockTrackingMode,
+} from "@/utils/stock-tracking";
 
 const ProductVariationSelector = lazy(() => import("@/components/products/ProductVariationSelector").then(m => ({ default: m.ProductVariationSelector })));
 const ProductImageManager = lazy(() => import("@/components/products/ProductImageManager").then(m => ({ default: m.ProductImageManager })));
@@ -167,6 +174,14 @@ export default function ProductDetailsPage() {
     setIsSoldByWeight(checked);
     if (checked) setIsCustomizable(false);
   };
+  // Controle de estoque: segue a loja, sempre controla ou não controla (padaria, produção do dia)
+  const [stockTrackingMode, setStockTrackingMode] = useState<StockTrackingMode>("inherit");
+  const storeTrackStockDefault = storeSettings?.trackStockDefault !== false;
+  const stockTracked = resolveStockTracked(
+    trackStockFromMode(stockTrackingMode),
+    storeTrackStockDefault,
+    isSoldByWeight,
+  );
   const [savingStep, setSavingStep] = useState<string | null>(null);
 
   const productForm = useForm<ProductDetailsFormValues>({
@@ -307,6 +322,7 @@ export default function ProductDetailsPage() {
       setIsFeatured(Boolean(product.isFeatured));
       setIsCustomizable(Boolean(product.isCustomizable));
       setIsSoldByWeight(Boolean(product.isSoldByWeight));
+      setStockTrackingMode(modeFromTrackStock(product.trackStock));
       navigate(`/produtos/${product.id}`, { replace: true });
       toast({ title: "Produto criado" });
     },
@@ -328,6 +344,7 @@ export default function ProductDetailsPage() {
       setIsFeatured(Boolean(productQuery.data.isFeatured));
       setIsCustomizable(Boolean(productQuery.data.isCustomizable));
       setIsSoldByWeight(Boolean(productQuery.data.isSoldByWeight));
+      setStockTrackingMode(modeFromTrackStock(productQuery.data.trackStock));
       setHasVariations((product.variationIds?.length ?? 0) > 0);
       productForm.reset({
         title: product.title,
@@ -712,6 +729,8 @@ export default function ProductDetailsPage() {
       // Só lojas de comida/açaí vendem por peso; nas outras o campo nem vai
       isSoldByWeight: supportsCompositions ? isSoldByWeight : undefined,
       tareWeightGrams: supportsCompositions && isSoldByWeight ? (rawValues.tareWeightGrams ?? null) : undefined,
+      // Vendido por peso já não controla estoque em unidades: mantém o que estava gravado
+      trackStock: isSoldByWeight ? undefined : trackStockFromMode(stockTrackingMode),
       descriptionFormated: rawValues.description?.replace(/<[^>]*>/g, "").trim() ?? "",
     };
 
@@ -950,7 +969,7 @@ export default function ProductDetailsPage() {
           </TabsList>
           
           <TabsContent value="produto" className="space-y-8 outline-none">
-            {currentProduct && currentProduct.totalStock === 0 && !isSoldByWeight && (
+            {currentProduct && currentProduct.totalStock === 0 && stockTracked && (
               <Alert variant="destructive" className="border-red-500/50 bg-red-500/10 text-red-600">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Produto sem estoque!</AlertTitle>
@@ -996,6 +1015,14 @@ export default function ProductDetailsPage() {
           showServesCount={supportsCompositions}
           soldByWeight={supportsCompositions && isSoldByWeight}
         />
+
+        {!isSoldByWeight && (
+          <ProductStockTrackingField
+            value={stockTrackingMode}
+            onChange={setStockTrackingMode}
+            storeDefault={storeTrackStockDefault}
+          />
+        )}
         </TabsContent>
 
         <TabsContent value="variacoes" className="space-y-8 outline-none">
@@ -1055,6 +1082,16 @@ export default function ProductDetailsPage() {
         </TabsContent>
 
         <TabsContent value="estoque" className="space-y-8 outline-none">
+        {!stockTracked && !isSoldByWeight && (
+          <Alert>
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Estoque não controlado</AlertTitle>
+            <AlertDescription>
+              Este produto vende sem limite e as vendas não baixam o estoque abaixo. Para mudar, use
+              &quot;Controle de estoque&quot; na aba <strong>Produto</strong>.
+            </AlertDescription>
+          </Alert>
+        )}
         {/* Estoque */}
         <div className="space-y-4">
           {hasVariations ? (

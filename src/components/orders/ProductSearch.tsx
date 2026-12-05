@@ -6,6 +6,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { comboService, type Combo } from "@/services/combo.service";
 import type { ProductResponse } from "@/types/product";
 import { buildImageUrl } from "@/utils/image-url";
+import { isSellable } from "@/utils/stock-tracking";
 
 interface ProductSearchProps {
   onSelectProduct: (product: ProductResponse) => void;
@@ -27,9 +28,9 @@ export function ProductSearch({ onSelectProduct, onSelectCombo }: ProductSearchP
   }, [searchTerm]);
 
   const { data, isLoading: isLoadingProducts } = useProducts(debouncedTerm ? { search: debouncedTerm, limit: 50 } : undefined);
-  // Produto por peso não tem estoque em unidades: aparece mesmo com estoque zero
+  // Produto por peso ou sem controle de estoque aparece mesmo com estoque zero
   const products = (data?.products || []).filter(
-    (p) => p.status === 'active' && (p.isSoldByWeight || p.totalStock > 0),
+    (p) => p.status === 'active' && isSellable(p),
   );
 
   useEffect(() => {
@@ -188,7 +189,9 @@ export function ProductSearch({ onSelectProduct, onSelectCombo }: ProductSearchP
                             )}
                           </div>
                           {!product.isSoldByWeight && (
-                            <div className="text-xs text-slate-500">Estoque: {product.totalStock}</div>
+                            <div className="text-xs text-slate-500">
+                              {product.stockTracked === false ? "Sem controle de estoque" : `Estoque: ${product.totalStock}`}
+                            </div>
                           )}
                         </div>
                       </div>

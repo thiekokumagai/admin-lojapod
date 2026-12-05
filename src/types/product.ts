@@ -60,6 +60,10 @@ export type ProductResponse = {
   isSoldByWeight?: boolean;
   /** Tara padrão do recipiente, em gramas. */
   tareWeightGrams?: number | null;
+  /** Controle de estoque do produto: null segue a loja; true controla; false não controla. */
+  trackStock?: boolean | null;
+  /** Controle efetivo (padrão da loja + exceção do produto), calculado pela API. */
+  stockTracked: boolean;
   minStock?: number;
   dailyRunRate?: number;
   coverageDays?: number | null;
@@ -102,6 +106,8 @@ export type CreateProductPayload = {
   isSoldByWeight?: boolean;
   /** Tara padrão do recipiente, em gramas. */
   tareWeightGrams?: number | null;
+  /** null segue a loja; true controla; false não controla. */
+  trackStock?: boolean | null;
 };
 
 export type CreateProductItemPayload = {

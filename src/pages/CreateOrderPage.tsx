@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, Trash2, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductSearch } from "@/components/orders/ProductSearch";
+import { saleStockLimit } from "@/utils/stock-tracking";
 import { CustomerSearch } from "@/components/orders/CustomerSearch";
 import { OrderSummary } from "@/components/orders/OrderSummary";
 import type { ProductResponse } from "@/types/product";
@@ -446,11 +447,13 @@ export default function CreateOrderPage() {
       return;
     }
     const defaultItem = product.items?.[0];
+    // Sem controle de estoque: sem limite de quantidade
+    const stockLimit = saleStockLimit(product, product.totalStock);
     setOrderItems((prev) => {
       const existing = prev.find((item) => !item.isCombo && item.productId === product.id && !item.variation);
       if (existing) {
         const newQuantity = existing.quantity + 1;
-        if (newQuantity > product.totalStock) return prev;
+        if (stockLimit !== undefined && newQuantity > stockLimit) return prev;
         return prev.map((item) => 
           !item.isCombo && item.productId === product.id && !item.variation ? { ...item, quantity: newQuantity } : item
         );
@@ -464,7 +467,7 @@ export default function CreateOrderPage() {
           price: product.promotionalPrice || product.price || 0,
           quantity: 1,
           imageUrl: product.images?.[0]?.url,
-          maxStock: product.totalStock,
+          maxStock: stockLimit,
           isPromo: !!product.promotionalPrice,
           oldPrice: product.price || 0,
         }
@@ -475,11 +478,12 @@ export default function CreateOrderPage() {
   const confirmAddVariation = (selectedItem: any) => {
     if (!productForVariation || !selectedItem) return;
     const variationLabel = selectedItem.options.map((o: any) => o.optionValue).join(" - ");
+    const stockLimit = saleStockLimit(productForVariation, selectedItem.stock);
     setOrderItems((prev) => {
       const existing = prev.find((item) => !item.isCombo && item.productId === productForVariation.id && item.variation === variationLabel);
       if (existing) {
         const newQuantity = existing.quantity + 1;
-        if (newQuantity > selectedItem.stock) return prev;
+        if (stockLimit !== undefined && newQuantity > stockLimit) return prev;
         return prev.map((item) => 
           !item.isCombo && item.productId === productForVariation.id && item.variation === variationLabel ? { ...item, quantity: newQuantity } : item
         );
@@ -494,7 +498,7 @@ export default function CreateOrderPage() {
           quantity: 1,
           imageUrl: productForVariation.images?.[0]?.url,
           variation: variationLabel,
-          maxStock: selectedItem.stock,
+          maxStock: stockLimit,
           isPromo: !!productForVariation.promotionalPrice,
           oldPrice: productForVariation.price || 0,
         }
@@ -825,12 +829,15 @@ export default function CreateOrderPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 mt-4">
-            {productForVariation?.items?.map((item) => (
+            {productForVariation?.items?.map((item) => {
+              const untracked = productForVariation.stockTracked === false;
+              const canSell = untracked || item.stock > 0;
+              return (
               <div 
                 key={item.id} 
-                className={`flex items-center justify-between p-3 rounded-lg border ${item.stock > 0 ? 'hover:bg-slate-50 cursor-pointer border-slate-200' : 'opacity-50 border-slate-100 bg-slate-50 cursor-not-allowed'}`}
+                className={`flex items-center justify-between p-3 rounded-lg border ${canSell ? 'hover:bg-slate-50 cursor-pointer border-slate-200' : 'opacity-50 border-slate-100 bg-slate-50 cursor-not-allowed'}`}
                 onClick={() => {
-                  if (item.stock > 0) {
+                  if (canSell) {
                     confirmAddVariation(item);
                   }
                 }}
@@ -839,10 +846,11 @@ export default function CreateOrderPage() {
                   {item.options.map(o => o.optionValue).join(" - ")}
                 </div>
                 <div className="text-sm text-slate-500">
-                  {item.stock} em estoque
+                  {untracked ? "Sem controle de estoque" : `${item.stock} em estoque`}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </DialogContent>
       </Dialog>

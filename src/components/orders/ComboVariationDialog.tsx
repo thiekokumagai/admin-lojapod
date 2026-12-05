@@ -15,6 +15,8 @@ import {
 interface Slot {
   comboItem: ComboItemResponse;
   options: ProductItem[];
+  /** false = produto sem controle de estoque (toda variação serve). */
+  stockTracked: boolean;
 }
 
 interface ComboVariationDialogProps {
@@ -39,7 +41,10 @@ export function ComboVariationDialog({ combo, onCancel, onConfirm }: ComboVariat
     setPicked({});
     const free = comboItemsWithoutFixedVariation(combo);
     Promise.all(
-      free.map(async (comboItem) => ({ comboItem, options: variationItems((await getProductById(comboItem.productId)).items) })),
+      free.map(async (comboItem) => {
+        const product = await getProductById(comboItem.productId);
+        return { comboItem, options: variationItems(product.items), stockTracked: product.stockTracked !== false };
+      }),
     )
       .then((loaded) => {
         if (!active) return;
@@ -94,7 +99,7 @@ export function ComboVariationDialog({ combo, onCancel, onConfirm }: ComboVariat
           </div>
         ) : (
           <div className="space-y-4 mt-2">
-            {slots.map(({ comboItem, options }) => (
+            {slots.map(({ comboItem, options, stockTracked }) => (
               <div key={comboItem.productId} className="space-y-2">
                 <div className="text-sm font-semibold text-slate-700">
                   {comboItem.quantity > 1 ? `${comboItem.quantity}x ` : ""}
@@ -102,7 +107,7 @@ export function ComboVariationDialog({ combo, onCancel, onConfirm }: ComboVariat
                 </div>
                 <div className="grid gap-2">
                   {options.map((item) => {
-                    const available = item.stock >= comboItem.quantity;
+                    const available = !stockTracked || item.stock >= comboItem.quantity;
                     const selected = picked[comboItem.productId] === item.id;
                     return (
                       <button
@@ -120,7 +125,9 @@ export function ComboVariationDialog({ combo, onCancel, onConfirm }: ComboVariat
                         }`}
                       >
                         <span className="font-medium text-slate-800">{productItemLabel(item)}</span>
-                        <span className="text-sm text-slate-500">{item.stock} em estoque</span>
+                        <span className="text-sm text-slate-500">
+                          {stockTracked ? `${item.stock} em estoque` : "Sem controle de estoque"}
+                        </span>
                       </button>
                     );
                   })}

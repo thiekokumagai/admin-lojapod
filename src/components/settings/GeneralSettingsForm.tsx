@@ -177,6 +177,7 @@ export function GeneralSettingsForm() {
 
   // Estoque e Disponibilidade
   const [autoHideOutOfStock, setAutoHideOutOfStock] = useState(true);
+  const [trackStockDefault, setTrackStockDefault] = useState(true);
   const [enableStockAlertNotification, setEnableStockAlertNotification] = useState(true);
   const [showVariationsOnCard, setShowVariationsOnCard] = useState(true);
   const [searchFilters, setSearchFilters] = useState<SearchFilterGroup[]>([]);
@@ -231,6 +232,7 @@ export function GeneralSettingsForm() {
       setExchangePolicy(settings.exchangePolicy || "");
       setEnableExchangePolicy(!!settings.enableExchangePolicy);
       setAutoHideOutOfStock(settings.autoHideOutOfStock !== undefined ? !!settings.autoHideOutOfStock : true);
+      setTrackStockDefault(settings.trackStockDefault !== false);
       setEnableStockAlertNotification(settings.enableStockAlertNotification !== undefined ? !!settings.enableStockAlertNotification : true);
       setShowVariationsOnCard(settings.showVariationsOnCard !== undefined ? !!settings.showVariationsOnCard : true);
       setSearchFilters(Array.isArray(settings.searchFilters) ? settings.searchFilters : []);
@@ -539,6 +541,7 @@ const cropImageTo1800x745 = (file: File): Promise<File> => {
         exchangePolicy,
         enableExchangePolicy,
         autoHideOutOfStock,
+        trackStockDefault,
         enableStockAlertNotification,
         showVariationsOnCard,
         searchFilters: searchFilters
@@ -1014,12 +1017,30 @@ const cropImageTo1800x745 = (file: File): Promise<File> => {
               <div className="space-y-0.5">
                 <Label
                   className="font-medium text-sm cursor-pointer select-none"
+                  onClick={() => setTrackStockDefault(!trackStockDefault)}
+                >
+                  Controlar estoque dos produtos
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Padrão da loja. Ligado: a venda baixa o estoque e trava quando acaba. Desligado: os produtos vendem sem limite e sem baixar estoque, e você desativa o produto quando acabar (bom para padaria e produção do dia). Cada produto pode seguir este padrão ou ter a própria regra.
+                </p>
+              </div>
+              <Switch
+                checked={trackStockDefault}
+                onCheckedChange={setTrackStockDefault}
+              />
+            </div>
+
+            <div className="flex items-start justify-between gap-4 pt-3 border-t">
+              <div className="space-y-0.5">
+                <Label
+                  className="font-medium text-sm cursor-pointer select-none"
                   onClick={() => setAutoHideOutOfStock(!autoHideOutOfStock)}
                 >
                   Ocultar produtos esgotados automaticamente
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Quando o estoque zerar após uma venda, desativa a visibilidade do produto na loja. Se desativado, o produto continua visível com o selo de esgotado.
+                  Quando o estoque zerar após uma venda, desativa a visibilidade do produto na loja. Se desativado, o produto continua visível com o selo de esgotado. Não vale para produtos sem controle de estoque.
                 </p>
               </div>
               <Switch

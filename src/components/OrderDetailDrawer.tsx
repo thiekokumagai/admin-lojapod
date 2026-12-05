@@ -1,4 +1,5 @@
 import { useOrderDetails, useCancelOrder, useReceiveOrder, useRevertReceiveOrder, useUpdateOrderStatus, useReprintOrder } from "@/hooks/useOrders";
+import { saleStockLimit } from "@/utils/stock-tracking";
 import { duplicateWeighedLine } from "@/lib/weight";
 import { useSettings } from "@/hooks/useSettings";
 import { useNavigate } from "react-router-dom";
@@ -582,7 +583,9 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
           availableStock = product.totalStock || 0;
         }
 
-        if (availableStock <= 0) {
+        // Sem controle de estoque: copia a quantidade original, sem limite
+        const stockLimit = saleStockLimit(product, availableStock);
+        if (stockLimit !== undefined && stockLimit <= 0) {
           hasOutOfStock = true;
           return;
         }
@@ -592,10 +595,10 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
           productItemId: item.productItemId || undefined,
           title: item.productName,
           price: product.promotionalPrice || product.price || item.price,
-          quantity: Math.min(item.quantity, availableStock),
+          quantity: stockLimit === undefined ? item.quantity : Math.min(item.quantity, stockLimit),
           imageUrl: item.imageUrl,
           variation: item.variation,
-          maxStock: availableStock,
+          maxStock: stockLimit,
           isPromo: !!product.promotionalPrice,
           oldPrice: product.price || item.price,
         });

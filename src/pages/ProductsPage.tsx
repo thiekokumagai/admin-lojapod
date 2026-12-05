@@ -89,6 +89,8 @@ export default function ProductsPage() {
           if (filters.status === "active") return p.status === "active";
           if (filters.status === "inactive") return p.status === "inactive";
           if (filters.status === "featured") return Boolean(p.isFeatured);
+          // Filtros de estoque não valem para produto sem controle de estoque
+          if (p.stockTracked === false) return false;
           if (filters.status === "critical") {
             return (p.coverageDays !== null && p.coverageDays !== undefined && p.coverageDays <= 3 && p.totalStock > 0);
           }

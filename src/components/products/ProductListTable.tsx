@@ -591,7 +591,9 @@ export function ProductListTable({
               
               <div className="flex flex-col mt-1" onClick={(e) => e.stopPropagation()}>
                 <span className="text-[10px] text-muted-foreground font-semibold mb-1">Estoque</span>
-                {product.variations.length === 0 ? (
+                {product.stockTracked === false ? (
+                  <UntrackedStockBadge />
+                ) : product.variations.length === 0 ? (
                   product.items?.[0] && onUpdateStock ? (
                     <div className="w-fit">
                     <InlineStockEditor stock={product.items[0].stock} onAdd={() => onUpdateStock(product.items![0].id, 'ADD', 1)} onSub={() => onUpdateStock(product.items![0].id, 'SUBTRACT', 1)} />
@@ -786,7 +788,9 @@ export function ProductListTable({
                     </TableCell>
 
                   <TableCell>
-                    {product.variations.length === 0 ? (
+                    {product.stockTracked === false ? (
+                      <UntrackedStockBadge />
+                    ) : product.variations.length === 0 ? (
                       product.items?.[0] && onUpdateStock ? (
                         <InlineStockEditor 
                           stock={product.items[0].stock}
@@ -869,5 +873,18 @@ export function ProductListTable({
         )}
       </div>
     </div>
+  );
+}
+
+/** Produto sem controle de estoque: vende sem limite; o lojista desativa quando acabar. */
+function UntrackedStockBadge() {
+  return (
+    <Badge
+      variant="outline"
+      className="w-fit whitespace-nowrap text-[10px] font-semibold"
+      title="Vende sem limite e não baixa estoque. Desative o produto quando acabar."
+    >
+      Sem controle
+    </Badge>
   );
 }

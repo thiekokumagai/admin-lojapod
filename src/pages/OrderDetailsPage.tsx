@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { saleStockLimit } from "@/utils/stock-tracking";
 import { duplicateWeighedLine } from "@/lib/weight";
 import { useOrderDetails, useCancelOrder, useReprintOrder } from "@/hooks/useOrders";
 import { Button } from "@/components/ui/button";
@@ -138,7 +139,9 @@ export default function OrderDetailsPage() {
           availableStock = product.totalStock || 0;
         }
 
-        if (availableStock <= 0) {
+        // Sem controle de estoque: copia a quantidade original, sem limite
+        const stockLimit = saleStockLimit(product, availableStock);
+        if (stockLimit !== undefined && stockLimit <= 0) {
           hasOutOfStock = true;
           return;
         }
@@ -148,10 +151,10 @@ export default function OrderDetailsPage() {
           productItemId: item.productItemId || undefined,
           title: item.productName,
           price: item.price,
-          quantity: Math.min(item.quantity, availableStock),
+          quantity: stockLimit === undefined ? item.quantity : Math.min(item.quantity, stockLimit),
           imageUrl: item.imageUrl,
           variation: item.variation,
-          maxStock: availableStock,
+          maxStock: stockLimit,
           isPromo: !!product.promotionalPrice,
           oldPrice: product.price || 0,
         });

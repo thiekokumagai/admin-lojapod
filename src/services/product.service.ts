@@ -49,6 +49,8 @@ type ProductApiResponse = {
   servesCount?: number | null;
   isSoldByWeight?: boolean;
   tareWeightGrams?: number | null;
+  trackStock?: boolean | null;
+  stockTracked?: boolean;
   // Stock intelligence fields (computed by cron)
   minStock?: number;
   dailyRunRate?: number;
@@ -114,6 +116,9 @@ function normalizeProduct(item: ProductApiResponse): ProductResponse {
     servesCount: item.servesCount ?? null,
     isSoldByWeight: Boolean(item.isSoldByWeight),
     tareWeightGrams: item.tareWeightGrams ?? null,
+    trackStock: item.trackStock ?? null,
+    // API antiga sem o campo: controla (comportamento de sempre)
+    stockTracked: item.stockTracked !== false,
     minStock: item.minStock,
     dailyRunRate: item.dailyRunRate,
     coverageDays: item.coverageDays,
