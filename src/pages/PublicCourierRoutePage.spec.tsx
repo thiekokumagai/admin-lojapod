@@ -115,7 +115,7 @@ describe("PublicCourierRoutePage", () => {
       </QueryClientProvider>
     );
 
-    const startBtn = await screen.findByRole("button", { name: /Iniciar Rota e Abrir no Maps/i });
+    const startBtn = await screen.findByRole("button", { name: /^Iniciar Rota$/i });
     fireEvent.click(startBtn);
 
     expect(await screen.findByText(/Confirmar Saída para Entrega\?/i)).toBeInTheDocument();
@@ -228,7 +228,7 @@ describe("PublicCourierRoutePage", () => {
       expect(badgeA).toHaveClass("w-7", "h-7", "rounded-full", "shrink-0");
     });
 
-    it("no mobile deve abrir Maps, Waze e Iniciar Rota na mesma aba sem abrir nova aba em branco", async () => {
+    it("não deve exibir botões de Maps/Waze nem abrir mapa externo", async () => {
       Object.defineProperty(navigator, "userAgent", {
         value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
         configurable: true,
@@ -258,19 +258,10 @@ describe("PublicCourierRoutePage", () => {
         </QueryClientProvider>
       );
 
-      const openRouteBtn = await screen.findByRole("button", { name: /Abrir Maps/i });
-      fireEvent.click(openRouteBtn);
-
-      const mapsBtns = screen.getAllByRole("button", { name: /^Maps$/i });
-      fireEvent.click(mapsBtns[0]);
-
-      const wazeBtns = screen.getAllByRole("button", { name: /^Waze$/i });
-      fireEvent.click(wazeBtns[0]);
-
-      expect(assignMock).toHaveBeenCalledTimes(3);
-      expect(assignMock.mock.calls[0][0]).toContain("https://www.google.com/maps/dir/");
-      expect(assignMock.mock.calls[1][0]).toContain("https://www.google.com/maps/dir/");
-      expect(assignMock.mock.calls[2][0]).toContain("https://waze.com/ul?");
+      await screen.findByText(/Rota iniciada às/i);
+      expect(screen.queryByRole("button", { name: /Maps/i })).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Waze$/i })).toBeNull();
+      expect(assignMock).not.toHaveBeenCalled();
       expect(openSpy).not.toHaveBeenCalled();
     });
 

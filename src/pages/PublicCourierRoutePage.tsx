@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { couriersService } from "@/services/couriers.service";
-import { buildSingleStopMapsUrl, buildSingleStopWazeUrl, buildGoogleMapsRouteChunks, openExternalMapUrl } from "@/utils/delivery-maps-links";
 import { openWhatsApp } from "@/utils/whatsapp";
 import { formatPaymentMethod } from "@/utils/payment-method";
 import DeliverStopDialog, { type DeliverStopOrder } from "@/components/courier-route/DeliverStopDialog";
@@ -16,7 +15,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   Clock,
-  ExternalLink,
   DollarSign,
   Coins,
   Store,
@@ -183,11 +181,6 @@ export default function PublicCourierRoutePage() {
       toast.success("Rota iniciada com sucesso!");
       queryClient.invalidateQueries({ queryKey: ["public-route", token] });
       setConfirmStartOpen(false);
-
-      // Abre automaticamente o Maps na primeira etapa
-      if (chunks.length > 0) {
-        openExternalMapUrl(chunks[0].url);
-      }
     },
     onError: (err: any) => {
       toast.error(err?.message || "Erro ao iniciar rota");
@@ -253,24 +246,8 @@ export default function PublicCourierRoutePage() {
     }
   });
 
-  // Coordenadas / paradas para os chunks do Google Maps
+  // Coordenadas só para avisar precisão aproximada do endereço
   const stopsCoords = route.store?.stopsCoordinates || {};
-  const stopsForChunks = activeOrders.map((o: any, idx: number) => {
-    const coord = stopsCoords[o.id] || { lat: 0, lng: 0 };
-    return {
-      lat: coord.lat || 0,
-      lng: coord.lng || 0,
-      orderNumber: o.orderNumber,
-      addressText: `${o.street}, ${o.number} - ${o.neighborhood}, ${o.city}`,
-      placeId: coord.placeId,
-      locationPrecision: coord.precision,
-      manualCoordinates: coord.manual,
-    };
-  });
-
-  // Origem da loja se disponível nas coordenadas salvas
-  const originCoord = stopsCoords["__store__"] || null;
-  const chunks = buildGoogleMapsRouteChunks(originCoord, stopsForChunks, route.returnToStore ?? false, 9);
 
   const isStarted = !!route.startedAt;
   const formattedStartedAt = route.startedAt
@@ -278,14 +255,8 @@ export default function PublicCourierRoutePage() {
     : null;
 
   const handleStartOrOpenRoute = () => {
-    if (!isStarted) {
-      setConfirmStartOpen(true);
-    } else {
-      // Já iniciada: abre direto o Maps da etapa 1
-      if (chunks.length > 0) {
-        openExternalMapUrl(chunks[0].url);
-      }
-    }
+    // Só marca a saída; o motoboy copia o endereço e navega por conta própria
+    if (!isStarted) setConfirmStartOpen(true);
   };
 
   return (
@@ -349,56 +320,31 @@ export default function PublicCourierRoutePage() {
               </div>
             )}
 
-            {/* Botão Principal Iniciar Rota / Abrir GPS */}
-            <div className="pt-1">
-              <Button
-                size="lg"
-                className={`w-full font-bold text-base h-12 shadow-sm ${
-                  isStarted
-                    ? "bg-slate-900 hover:bg-slate-800 text-white"
-                    : "bg-emerald-600 hover:bg-emerald-700 text-white"
-                }`}
-                onClick={handleStartOrOpenRoute}
-                disabled={startRouteMutation.isPending}
-              >
-                {startRouteMutation.isPending ? (
-                  <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Atualizando...
-                  </>
-                ) : isStarted ? (
-                  <>
-                    <CheckCircle2 className="w-5 h-5 mr-2 text-emerald-400" />
-                    Rota iniciada às {formattedStartedAt} · Abrir Maps
-                  </>
-                ) : (
-                  <>
-                    <Navigation className="w-5 h-5 mr-2" />
-                    Iniciar Rota e Abrir no Maps
-                  </>
-                )}
-              </Button>
-            </div>
-
-            {/* Se houver mais de 1 chunk (>9 waypoints), exibir etapas divididas */}
-            {chunks.length > 1 && (
-              <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                <span className="text-xs font-semibold text-slate-600 block">
-                  Etapas do Trajeto (limite do Google Maps):
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  {chunks.map((chunk) => (
-                    <Button
-                      key={chunk.chunkIndex}
-                      variant="outline"
-                      size="sm"
-                      className="text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      onClick={() => openExternalMapUrl(chunk.url)}
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 mr-1 text-emerald-600" />
-                      {chunk.label}
-                    </Button>
-                  ))}
-                </div>
+            {/* Iniciar rota (só marca saída, não abre mapa) */}
+            {isStarted ? (
+              <div className="flex items-center justify-center gap-2 rounded-lg bg-slate-900 text-white h-12 font-bold text-sm">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                Rota iniciada às {formattedStartedAt}
+              </div>
+            ) : (
+              <div className="pt-1">
+                <Button
+                  size="lg"
+                  className="w-full font-bold text-base h-12 shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white"
+                  onClick={handleStartOrOpenRoute}
+                  disabled={startRouteMutation.isPending}
+                >
+                  {startRouteMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Atualizando...
+                    </>
+                  ) : (
+                    <>
+                      <Navigation className="w-5 h-5 mr-2" />
+                      Iniciar Rota
+                    </>
+                  )}
+                </Button>
               </div>
             )}
           </CardContent>
@@ -426,15 +372,6 @@ export default function PublicCourierRoutePage() {
 
             const delivery = deliveries[order.id];
             const coord = stopsCoords[order.id] || { lat: 0, lng: 0 };
-            const singleMapsUrl = buildSingleStopMapsUrl({
-              lat: coord.lat,
-              lng: coord.lng,
-              addressText: `${order.street}, ${order.number} - ${order.neighborhood}, ${order.city}`,
-              placeId: coord.placeId,
-              locationPrecision: coord.precision,
-              manualCoordinates: coord.manual,
-            });
-            const singleWazeUrl = buildSingleStopWazeUrl(coord.lat, coord.lng);
 
             return (
               <Card
@@ -594,26 +531,6 @@ export default function PublicCourierRoutePage() {
                     </div>
                   )}
 
-                  {/* Botões individuais Maps e Waze */}
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      onClick={() => openExternalMapUrl(singleMapsUrl)}
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 mr-1 text-emerald-600" /> Maps
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      onClick={() => openExternalMapUrl(singleWazeUrl)}
-                    >
-                      <Navigation className="w-3.5 h-3.5 mr-1 text-sky-600" /> Waze
-                    </Button>
-                  </div>
-
                   {!isCompleted && !isCancelled && (
                     <Button
                       className="w-full h-11 font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -662,7 +579,7 @@ export default function PublicCourierRoutePage() {
               <Navigation className="w-5 h-5 text-emerald-600" /> Confirmar Saída para Entrega?
             </DialogTitle>
             <DialogDescription className="text-slate-600 text-sm">
-              Ao confirmar, os pedidos desta rota serão marcados como <strong>"Saiu para entrega"</strong> na loja e o Google Maps será aberto no seu celular.
+              Ao confirmar, os pedidos desta rota serão marcados como <strong>"Saiu para entrega"</strong> na loja.
             </DialogDescription>
           </DialogHeader>
 
