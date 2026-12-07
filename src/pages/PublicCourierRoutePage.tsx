@@ -48,20 +48,17 @@ function formatOrderTime(dateStr?: string | Date | null): string {
   }
 }
 
+// Endereço para copiar: sem cidade e estado (o motoboy já conhece a região)
 function formatStopFullAddress(order: {
   street?: string | null;
   number?: string | null;
   complement?: string | null;
   neighborhood?: string | null;
-  city?: string | null;
-  state?: string | null;
 }): string {
   const street = (order.street || "").trim();
   const number = (order.number || "").trim();
   const complement = (order.complement || "").trim();
   const neighborhood = (order.neighborhood || "").trim();
-  const city = (order.city || "").trim();
-  const state = (order.state || "").trim();
 
   const streetPart = [street, number].filter(Boolean).join(", ");
   const streetWithComplement = streetPart
@@ -70,10 +67,7 @@ function formatStopFullAddress(order: {
       : streetPart
     : complement;
 
-  const cityState = [city, state].filter(Boolean).join(" - ");
-  const localityPart = [neighborhood, cityState].filter(Boolean).join(", ");
-
-  return [streetWithComplement, localityPart].filter(Boolean).join(" - ");
+  return [streetWithComplement, neighborhood].filter(Boolean).join(" - ");
 }
 
 async function copyTextWithFallback(text: string): Promise<boolean> {
@@ -129,8 +123,6 @@ export default function PublicCourierRoutePage() {
     number?: string | null;
     complement?: string | null;
     neighborhood?: string | null;
-    city?: string | null;
-    state?: string | null;
   }) => {
     const fullAddress = formatStopFullAddress(order);
     if (!fullAddress) return;
