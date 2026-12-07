@@ -302,7 +302,7 @@ describe("PublicCourierRoutePage", () => {
       fireEvent.click(copyButtons[0]);
 
       expect(writeTextMock).toHaveBeenCalledWith(
-        "Av Paulista, 1000 (Apto 42) - Bela Vista"
+        "Av Paulista, 1000 - Bela Vista"
       );
       expect(await screen.findByText("Copiado!")).toBeInTheDocument();
       // A segunda parada continua com "Copiar"
