@@ -7,6 +7,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { getStoreUrl } from "@/utils/store-url";
 import {
   buildReferralShareUrl,
+  copyPendingTextWithFallback,
   copyTextWithFallback,
   referralsService,
 } from "@/services/referrals.service";
@@ -31,6 +32,8 @@ export function CopyReferralLinkButton({
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const codeRef = useRef<string | undefined>(undefined);
+  const pendingCodeRef = useRef<Promise<string> | null>(null);
 
   const { data: storeInfo } = useQuery<{ subdomain?: string; customDomain?: string | null }>({
     queryKey: ["store-public-info", storeId],
@@ -51,6 +54,33 @@ export function CopyReferralLinkButton({
 
   if (!existingCode && !phone) return null;
 
+  // Reaproveita a mesma requisição entre o pointerdown (pré-carga) e o click.
+  const getCodePromise = (): Promise<string> => {
+    const knownCode = existingCode || codeRef.current;
+    if (knownCode) return Promise.resolve(knownCode);
+    if (!pendingCodeRef.current) {
+      pendingCodeRef.current = referralsService
+        .getOrCreateCustomerCode({ phone: phone as string, customerId })
+        .then((res) => {
+          if (!res?.code) throw new Error("Não foi possível obter o código de indicação.");
+          codeRef.current = res.code;
+          return res.code;
+        })
+        .finally(() => {
+          pendingCodeRef.current = null;
+        });
+    }
+    return pendingCodeRef.current;
+  };
+
+  // O dedo encosta (pointerdown) antes do click: já começa a buscar o código.
+  const handlePointerDown = () => {
+    if (existingCode || codeRef.current || loading) return;
+    getCodePromise().catch(() => {
+      // o erro é mostrado no click
+    });
+  };
+
   const handleClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (loading) return;
@@ -61,30 +91,39 @@ export function CopyReferralLinkButton({
       return;
     }
 
+    const markCopied = (shareUrl: string) => {
+      setCopied(true);
+      toast.success("Link de indicação copiado!", { description: shareUrl });
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setCopied(false), 2000);
+    };
+
+    const codePromise = getCodePromise();
+    const urlPromise = codePromise.then((code) => buildReferralShareUrl(baseUrl, code));
+
+    // A cópia precisa começar aqui, ainda dentro do toque (antes de qualquer await),
+    // senão Safari/iOS e alguns Androids bloqueiam o acesso à área de transferência.
+    const copyPromise = copyPendingTextWithFallback(urlPromise);
+
     setLoading(true);
     try {
-      let code = existingCode;
-      if (!code && phone) {
-        const res = await referralsService.getOrCreateCustomerCode({
-          phone,
-          customerId,
-        });
-        code = res.code;
-      }
-      if (!code) {
-        toast.error("Não foi possível obter o código de indicação.");
-        return;
-      }
-
-      const shareUrl = buildReferralShareUrl(baseUrl, code);
-      const ok = await copyTextWithFallback(shareUrl);
+      const shareUrl = await urlPromise;
+      const ok = await copyPromise;
       if (ok) {
-        setCopied(true);
-        toast.success("Link de indicação copiado!", { description: shareUrl });
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => setCopied(false), 2000);
+        markCopied(shareUrl);
       } else {
-        toast.error("Não foi possível copiar o link.");
+        // Novo toque = nova permissão; o link já está pronto, então copia na hora.
+        toast.error("Não foi possível copiar automaticamente.", {
+          description: shareUrl,
+          duration: 15000,
+          action: {
+            label: "Copiar",
+            onClick: async () => {
+              if (await copyTextWithFallback(shareUrl)) markCopied(shareUrl);
+              else toast.error("Copie manualmente: " + shareUrl, { duration: 20000 });
+            },
+          },
+        });
       }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Erro ao gerar link de indicação.");
@@ -98,6 +137,7 @@ export function CopyReferralLinkButton({
       <button
         type="button"
         onClick={handleClick}
+        onPointerDown={handlePointerDown}
         disabled={loading}
         title={copied ? "Link copiado!" : "Copiar link de indicação"}
         aria-label={copied ? "Link de indicação copiado" : "Copiar link de indicação"}
@@ -123,6 +163,7 @@ export function CopyReferralLinkButton({
     <button
       type="button"
       onClick={handleClick}
+      onPointerDown={handlePointerDown}
       disabled={loading}
       title="Copiar link de indicação"
       className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl border text-xs font-bold transition-all shadow-sm shrink-0 ${

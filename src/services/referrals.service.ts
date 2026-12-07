@@ -237,6 +237,47 @@ export function buildReferralShareUrl(baseUrl: string, code: string): string {
   return `${cleanBase}/?ref=${encodeURIComponent(code)}`;
 }
 
+function legacyCopy(text: string): boolean {
+  if (typeof document === "undefined" || typeof document.execCommand !== "function") return false;
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  // iOS só copia de campos editáveis; fonte 16px evita zoom ao focar
+  textarea.contentEditable = "true";
+  textarea.readOnly = false;
+  textarea.style.position = "fixed";
+  textarea.style.top = "0";
+  textarea.style.left = "0";
+  textarea.style.width = "1px";
+  textarea.style.height = "1px";
+  textarea.style.padding = "0";
+  textarea.style.border = "none";
+  textarea.style.outline = "none";
+  textarea.style.boxShadow = "none";
+  textarea.style.background = "transparent";
+  textarea.style.fontSize = "16px";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  const previousFocus = document.activeElement as HTMLElement | null;
+  try {
+    textarea.focus({ preventScroll: true });
+    // seleção via Range é necessária no Safari iOS
+    const range = document.createRange();
+    range.selectNodeContents(textarea);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    document.body.removeChild(textarea);
+    window.getSelection()?.removeAllRanges();
+    previousFocus?.focus?.({ preventScroll: true });
+  }
+}
+
 export async function copyTextWithFallback(text: string): Promise<boolean> {
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
     try {
@@ -246,23 +287,38 @@ export async function copyTextWithFallback(text: string): Promise<boolean> {
       // fallback para HTTP / mobile
     }
   }
-  if (typeof document === "undefined") return false;
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  textarea.style.pointerEvents = "none";
-  textarea.style.left = "-9999px";
-  document.body.appendChild(textarea);
+  return legacyCopy(text);
+}
+
+/**
+ * Copia um texto que ainda está sendo calculado (ex.: depende de uma chamada à API).
+ * Precisa ser chamada de forma síncrona dentro do clique: o Safari (iOS) e alguns
+ * Androids só permitem copiar durante o gesto do usuário, que expira após um await.
+ * Passar a promessa ao ClipboardItem mantém a permissão do gesto.
+ */
+export async function copyPendingTextWithFallback(textPromise: Promise<string>): Promise<boolean> {
+  const canWriteItem =
+    typeof navigator !== "undefined" &&
+    typeof navigator.clipboard?.write === "function" &&
+    typeof ClipboardItem !== "undefined";
+
+  if (canWriteItem) {
+    try {
+      const item = new ClipboardItem({
+        "text/plain": textPromise.then((t) => new Blob([t], { type: "text/plain" })),
+      });
+      await navigator.clipboard.write([item]);
+      return true;
+    } catch {
+      // segue para os fallbacks abaixo
+    }
+  }
+
+  let text: string;
   try {
-    textarea.focus();
-    textarea.select();
-    textarea.setSelectionRange(0, text.length);
-    return typeof document.execCommand === "function" && document.execCommand("copy");
+    text = await textPromise;
   } catch {
     return false;
-  } finally {
-    document.body.removeChild(textarea);
   }
+  return copyTextWithFallback(text);
 }
