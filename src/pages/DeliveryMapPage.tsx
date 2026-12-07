@@ -438,9 +438,16 @@ export default function DeliveryMapPage() {
     });
     const txIds = Array.from(new Set([...Object.keys(groups), ...Object.keys(cancelledByTx)]));
     return txIds.flatMap((txId) => {
-      const orders = groups[txId] ?? [];
-      const cancelled = cancelledByTx[txId] ?? [];
       const info = routeInfoByTx[txId];
+      // Segue a ordem gravada na rota (a mesma que o motoboy vê); sobras vão no fim
+      const savedIds: string[] = Array.isArray(info?.routeMetadata?.orderIds) ? info.routeMetadata.orderIds : [];
+      const rawOrders = groups[txId] ?? [];
+      const rank = (id: string) => {
+        const i = savedIds.indexOf(id);
+        return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+      };
+      const orders = savedIds.length > 0 ? [...rawOrders].sort((x, y) => rank(x.id) - rank(y.id)) : rawOrders;
+      const cancelled = cancelledByTx[txId] ?? [];
       const analysis = analyzeRoute(info?.orders);
       // Rota só com cancelados: só aparece se TODOS os pedidos dela forem conhecidos e estiverem cancelados.
       // Se tem pedido DISPATCHED/COMPLETED, ou se não deu para saber, não mostra cartão órfão (a tela do motoboy cobre).
@@ -647,23 +654,32 @@ export default function DeliveryMapPage() {
     const route = routes.find(r => r.id === routeId);
     if (!route || toIndex < 0 || toIndex >= route.optimizedOrders.length) return;
 
-    const newOrders = [...route.optimizedOrders];
-    const [moved] = newOrders.splice(fromIndex, 1);
-    newOrders.splice(toIndex, 0, moved);
+    // Troca a ordem na hora, sobre o estado mais recente (evita cliques seguidos
+    // se sobrescreverem enquanto o Google recalcula o trajeto)
+    let newOrders: typeof route.optimizedOrders = [];
+    setRoutes(prev => prev.map(r => {
+      if (r.id !== routeId) return r;
+      const list = [...r.optimizedOrders];
+      if (fromIndex < 0 || fromIndex >= list.length || toIndex < 0 || toIndex >= list.length) {
+        newOrders = list;
+        return r;
+      }
+      const [moved] = list.splice(fromIndex, 1);
+      list.splice(toIndex, 0, moved);
+      newOrders = list;
+      return { ...r, optimizedOrders: list };
+    }));
 
     try {
       const newDirections = await fetchDirectionsForManualOrder(newOrders, route.returnToStore ?? false);
-      setRoutes(prev => prev.map(r => r.id === routeId ? {
-        ...r,
-        directions: newDirections,
-        optimizedOrders: newOrders
-      } : r));
+      // Só aplica o trajeto se a ordem não mudou de novo nesse meio tempo
+      setRoutes(prev => prev.map(r => {
+        if (r.id !== routeId) return r;
+        const same = r.optimizedOrders.length === newOrders.length && r.optimizedOrders.every((o, i) => o.id === newOrders[i].id);
+        return same ? { ...r, directions: newDirections } : r;
+      }));
     } catch (err) {
       console.error("Error updating route directions:", err);
-      setRoutes(prev => prev.map(r => r.id === routeId ? {
-        ...r,
-        optimizedOrders: newOrders
-      } : r));
     }
   };
 
@@ -1340,7 +1356,13 @@ export default function DeliveryMapPage() {
           if (!ar) return null;
           // Lista completa da API (inclui quem já saiu); nome e bairro vêm do mapa quando o pedido aparece nele.
           const known = new Map<string, Order>([...ar.orders, ...ar.cancelled].map((o) => [o.id, o as Order]));
-          const orders = (routeInfoByTx[ar.txId]?.orders ?? ar.orders).map((o) => ({
+          // Na ordem gravada da rota (a que o motoboy vê); a API lista por número do pedido
+          const savedIds: string[] = Array.isArray(ar.routeMetadata?.orderIds) ? ar.routeMetadata.orderIds : [];
+          const rank = (id: string) => {
+            const i = savedIds.indexOf(id);
+            return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+          };
+          const orders = [...(routeInfoByTx[ar.txId]?.orders ?? ar.orders)].sort((x, y) => rank(x.id) - rank(y.id)).map((o) => ({
             id: o.id,
             orderNumber: o.orderNumber,
             status: o.status ?? known.get(o.id)?.status ?? null,

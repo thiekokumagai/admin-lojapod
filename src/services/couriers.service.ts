@@ -151,7 +151,7 @@ export const couriersService = {
   /** Mapa de Entregas: incluir pedidos livres ou tirar pedidos (que ainda não saíram) de uma rota já criada. */
   editRouteOrders: async (
     routeId: string,
-    data: { addOrderIds?: string[]; removeOrderIds?: string[]; stopsCoordinates?: Record<string, unknown> },
+    data: { addOrderIds?: string[]; removeOrderIds?: string[]; orderedIds?: string[]; stopsCoordinates?: Record<string, unknown> },
   ) => {
     const response = await apiFetch(`/couriers/routes/${routeId}/orders`, {
       method: 'PATCH',

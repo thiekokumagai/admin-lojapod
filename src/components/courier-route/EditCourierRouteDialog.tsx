@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -46,13 +46,39 @@ export default function EditCourierRouteDialog({
   const queryClient = useQueryClient();
   const [remove, setRemove] = useState<Set<string>>(new Set());
   const [add, setAdd] = useState<Set<string>>(new Set());
+  // Sequência das paradas na tela (ids); começa na ordem atual da rota
+  const [sequence, setSequence] = useState<string[]>([]);
+
+  const baseOrders = useMemo(() => (route?.orders ?? []).filter((o) => o.status !== "CANCELLED"), [route]);
+  const baseIds = baseOrders.map((o) => o.id).join(",");
 
   useEffect(() => {
     setRemove(new Set());
     setAdd(new Set());
   }, [route?.txId]);
 
-  const activeOrders = useMemo(() => (route?.orders ?? []).filter((o) => o.status !== "CANCELLED"), [route]);
+  useEffect(() => {
+    setSequence(baseOrders.map((o) => o.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route?.txId, baseIds]);
+
+  const activeOrders = useMemo(() => {
+    const byId = new Map(baseOrders.map((o) => [o.id, o]));
+    const ordered = sequence.map((id) => byId.get(id)).filter((o): o is EditableRouteOrder => !!o);
+    baseOrders.forEach((o) => {
+      if (!sequence.includes(o.id)) ordered.push(o);
+    });
+    return ordered;
+  }, [baseOrders, sequence]);
+  const reordered = activeOrders.some((o, i) => o.id !== baseOrders[i]?.id);
+
+  const moveStop = (from: number, to: number) => {
+    if (to < 0 || to >= activeOrders.length) return;
+    const ids = activeOrders.map((o) => o.id);
+    const [moved] = ids.splice(from, 1);
+    ids.splice(to, 0, moved);
+    setSequence(ids);
+  };
   const remaining = activeOrders.filter((o) => !remove.has(o.id)).length + add.size;
 
   const toggle = (setter: typeof setRemove, id: string) =>
@@ -74,6 +100,7 @@ export default function EditCourierRouteDialog({
       return couriersService.editRouteOrders(route!.txId, {
         addOrderIds,
         removeOrderIds: Array.from(remove),
+        ...(reordered ? { orderedIds: activeOrders.map((o) => o.id) } : {}),
         stopsCoordinates,
       });
     },
@@ -86,7 +113,7 @@ export default function EditCourierRouteDialog({
     onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "Não foi possível alterar a rota."),
   });
 
-  const changed = add.size + remove.size > 0;
+  const changed = add.size + remove.size > 0 || reordered;
 
   return (
     <Dialog open={!!route} onOpenChange={onOpenChange}>
@@ -94,13 +121,13 @@ export default function EditCourierRouteDialog({
         <DialogHeader>
           <DialogTitle>Alterar rota{route?.courierName ? ` de ${route.courierName}` : ""}</DialogTitle>
           <DialogDescription>
-            Marque o que sai e o que entra. Pedido que já saiu ou foi entregue não pode ser tirado.
+            Marque o que sai e o que entra, e use as setas para mudar a sequência. Pedido que já saiu ou foi entregue não pode ser tirado.
           </DialogDescription>
         </DialogHeader>
 
         <section className="space-y-2">
           <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Na rota ({activeOrders.length})</h3>
-          {activeOrders.map((o) => {
+          {activeOrders.map((o, index) => {
             const locked = isLocked(o);
             return (
               <label
@@ -117,11 +144,31 @@ export default function EditCourierRouteDialog({
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-slate-800">
-                    #{o.orderNumber} <span className="font-normal text-slate-500">{o.customerName ?? ""}</span>
+                    <span className="mr-1 text-slate-400">{index + 1}.</span>#{o.orderNumber} <span className="font-normal text-slate-500">{o.customerName ?? ""}</span>
                   </span>
                   <span className="block truncate text-xs text-slate-500">
                     {locked ? "Já saiu ou foi entregue" : remove.has(o.id) ? "Vai sair da rota" : o.neighborhood ?? ""}
                   </span>
+                </span>
+                <span className="flex shrink-0 items-center gap-0.5" onClick={(e) => e.preventDefault()}>
+                  <button
+                    type="button"
+                    disabled={index === 0 || mutation.isPending}
+                    onClick={() => moveStop(index, index - 1)}
+                    className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-20"
+                    aria-label={`Subir o pedido #${o.orderNumber}`}
+                  >
+                    <ChevronUp className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={index === activeOrders.length - 1 || mutation.isPending}
+                    onClick={() => moveStop(index, index + 1)}
+                    className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-20"
+                    aria-label={`Descer o pedido #${o.orderNumber}`}
+                  >
+                    <ChevronDown className="h-4 w-4" />
+                  </button>
                 </span>
                 {!locked && <Trash2 className="h-4 w-4 shrink-0 text-rose-400" />}
               </label>
@@ -167,7 +214,7 @@ export default function EditCourierRouteDialog({
           </p>
         )}
         <p className="text-xs text-slate-500">
-          Os pedidos novos entram no fim da rota. A taxa do motoboy não muda aqui: ajuste em Motoboys se precisar.
+          Os pedidos novos entram no fim da rota (use as setas para reordenar). A taxa do motoboy não muda aqui: ajuste em Motoboys se precisar.
         </p>
 
         <Button
