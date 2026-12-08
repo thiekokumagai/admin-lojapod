@@ -165,3 +165,70 @@ describe("DeliveryMapPage — compartilhar rota aberta", () => {
     expect(screen.queryByText("Cliente Teste")).toBeNull();
   });
 });
+
+describe("DeliveryMapPage — modal Enviar Rota para Motoboy", () => {
+  beforeEach(() => {
+    // Pedido livre (fora de rota salva) para montar uma rota nova
+    ordersState.status = "PENDING";
+    ordersState.courierTransactionId = null;
+    vi.mocked(couriersService.getRoutes).mockResolvedValue([]);
+    testWindow.__googleMapsLoaded = true;
+    testWindow.google = {
+      maps: {
+        SymbolPath: { CIRCLE: 0 },
+        Size: class {},
+        Point: class {},
+        TravelMode: { DRIVING: "DRIVING" },
+        DirectionsStatus: { OK: "OK" },
+        DirectionsService: class {
+          route(_req: unknown, cb: (r: unknown, s: string) => void) {
+            cb({ routes: [{ waypoint_order: [] }] }, "OK");
+          }
+        },
+        Geocoder: class {
+          geocode(_req: unknown, cb: (r: unknown, s: string) => void) {
+            cb([{ geometry: { location: { lat: () => -20.5, lng: () => -54.6 }, location_type: "ROOFTOP" }, place_id: "p1" }], "OK");
+          }
+        },
+      },
+    };
+  });
+
+  afterEach(() => {
+    delete testWindow.google;
+    delete testWindow.__googleMapsLoaded;
+  });
+
+  const openSendModal = async () => {
+    renderPage();
+    const create = await screen.findByRole("button", { name: /Criar Rota 1/ }, { timeout: 3000 });
+    await waitFor(() => expect(create).not.toBeDisabled());
+    fireEvent.click(create);
+    fireEvent.click(await screen.findByRole("button", { name: /^Enviar$/ }));
+    return screen.findByRole("dialog");
+  };
+
+  it("sem motoboy: valor em cima e um botão só, o de compartilhar rota", async () => {
+    vi.mocked(couriersService.getCouriers).mockResolvedValue([]);
+    const dialog = await openSendModal();
+
+    const text = dialog.textContent || "";
+    expect(text.indexOf("Valor da Entrega")).toBeLessThan(text.indexOf("Selecione o Motoboy"));
+    expect(dialog.querySelector('input[inputmode="decimal"]')?.getAttribute("type")).toBe("text");
+    expect(screen.getByRole("button", { name: /^Compartilhar rota$/ })).toBeTruthy();
+    expect(dialog.textContent).toContain("Sem motoboy");
+    expect(screen.queryByRole("button", { name: /Enviar Rota e Registrar Taxa/ })).toBeNull();
+    expect(screen.queryByText("ou")).toBeNull();
+    expect(dialog.textContent).not.toMatch(/grupo/i);
+  });
+
+  it("com motoboy selecionado: um botão só, o de enviar rota e registrar taxa", async () => {
+    vi.mocked(couriersService.getCouriers).mockResolvedValue([
+      { id: "c1", name: "Carlos", phone: "67999990000", isActive: true },
+    ] as never);
+    await openSendModal();
+
+    await waitFor(() => expect(screen.getByRole("button", { name: /Enviar Rota e Registrar Taxa/ })).toBeTruthy());
+    expect(screen.queryByRole("button", { name: /^Compartilhar rota$/ })).toBeNull();
+  });
+});

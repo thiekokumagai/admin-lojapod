@@ -46,6 +46,9 @@ import {
   buildGoogleMapsRouteChunks,
 } from "@/utils/delivery-maps-links";
 
+/** Opção "sem motoboy" do modal de envio (o Select não aceita valor vazio). */
+const NO_COURIER = "none";
+
 export function sortOrdersByProximity(
   orders: any[],
   origin: { lat: number; lng: number } | null
@@ -1396,36 +1399,44 @@ export default function DeliveryMapPage() {
           </DialogHeader>
           <div className="space-y-4 pt-4">
             <div>
-              <label className="text-sm font-semibold mb-1 block">Selecione o Motoboy</label>
-              <Select value={selectedCourierId} onValueChange={setSelectedCourierId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione um motoboy" />
-                </SelectTrigger>
-                <SelectContent>
-                  {couriers?.filter(c => c.isActive).map(c => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
               <label className="text-sm font-semibold mb-1 block">Valor da Entrega (Taxa para o Motoboy)</label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium">R$</span>
-                <Input 
-                  type="text" 
+                <Input
+                  type="text"
+                  inputMode="decimal"
                   value={deliveryFee !== "" ? new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(deliveryFee)) : ""} 
                   onChange={(e) => {
                     const digits = e.target.value.replace(/\D/g, "");
                     setDeliveryFee(digits ? (Number(digits) / 100).toString() : "");
                   }} 
                   className="pl-9"
-                  placeholder="0,00" 
+                  placeholder="0,00"
                 />
               </div>
             </div>
-            <Button 
-              className="w-full bg-indigo-600 hover:bg-indigo-700" 
+            <div>
+              <label className="text-sm font-semibold mb-1 block">Selecione o Motoboy</label>
+              {/* Sem motoboy = compartilhar a rota; o Select não aceita valor vazio, por isso o "none" */}
+              <Select
+                value={selectedCourierId || NO_COURIER}
+                onValueChange={(v) => setSelectedCourierId(v === NO_COURIER ? "" : v)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione um motoboy" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_COURIER}>Sem motoboy</SelectItem>
+                  {couriers?.filter(c => c.isActive).map(c => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {/* Um botão só: com motoboy envia e registra a taxa; sem motoboy compartilha a rota */}
+            {selectedCourierId ? (
+            <Button
+              className="w-full bg-indigo-600 hover:bg-indigo-700"
               disabled={!selectedCourierId || !deliveryFee || registerFeeMutation.isPending}
               onClick={() => {
                 if (!selectedCourierId || !deliveryFee) return;
@@ -1523,11 +1534,7 @@ export default function DeliveryMapPage() {
                 <><Bike className="w-4 h-4 mr-2" /> Enviar Rota e Registrar Taxa</>
               )}
             </Button>
-            <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-slate-200" />
-              <span className="mx-3 flex-shrink text-xs text-slate-400">ou</span>
-              <div className="flex-grow border-t border-slate-200" />
-            </div>
+            ) : (
             <Button
               type="button"
               variant="outline"
@@ -1584,8 +1591,9 @@ export default function DeliveryMapPage() {
                 });
               }}
             >
-              <Share2 className="w-4 h-4 mr-2" /> Compartilhar no Grupo (sem motoboy)
+              <Share2 className="w-4 h-4 mr-2" /> Compartilhar rota
             </Button>
+            )}
           </div>
         </DialogContent>
       </Dialog>
