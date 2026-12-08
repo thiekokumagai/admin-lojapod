@@ -7,6 +7,15 @@ import { formatPaymentMethod } from "@/utils/payment-method";
 import DeliverStopDialog, { type DeliverStopOrder } from "@/components/courier-route/DeliverStopDialog";
 import { amountToSettle } from "@/utils/courier-route-access";
 import {
+  buildGoogleMapsRouteChunks,
+  buildSingleStopMapsUrl,
+  buildSingleStopWazeUrl,
+  formatMapsAddress,
+  openExternalMapUrl,
+  type MapStop,
+  type StopAddress,
+} from "@/utils/delivery-maps-links";
+import {
   Bike,
   MapPin,
   Phone,
@@ -24,6 +33,7 @@ import {
   Check,
   PackageCheck,
   Wallet,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -99,6 +109,8 @@ export default function PublicCourierRoutePage() {
   const [confirmStartOpen, setConfirmStartOpen] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // URL da 1ª etapa no Maps, para abrir logo depois de confirmar a saída
+  const firstRouteUrlRef = useRef("");
   const [deliverTarget, setDeliverTarget] = useState<DeliverStopOrder | null>(null);
 
   useEffect(() => {
@@ -164,6 +176,8 @@ export default function PublicCourierRoutePage() {
       toast.success("Rota iniciada com sucesso!");
       queryClient.invalidateQueries({ queryKey: ["public-route", token] });
       setConfirmStartOpen(false);
+      // Abre o Maps na primeira etapa (rota completa por endereço)
+      if (firstRouteUrlRef.current) openExternalMapUrl(firstRouteUrlRef.current);
     },
     onError: (err: any) => {
       toast.error(err?.message || "Erro ao iniciar rota");
@@ -229,8 +243,24 @@ export default function PublicCourierRoutePage() {
     }
   });
 
-  // Coordenadas só para avisar precisão aproximada do endereço
+  // Coordenadas do painel: aviso de precisão e pino fixado à mão pela loja
   const stopsCoords = route.store?.stopsCoordinates || {};
+
+  // Google Maps recebe o endereço completo (sem complemento); coordenada só com pino manual
+  const toMapStop = (o: StopAddress & { id: string }): MapStop => {
+    const c = stopsCoords[o.id] || {};
+    return { address: formatMapsAddress(o), lat: c.lat, lng: c.lng, manualCoordinates: !!c.manual };
+  };
+  const storeStop: MapStop | null = route.store?.address ? { address: route.store.address } : null;
+  const pendingStops = activeOrders.filter((o) => o.status !== "COMPLETED").map(toMapStop);
+  // Já entregou alguma: o Maps sai de onde o motoboy está
+  const routeChunks = buildGoogleMapsRouteChunks(
+    deliveredCount === 0 ? storeStop : null,
+    pendingStops,
+    route.returnToStore ? storeStop : null,
+    9
+  );
+  firstRouteUrlRef.current = routeChunks[0]?.url ?? "";
 
   const isStarted = !!route.startedAt;
   const formattedStartedAt = route.startedAt
@@ -238,8 +268,12 @@ export default function PublicCourierRoutePage() {
     : null;
 
   const handleStartOrOpenRoute = () => {
-    // Só marca a saída; o motoboy copia o endereço e navega por conta própria
-    if (!isStarted) setConfirmStartOpen(true);
+    if (!isStarted) {
+      setConfirmStartOpen(true);
+    } else if (routeChunks.length > 0) {
+      // Já iniciada: abre direto o Maps da etapa 1
+      openExternalMapUrl(routeChunks[0].url);
+    }
   };
 
   return (
@@ -303,31 +337,56 @@ export default function PublicCourierRoutePage() {
               </div>
             )}
 
-            {/* Iniciar rota (só marca saída, não abre mapa) */}
-            {isStarted ? (
-              <div className="flex items-center justify-center gap-2 rounded-lg bg-slate-900 text-white h-12 font-bold text-sm">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                Rota iniciada às {formattedStartedAt}
-              </div>
-            ) : (
-              <div className="pt-1">
-                <Button
-                  size="lg"
-                  className="w-full font-bold text-base h-12 shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white"
-                  onClick={handleStartOrOpenRoute}
-                  disabled={startRouteMutation.isPending}
-                >
-                  {startRouteMutation.isPending ? (
-                    <>
-                      <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Atualizando...
-                    </>
-                  ) : (
-                    <>
-                      <Navigation className="w-5 h-5 mr-2" />
-                      Iniciar Rota
-                    </>
-                  )}
-                </Button>
+            {/* Iniciar Rota / Abrir no Maps (rota completa por endereço) */}
+            <div className="pt-1">
+              <Button
+                size="lg"
+                className={`w-full font-bold text-base h-12 shadow-sm ${
+                  isStarted
+                    ? "bg-slate-900 hover:bg-slate-800 text-white"
+                    : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                }`}
+                onClick={handleStartOrOpenRoute}
+                disabled={startRouteMutation.isPending}
+              >
+                {startRouteMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Atualizando...
+                  </>
+                ) : isStarted ? (
+                  <>
+                    <CheckCircle2 className="w-5 h-5 mr-2 text-emerald-400" />
+                    Rota iniciada às {formattedStartedAt} · Abrir Maps
+                  </>
+                ) : (
+                  <>
+                    <Navigation className="w-5 h-5 mr-2" />
+                    Iniciar Rota e Abrir no Maps
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {/* Mais de 10 paradas: etapas (limite do Google Maps no celular) */}
+            {routeChunks.length > 1 && (
+              <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                <span className="text-xs font-semibold text-slate-600 block">
+                  Etapas do Trajeto (limite do Google Maps):
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {routeChunks.map((chunk) => (
+                    <Button
+                      key={chunk.chunkIndex}
+                      variant="outline"
+                      size="sm"
+                      className="text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                      onClick={() => openExternalMapUrl(chunk.url)}
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                      {chunk.label}
+                    </Button>
+                  ))}
+                </div>
               </div>
             )}
           </CardContent>
@@ -514,6 +573,26 @@ export default function PublicCourierRoutePage() {
                     </div>
                   )}
 
+                  {/* Botões individuais Google Maps e Waze (endereço sem complemento e sem CEP) */}
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                      onClick={() => openExternalMapUrl(buildSingleStopMapsUrl(toMapStop(order)))}
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 mr-1 text-emerald-600" /> Google Maps
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                      onClick={() => openExternalMapUrl(buildSingleStopWazeUrl(toMapStop(order)))}
+                    >
+                      <Navigation className="w-3.5 h-3.5 mr-1 text-sky-600" /> Waze
+                    </Button>
+                  </div>
+
                   {!isCompleted && !isCancelled && (
                     <Button
                       className="w-full h-11 font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -562,7 +641,7 @@ export default function PublicCourierRoutePage() {
               <Navigation className="w-5 h-5 text-emerald-600" /> Confirmar Saída para Entrega?
             </DialogTitle>
             <DialogDescription className="text-slate-600 text-sm">
-              Ao confirmar, os pedidos desta rota serão marcados como <strong>"Saiu para entrega"</strong> na loja.
+              Ao confirmar, os pedidos desta rota serão marcados como <strong>"Saiu para entrega"</strong> na loja e o Google Maps será aberto no seu celular.
             </DialogDescription>
           </DialogHeader>
 

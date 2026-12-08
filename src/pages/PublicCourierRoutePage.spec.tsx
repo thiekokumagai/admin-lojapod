@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import PublicCourierRoutePage from "./PublicCourierRoutePage";
@@ -115,7 +115,7 @@ describe("PublicCourierRoutePage", () => {
       </QueryClientProvider>
     );
 
-    const startBtn = await screen.findByRole("button", { name: /^Iniciar Rota$/i });
+    const startBtn = await screen.findByRole("button", { name: /^Iniciar Rota e Abrir no Maps$/i });
     fireEvent.click(startBtn);
 
     expect(await screen.findByText(/Confirmar Saída para Entrega\?/i)).toBeInTheDocument();
@@ -228,7 +228,72 @@ describe("PublicCourierRoutePage", () => {
       expect(badgeA).toHaveClass("w-7", "h-7", "rounded-full", "shrink-0");
     });
 
-    it("não deve exibir botões de Maps/Waze nem abrir mapa externo", async () => {
+    it("Maps por parada e rota completa usam endereço completo (sem complemento), loja como origem e volta", async () => {
+      Object.defineProperty(navigator, "userAgent", {
+        value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+        configurable: true,
+      });
+      const assignMock = vi.fn();
+      Object.defineProperty(window, "location", {
+        value: { ...originalLocation, assign: assignMock },
+        configurable: true,
+      });
+
+      const localQueryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      vi.mocked(couriersService.getPublicRoute).mockResolvedValue({
+        ...mockRouteData,
+        startedAt: new Date().toISOString(),
+        store: {
+          ...mockRouteData.store,
+          address: "Rua Loja, 100 - Bairro, Cidade - SP, Brasil",
+          stopsCoordinates: {
+            ...mockRouteData.store.stopsCoordinates,
+            // Pino fixado à mão pela loja: vai como coordenada
+            "order-2": { lat: -23.56, lng: -46.64, precision: "MANUAL", manual: true },
+          },
+        },
+        orders: [{ ...mockRouteData.orders[0], complement: "Apto 42, portão azul" }, mockRouteData.orders[1]],
+      });
+
+      render(
+        <QueryClientProvider client={localQueryClient}>
+          <MemoryRouter initialEntries={["/rota/token-maps"]}>
+            <Routes>
+              <Route path="/rota/:token" element={<PublicCourierRoutePage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      );
+
+      await screen.findByText(/Rota iniciada às/i);
+      const param = (url: string, key: string) => new URL(url).searchParams.get(key);
+
+      fireEvent.click(screen.getAllByRole("button", { name: /^Google Maps$/i })[0]);
+      const stopUrl = assignMock.mock.calls[0][0];
+      expect(param(stopUrl, "destination")).toBe("Av Paulista, 1000 - Bela Vista, São Paulo - SP, Brasil");
+      expect(param(stopUrl, "origin")).toBeNull();
+      expect(stopUrl).not.toContain("Apto");
+
+      fireEvent.click(screen.getAllByRole("button", { name: /^Waze$/i })[0]);
+      expect(assignMock.mock.calls[1][0]).toBe(
+        `https://waze.com/ul?q=${encodeURIComponent("Av Paulista, 1000 - Bela Vista, São Paulo - SP, Brasil")}&navigate=yes`
+      );
+
+      // Rota já iniciada: o botão principal abre a rota completa
+      fireEvent.click(screen.getByRole("button", { name: /Rota iniciada às .* Abrir Maps/i }));
+      const routeUrl = assignMock.mock.calls[2][0];
+      expect(routeUrl.startsWith("https://www.google.com/maps/dir/?api=1&origin=")).toBe(true);
+      expect(param(routeUrl, "origin")).toBe("Rua Loja, 100 - Bairro, Cidade - SP, Brasil");
+      expect(param(routeUrl, "waypoints")).toBe(
+        "Av Paulista, 1000 - Bela Vista, São Paulo - SP, Brasil|-23.56,-46.64"
+      );
+      expect(param(routeUrl, "destination")).toBe("Rua Loja, 100 - Bairro, Cidade - SP, Brasil");
+      expect(param(routeUrl, "travelmode")).toBe("driving");
+    });
+
+    it("confirmar a saída abre a rota completa no Google Maps", async () => {
       Object.defineProperty(navigator, "userAgent", {
         value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
         configurable: true,
@@ -243,10 +308,8 @@ describe("PublicCourierRoutePage", () => {
       const localQueryClient = new QueryClient({
         defaultOptions: { queries: { retry: false } },
       });
-      vi.mocked(couriersService.getPublicRoute).mockResolvedValue({
-        ...mockRouteData,
-        startedAt: new Date().toISOString(),
-      });
+      vi.mocked(couriersService.getPublicRoute).mockResolvedValue(mockRouteData);
+      vi.mocked(couriersService.startPublicRoute).mockResolvedValue({} as never);
 
       render(
         <QueryClientProvider client={localQueryClient}>
@@ -258,10 +321,14 @@ describe("PublicCourierRoutePage", () => {
         </QueryClientProvider>
       );
 
-      await screen.findByText(/Rota iniciada às/i);
-      expect(screen.queryByRole("button", { name: /Maps/i })).toBeNull();
-      expect(screen.queryByRole("button", { name: /^Waze$/i })).toBeNull();
+      fireEvent.click(await screen.findByRole("button", { name: /Iniciar Rota e Abrir no Maps/i }));
       expect(assignMock).not.toHaveBeenCalled();
+      fireEvent.click(await screen.findByRole("button", { name: /Sim, iniciar corrida/i }));
+
+      await waitFor(() => expect(assignMock).toHaveBeenCalledTimes(1));
+      const url = new URL(assignMock.mock.calls[0][0]);
+      expect(url.searchParams.get("origin")).toBe("Rua Loja, 100 - Bairro, Cidade - SP");
+      expect(url.searchParams.get("destination")).toBe("Rua Loja, 100 - Bairro, Cidade - SP");
       expect(openSpy).not.toHaveBeenCalled();
     });
 

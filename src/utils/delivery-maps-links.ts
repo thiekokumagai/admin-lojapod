@@ -1,18 +1,31 @@
-export type LocationPrecision = "ROOFTOP" | "RANGE_INTERPOLATED" | "GEOMETRIC_CENTER" | "APPROXIMATE" | "MANUAL";
+/**
+ * Links de navegação (Google Maps / Waze) da rota do motoboy, sem API paga e sem chave.
+ *
+ * O Google Maps recebe o endereço completo em texto ("rua, número - bairro, cidade - UF, Brasil", sem CEP).
+ * As coordenadas da rota vêm do geocoder do painel e muitas vezes são só o centro da rua ou do bairro
+ * (APPROXIMATE): mandar esse lat,lng leva o motoboy ao lugar errado. Coordenada só vai quando a loja
+ * fixou o pino à mão (manualCoordinates). Complemento e referência ficam fora: confundem a busca.
+ */
 
 export interface LatLng {
   lat: number;
   lng: number;
 }
 
-export interface RouteStopInput {
-  id?: string;
-  orderNumber?: number;
-  lat: number;
-  lng: number;
-  addressText?: string;
-  placeId?: string | null;
-  locationPrecision?: LocationPrecision;
+export interface StopAddress {
+  street?: string | null;
+  number?: string | null;
+  neighborhood?: string | null;
+  city?: string | null;
+  state?: string | null;
+}
+
+export interface MapStop {
+  /** Endereço já pronto para o Maps (use formatMapsAddress). */
+  address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  /** Pino fixado à mão pela loja: a coordenada é a melhor informação. */
   manualCoordinates?: boolean;
 }
 
@@ -26,145 +39,97 @@ export interface RouteChunk {
   endStopIndex: number;
 }
 
-/**
- * Monta a URL de parada única no Google Maps.
- * - Se manualCoordinates for true: usa lat,lng manual.
- * - Se ROOFTOP com placeId: usa destination=<endereço>&destination_place_id=<placeId>
- * - Se APPROXIMATE / GEOMETRIC_CENTER com addressText: usa o endereço textual formatado
- * - Fallback: destination=lat,lng
- */
-export function buildSingleStopMapsUrl(stop: {
-  lat: number;
-  lng: number;
-  addressText?: string;
-  placeId?: string | null;
-  locationPrecision?: LocationPrecision;
-  manualCoordinates?: boolean;
-}): string {
-  if (stop.manualCoordinates) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=driving`;
-  }
+const clean = (value?: string | null) => (value ?? "").replace(/\s+/g, " ").trim();
 
-  if (stop.locationPrecision === "ROOFTOP" && stop.placeId) {
-    const dest = stop.addressText ? encodeURIComponent(stop.addressText) : `${stop.lat},${stop.lng}`;
-    return `https://www.google.com/maps/dir/?api=1&destination=${dest}&destination_place_id=${encodeURIComponent(stop.placeId)}&travelmode=driving`;
-  }
+/** "Rua X, 50 - Centro, Cidade - UF, Brasil" (sem CEP; pula o que estiver vazio). */
+export function formatMapsAddress(a: StopAddress): string {
+  const streetPart = [clean(a.street), clean(a.number)].filter(Boolean).join(", ");
+  const cityPart = [clean(a.city), clean(a.state).toUpperCase()].filter(Boolean).join(" - ");
+  const localPart = [clean(a.neighborhood), cityPart].filter(Boolean).join(", ");
+  const head = [streetPart, localPart].filter(Boolean).join(" - ");
+  return head ? `${head}, Brasil` : "";
+}
 
-  if ((stop.locationPrecision === "APPROXIMATE" || stop.locationPrecision === "GEOMETRIC_CENTER") && stop.addressText) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(stop.addressText)}&travelmode=driving`;
-  }
+const hasCoords = (s: MapStop) =>
+  Number.isFinite(s.lat) && Number.isFinite(s.lng) && !(s.lat === 0 && s.lng === 0);
 
-  return `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}&travelmode=driving`;
+/** Ponto para o Maps: pino manual > endereço em texto > coordenada do geocoder (último recurso). */
+export function toMapPoint(stop: MapStop): string {
+  if (stop.manualCoordinates && hasCoords(stop)) return `${stop.lat},${stop.lng}`;
+  const address = clean(stop.address);
+  if (address) return address;
+  return hasCoords(stop) ? `${stop.lat},${stop.lng}` : "";
+}
+
+function buildDirUrl(origin: string, destination: string, waypoints: string[]): string {
+  let url = "https://www.google.com/maps/dir/?api=1";
+  if (origin) url += `&origin=${encodeURIComponent(origin)}`;
+  url += `&destination=${encodeURIComponent(destination)}`;
+  if (waypoints.length > 0) url += `&waypoints=${encodeURIComponent(waypoints.join("|"))}`;
+  return `${url}&travelmode=driving`;
+}
+
+/** Só esta parada, saindo de onde o motoboy está. */
+export function buildSingleStopMapsUrl(stop: MapStop): string {
+  const point = toMapPoint(stop);
+  return point ? buildDirUrl("", point, []) : "";
+}
+
+export function buildSingleStopWazeUrl(stop: MapStop): string {
+  if (stop.manualCoordinates && hasCoords(stop)) {
+    return `https://waze.com/ul?ll=${stop.lat},${stop.lng}&navigate=yes`;
+  }
+  const address = clean(stop.address);
+  if (address) return `https://waze.com/ul?q=${encodeURIComponent(address)}&navigate=yes`;
+  return hasCoords(stop) ? `https://waze.com/ul?ll=${stop.lat},${stop.lng}&navigate=yes` : "";
 }
 
 /**
- * Monta a URL de parada única no Waze.
- */
-export function buildSingleStopWazeUrl(lat: number, lng: number): string {
-  return `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
-}
-
-/**
- * Helper para formatar ponto no Google Maps (origem, destino ou waypoint).
- */
-function formatMapPoint(point: LatLng): string {
-  return `${point.lat},${point.lng}`;
-}
-
-/**
- * Fatiamento em etapas de até 9 waypoints intermediários (máximo suportado pelo app Google Maps no celular).
- * Conecta o fim de cada etapa ao início da próxima.
+ * Rota completa em etapas de até 9 paradas intermediárias (limite do app Google Maps no celular).
+ * Cada etapa começa onde a anterior terminou.
+ * - origin: endereço da loja; null = sem origem na URL (o Maps sai de onde o motoboy está).
+ * - returnTo: loja como destino final quando a rota volta para a loja.
  */
 export function buildGoogleMapsRouteChunks(
-  origin: LatLng | null,
-  stops: RouteStopInput[],
-  returnToStore = false,
+  origin: MapStop | null,
+  stops: MapStop[],
+  returnTo: MapStop | null = null,
   maxWaypointsPerChunk = 9
 ): RouteChunk[] {
-  if (!stops || stops.length === 0) return [];
+  const points = (stops || []).map(toMapPoint).filter(Boolean);
+  if (points.length === 0) return [];
 
-  // Se tiver até (maxWaypointsPerChunk + 1) paradas e não volta pra loja, cabe em 1 chunk
-  // (ex: 10 paradas = 9 waypoints + 1 destino).
-  // Se volta pra loja, a volta é o destino, então cabe até maxWaypointsPerChunk paradas.
-  const stopsPerChunk = returnToStore ? maxWaypointsPerChunk : maxWaypointsPerChunk + 1;
-
+  const originPoint = origin ? toMapPoint(origin) : "";
+  const returnPoint = returnTo ? toMapPoint(returnTo) : "";
+  // Sem volta: 9 intermediárias + 1 destino. Com volta: a loja é o destino.
+  const stopsPerChunk = returnPoint ? maxWaypointsPerChunk : maxWaypointsPerChunk + 1;
+  const total = points.length;
   const chunks: RouteChunk[] = [];
-  const totalStops = stops.length;
-  let currentIndex = 0;
-  let chunkNumber = 1;
 
-  while (currentIndex < totalStops) {
-    const chunkStops = stops.slice(currentIndex, currentIndex + stopsPerChunk);
-    const isFirstChunk = chunkNumber === 1;
-    const isLastChunk = currentIndex + stopsPerChunk >= totalStops;
-
-    // Origem do chunk:
-    // Se for o 1º chunk, é a loja (se fornecida) ou a 1ª parada
-    // Se for chunk seguinte, é a última parada do chunk anterior
-    let chunkOrigin: LatLng;
-    let actualStops: RouteStopInput[];
-
-    if (isFirstChunk) {
-      if (origin) {
-        chunkOrigin = origin;
-        actualStops = chunkStops;
-      } else {
-        chunkOrigin = { lat: chunkStops[0].lat, lng: chunkStops[0].lng };
-        actualStops = chunkStops.slice(1);
-      }
-    } else {
-      const prevStop = stops[currentIndex - 1];
-      chunkOrigin = { lat: prevStop.lat, lng: prevStop.lng };
-      actualStops = chunkStops;
-    }
-
-    let destinationPoint: string;
-    let waypointPoints: string[];
-
-    if (isLastChunk && returnToStore && origin) {
-      destinationPoint = formatMapPoint(origin);
-      waypointPoints = actualStops.map((s) => formatMapPoint(s));
-    } else {
-      if (actualStops.length === 0) {
-        destinationPoint = formatMapPoint(chunkOrigin);
-        waypointPoints = [];
-      } else {
-        const lastInChunk = actualStops[actualStops.length - 1];
-        destinationPoint = formatMapPoint(lastInChunk);
-        waypointPoints = actualStops.slice(0, -1).map((s) => formatMapPoint(s));
-      }
-    }
-
-    let url = `https://www.google.com/maps/dir/?api=1&origin=${formatMapPoint(chunkOrigin)}&destination=${destinationPoint}&travelmode=driving`;
-    if (waypointPoints.length > 0) {
-      url += `&waypoints=${waypointPoints.map((wp) => encodeURIComponent(wp)).join("%7C")}`;
-    }
-
-    const startNum = currentIndex + 1;
-    const endNum = Math.min(currentIndex + chunkStops.length, totalStops);
+  for (let start = 0; start < total; start += stopsPerChunk) {
+    const chunkPoints = points.slice(start, start + stopsPerChunk);
+    const isLast = start + stopsPerChunk >= total;
+    const chunkOrigin = start === 0 ? originPoint : points[start - 1];
+    const destination = isLast && returnPoint ? returnPoint : chunkPoints[chunkPoints.length - 1];
+    const waypoints = isLast && returnPoint ? chunkPoints : chunkPoints.slice(0, -1);
+    const startNum = start + 1;
+    const endNum = start + chunkPoints.length;
 
     chunks.push({
-      chunkIndex: chunkNumber - 1,
-      totalChunks: 1, // ajustado logo abaixo
-      label: totalStops <= stopsPerChunk && !returnToStore ? "Rota Completa" : `Etapa ${chunkNumber} (${startNum}–${endNum})`,
-      stopsCount: chunkStops.length,
-      url,
+      chunkIndex: chunks.length,
+      totalChunks: 0,
+      label: `Etapa ${chunks.length + 1} (${startNum}–${endNum})`,
+      stopsCount: chunkPoints.length,
+      url: buildDirUrl(chunkOrigin, destination, waypoints),
       startStopIndex: startNum,
       endStopIndex: endNum,
     });
-
-    currentIndex += chunkStops.length;
-    chunkNumber++;
   }
 
-  // Atualizar totalChunks em cada item
   chunks.forEach((c) => {
     c.totalChunks = chunks.length;
-    if (chunks.length === 1 && !c.label.startsWith("Etapa")) {
-      c.label = "Rota Completa no Maps";
-    }
+    if (chunks.length === 1) c.label = "Rota Completa no Maps";
   });
-
   return chunks;
 }
 
