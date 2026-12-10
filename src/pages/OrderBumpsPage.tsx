@@ -1427,11 +1427,10 @@ const selectedTriggerCategories = formTriggerCategoryIds
                 <div>
                   <Label className="text-xs font-semibold mb-1 block">Percentual de Desconto da Oferta (%)</Label>
                   <Input
-                    type="number"
-                    min="1"
-                    max="90"
+                    type="text"
+                    inputMode="numeric"
                     value={formDiscountPercent}
-                    onChange={(e) => setFormDiscountPercent(e.target.value)}
+                    onChange={(e) => setFormDiscountPercent(e.target.value.replace(/\D/g, "").slice(0, 2))}
                     placeholder="Ex: 15"
                     className="h-10 rounded-xl bg-white"
                   />
