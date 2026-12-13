@@ -174,6 +174,7 @@ export function GeneralSettingsForm() {
 
   const [exchangePolicy, setExchangePolicy] = useState("");
   const [enableExchangePolicy, setEnableExchangePolicy] = useState(false);
+  const [ageVerificationEnabled, setAgeVerificationEnabled] = useState(false);
 
   // Estoque e Disponibilidade
   const [autoHideOutOfStock, setAutoHideOutOfStock] = useState(true);
@@ -231,6 +232,7 @@ export function GeneralSettingsForm() {
 
       setExchangePolicy(settings.exchangePolicy || "");
       setEnableExchangePolicy(!!settings.enableExchangePolicy);
+      setAgeVerificationEnabled(!!settings.ageVerificationEnabled);
       setAutoHideOutOfStock(settings.autoHideOutOfStock !== undefined ? !!settings.autoHideOutOfStock : true);
       setTrackStockDefault(settings.trackStockDefault !== false);
       setEnableStockAlertNotification(settings.enableStockAlertNotification !== undefined ? !!settings.enableStockAlertNotification : true);
@@ -540,6 +542,7 @@ const cropImageTo1800x745 = (file: File): Promise<File> => {
         facebookConversionsToken: facebookConversionsToken || null,
         exchangePolicy,
         enableExchangePolicy,
+        ageVerificationEnabled,
         autoHideOutOfStock,
         trackStockDefault,
         enableStockAlertNotification,
@@ -1175,6 +1178,39 @@ const cropImageTo1800x745 = (file: File): Promise<File> => {
             </div>
           </div>
         </div>
+
+        {/* Loja com produtos para maiores de 18 anos */}
+
+        <div className="space-y-1 pt-4 border-t">
+
+          <div className="flex items-center gap-2">
+
+            <Switch
+
+              id="age-verification-enabled"
+
+              checked={ageVerificationEnabled}
+
+              onCheckedChange={setAgeVerificationEnabled}
+
+            />
+
+            <Label htmlFor="age-verification-enabled" className="font-normal text-sm cursor-pointer select-none">
+
+              Loja com produtos para maiores de 18 anos
+
+            </Label>
+
+          </div>
+
+          <p className="text-xs text-muted-foreground">
+
+            Ligado: a loja pergunta "Você tem 18 anos ou mais?" toda vez que o cliente entra.
+
+          </p>
+
+        </div>
+
 
         {/* Política de Trocas */}
         <div className="space-y-4 pt-4 border-t">
