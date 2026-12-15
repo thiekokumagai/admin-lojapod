@@ -6,6 +6,7 @@ import { ProductSearch } from "@/components/orders/ProductSearch";
 import { saleStockLimit } from "@/utils/stock-tracking";
 import { CustomerSearch } from "@/components/orders/CustomerSearch";
 import { OrderSummary } from "@/components/orders/OrderSummary";
+import { referralAppliedOnEdit } from "@/utils/referral-edit";
 import type { ProductResponse } from "@/types/product";
 import { customersService, type Customer, type CustomerAddress } from "@/services/customers.service";
 import { getProductById } from "@/services/product.service";
@@ -356,6 +357,7 @@ export default function EditOrderPage() {
   
   const pixDiscountAmount = paymentMethod === "PIX" ? pixDiscountBase * (pixDiscountPercent / 100) : 0;
   const discountedProductsTotal = totalAfterCoupon - pixDiscountAmount;
+  const referralApplied = referralAppliedOnEdit(order, discountedProductsTotal);
 
   const effectiveCreditInstallments = paymentMethod === "Cartão de Crédito" ? creditInstallments : 1;
   const selectedInstallment = installmentsOptions.find((opt) => opt.value === effectiveCreditInstallments) ?? installmentsOptions[0];
@@ -365,7 +367,7 @@ export default function EditOrderPage() {
       ? (totalAfterCoupon + effectiveDeliveryFee) * (debitFeePercent / 100)
       : 0;
 
-  const total = discountedProductsTotal + effectiveDeliveryFee + creditInterestAmount;
+  const total = discountedProductsTotal - referralApplied + effectiveDeliveryFee + creditInterestAmount;
   const parsedCustomTotal = parseFloat(customTotal.replace(/\./g, '').replace(',', '.'));
   const finalTotal = !isNaN(parsedCustomTotal) && customTotal.trim() !== "" ? parsedCustomTotal : total;
 
@@ -913,6 +915,7 @@ export default function EditOrderPage() {
               isSubmitting={isSubmitting}
               isValid={isValid}
               pixDiscountAmount={pixDiscountAmount}
+              referralDiscount={referralApplied}
               creditInterestAmount={creditInterestAmount}
               isCalculatingFreight={isCalculatingFreight}
               isBudgetMode={isBudgetMode}

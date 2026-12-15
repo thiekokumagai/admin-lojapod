@@ -50,6 +50,8 @@ interface OrderSummaryProps {
   loyaltyReward?: { rewardType: string; rewardTitle: string; discountValue?: number } | null;
   isCustomerBlocked?: boolean;
   submitLabel?: string;
+  /** Indique e Ganhe já aplicado no pedido (desconto + crédito), mostrado na edição. */
+  referralDiscount?: number;
 }
 
 export function OrderSummary({
@@ -87,6 +89,7 @@ export function OrderSummary({
   loyaltyReward,
   isCustomerBlocked = false,
   submitLabel,
+  referralDiscount = 0,
 }: OrderSummaryProps) {
   const [couponCode, setCouponCode] = useState("");
   const { data: coupons } = useCoupons();
@@ -324,6 +327,13 @@ export function OrderSummary({
             <span className="truncate max-w-[180px]">{loyaltyReward.rewardTitle}</span>
           </div>
         ) : null}
+
+        {referralDiscount > 0 && (
+          <div className="flex justify-between text-emerald-600 font-bold">
+            <span>Desconto (Indique e Ganhe)</span>
+            <span>-{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(referralDiscount)}</span>
+          </div>
+        )}
 
         {pixDiscountAmount > 0 && paymentMethod === "PIX" && (
           <div className="flex justify-between text-emerald-600 font-bold">
