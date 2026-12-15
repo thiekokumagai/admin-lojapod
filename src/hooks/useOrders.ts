@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tansta
 import { getOrders, getOrderById, cancelOrder, receiveOrder, revertReceiveOrder, updateOrderStatus, markOrderPrinted, reprintOrder, updateOrder } from "@/services/order.service";
 import { OrderStatus, PaymentStatus } from "@/types/order";
 import { showCourierImpact } from "@/lib/courier-impact-store";
+import { toast } from "sonner";
 
 export function useOrders(
   search?: string, 
@@ -154,6 +155,8 @@ export function useUpdateOrderStatus() {
     onSuccess: (data, { payload }) => {
       // Cancelou ou reativou pedido que estava numa rota de motoboy: abre o modal para ajustar a taxa
       showCourierImpact(data?.courierImpact);
+      // Recuperou pedido cancelado, mas a indicação não pôde voltar: explica o motivo
+      if (data?.referralNotice) toast.warning(data.referralNotice, { duration: 10000 });
       // Mudança de status pode tirar o pedido de uma rota aberta: o mapa de entregas relê as rotas
       if (payload.status) queryClient.invalidateQueries({ queryKey: ["courier-route"] });
     },

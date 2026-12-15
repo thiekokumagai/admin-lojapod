@@ -117,4 +117,6 @@ export interface Order {
   items: OrderItem[];
   /** Só na resposta de cancelar/reativar pedido que estava numa rota de motoboy. */
   courierImpact?: CourierImpact | null;
+  /** Só na resposta de recuperar pedido cancelado: por que a indicação continuou Cancelada. */
+  referralNotice?: string | null;
 }
