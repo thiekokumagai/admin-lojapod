@@ -18,9 +18,19 @@ import {
   Gift, 
   Store, 
   DollarSign,
-  Route
+  Route,
+  Clock
 } from "lucide-react";
 import { StoreAddressesManager } from "@/components/settings/StoreAddressesManager";
+import {
+  type DeliveryEstimateMode,
+  formatDeliveryEstimate,
+  getDeliveryEstimateError,
+  normalizeDeliveryEstimate,
+} from "@/utils/delivery-estimate";
+
+/** Tempo de rota usado só para a prévia do modo "Somar". */
+const PREVIEW_ROUTE_MINUTES = 12;
 
 interface RangeItem {
   id: string;
@@ -55,6 +65,11 @@ export function DeliverySettingsForm() {
   const [allowAboveMax, setAllowAboveMax] = useState(false);
   const [maxDeliveryKm, setMaxDeliveryKm] = useState<string>("");
 
+  // Prazo de entrega mostrado ao cliente (salvo em deliveryRanges.estimate)
+  const [estimateMode, setEstimateMode] = useState<DeliveryEstimateMode>("ADD");
+  const [estimateMin, setEstimateMin] = useState("15");
+  const [estimateMax, setEstimateMax] = useState("25");
+
   const [newDist, setNewDist] = useState("");
   const [newVal, setNewVal] = useState("");
 
@@ -88,6 +103,11 @@ export function DeliverySettingsForm() {
       setOriginNumber(settings.deliveryOriginNumber || "");
 
       const savedRanges = settings.deliveryRanges;
+      const savedEstimate = normalizeDeliveryEstimate(savedRanges?.estimate);
+      setEstimateMode(savedEstimate.mode);
+      setEstimateMin(savedEstimate.min === null ? "" : String(savedEstimate.min));
+      setEstimateMax(String(savedEstimate.max));
+
       if (savedRanges && typeof savedRanges === "object") {
         setRanges(savedRanges.ranges || []);
         setAllowAboveMax(!!savedRanges.allowAboveMax);
@@ -220,6 +240,17 @@ export function DeliverySettingsForm() {
       return;
     }
 
+    const estimateError = getDeliveryEstimateError(estimateMode, estimateMin, estimateMax);
+    if (estimateError) {
+      toast({ variant: "destructive", title: "Prazo de entrega inválido", description: estimateError });
+      return;
+    }
+
+    // Preserva chaves de deliveryRanges que este formulário não edita
+    const savedRanges = settings?.deliveryRanges;
+    const otherRangeKeys =
+      savedRanges && typeof savedRanges === "object" && !Array.isArray(savedRanges) ? savedRanges : {};
+
     try {
       await updateSettingsMutation.mutateAsync({
         deliveryType,
@@ -232,9 +263,15 @@ export function DeliverySettingsForm() {
         deliveryOriginCep: originCep.trim() || null,
         deliveryOriginNumber: originNumber.trim() || null,
         deliveryRanges: {
+          ...otherRangeKeys,
           ranges,
           allowAboveMax,
           maxDeliveryKm: maxDeliveryKm ? Number(maxDeliveryKm) : null,
+          estimate: {
+            mode: estimateMode,
+            min: estimateMin.trim() === "" ? null : Number(estimateMin),
+            max: Number(estimateMax),
+          },
         },
       } as any);
 
@@ -262,6 +299,19 @@ export function DeliverySettingsForm() {
   }
 
   const maxDistance = ranges.length > 0 ? Math.max(...ranges.map((r) => r.distancia)) : 0;
+
+  const estimateError = getDeliveryEstimateError(estimateMode, estimateMin, estimateMax);
+  const estimatePreview = estimateError
+    ? null
+    : formatDeliveryEstimate(
+        normalizeDeliveryEstimate({
+          mode: estimateMode,
+          min: estimateMin.trim() === "" ? null : Number(estimateMin),
+          max: Number(estimateMax),
+        }),
+        PREVIEW_ROUTE_MINUTES,
+      );
+  const onlyDigits = (value: string) => value.replace(/\D/g, "").slice(0, 3);
 
   return (
     <Card className="border border-border/80 shadow-sm">
@@ -510,6 +560,74 @@ export function DeliverySettingsForm() {
             />
             <span className="text-xs font-semibold text-muted-foreground">km</span>
           </div>
+        </div>
+
+        {/* 4.1. Prazo de Entrega mostrado ao cliente */}
+        <div className="p-4 rounded-xl border bg-muted/20 space-y-3" data-testid="delivery-estimate-settings">
+          <div className="space-y-0.5">
+            <Label className="text-sm font-semibold flex items-center gap-2">
+              <Clock className="h-4 w-4 text-primary" />
+              Prazo de Entrega
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Aparece no carrinho, no WhatsApp e na página do pedido. Não muda a taxa de entrega.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {([
+              ["ADD", "Somar ao tempo de rota", "Tempo de carro do Google mais os minutos abaixo."],
+              ["FIXED", "Fixar", "Mesmo prazo para qualquer distância."],
+            ] as const).map(([mode, title, description]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={estimateMode === mode}
+                onClick={() => setEstimateMode(mode)}
+                className={`p-3 rounded-xl border text-left transition-all ${
+                  estimateMode === mode
+                    ? "border-primary bg-primary/5 ring-1 ring-primary shadow-sm"
+                    : "hover:border-slate-300 bg-muted/20"
+                }`}
+              >
+                <span className="text-sm font-bold block">{title}</span>
+                <span className="text-[11px] text-muted-foreground">{description}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
+            <span>{estimateMode === "ADD" ? "Somar de" : "De"}</span>
+            <Input
+              aria-label="Prazo mínimo em minutos"
+              type="text"
+              inputMode="numeric"
+              value={estimateMin}
+              onChange={(e) => setEstimateMin(onlyDigits(e.target.value))}
+              placeholder={estimateMode === "ADD" ? "15" : "opcional"}
+              className="w-20 h-9 font-semibold text-center"
+            />
+            <span>a</span>
+            <Input
+              aria-label="Prazo máximo em minutos"
+              type="text"
+              inputMode="numeric"
+              value={estimateMax}
+              onChange={(e) => setEstimateMax(onlyDigits(e.target.value))}
+              placeholder={estimateMode === "ADD" ? "25" : "60"}
+              className="w-20 h-9 font-semibold text-center"
+            />
+            <span>min</span>
+          </div>
+
+          {estimateError ? (
+            <p className="text-xs text-destructive">{estimateError}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground" data-testid="delivery-estimate-preview">
+              O cliente vê: <strong className="text-foreground">{estimatePreview}</strong>
+              {estimateMode === "ADD" && ` (exemplo com rota de ${PREVIEW_ROUTE_MINUTES} min)`}
+            </p>
+          )}
         </div>
 
         {/* 5. Configurações por Distância (Aparece se deliveryType === "DISTANCE") */}
