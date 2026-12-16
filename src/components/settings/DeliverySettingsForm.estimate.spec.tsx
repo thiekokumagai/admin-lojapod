@@ -82,4 +82,30 @@ describe("DeliverySettingsForm: prazo de entrega", () => {
     await waitFor(() => expect(toast).toHaveBeenCalled());
     expect(mutateAsync).not.toHaveBeenCalled();
   });
+  it("Tempo do Google Maps: esconde os campos, mostra a prévia e salva só o modo", async () => {
+    render(<DeliverySettingsForm />);
+    fireEvent.click(screen.getByRole("button", { name: /Tempo do Google Maps/ }));
+    expect(screen.queryByLabelText("Prazo mínimo em minutos")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Prazo máximo em minutos")).not.toBeInTheDocument();
+    expect(screen.getByTestId("delivery-estimate-preview").textContent).toContain("12 minutos");
+
+    save();
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(savedRanges()).toEqual({
+      ranges: RANGES,
+      allowAboveMax: true,
+      maxDeliveryKm: 12,
+      extra: "mantém",
+      estimate: { mode: "GOOGLE" },
+    });
+  });
+
+  it("carrega o modo Google salvo e, ao voltar para Somar, os campos vêm com 15 a 25", () => {
+    state.settings = { deliveryRanges: { ranges: [], estimate: { mode: "GOOGLE" } } };
+    render(<DeliverySettingsForm />);
+    expect(screen.getByRole("button", { name: /Tempo do Google Maps/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: /Somar ao tempo de rota/ }));
+    expect(minInput().value).toBe("15");
+    expect(maxInput().value).toBe("25");
+  });
 });

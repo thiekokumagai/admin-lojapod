@@ -36,3 +36,10 @@ describe("delivery-estimate (admin)", () => {
     expect(normalizeDeliveryEstimate(raw)).toEqual(raw);
   });
 });
+
+describe("modo Tempo do Google Maps (admin)", () => {
+  it("não tem campos para validar e formata igual ao site", () => {
+    expect(getDeliveryEstimateError("GOOGLE", "", "")).toBeNull();
+    expect(formatDeliveryEstimate(normalizeDeliveryEstimate({ mode: "GOOGLE" }), 12)).toBe("12 minutos");
+  });
+});

@@ -105,8 +105,13 @@ export function DeliverySettingsForm() {
       const savedRanges = settings.deliveryRanges;
       const savedEstimate = normalizeDeliveryEstimate(savedRanges?.estimate);
       setEstimateMode(savedEstimate.mode);
-      setEstimateMin(savedEstimate.min === null ? "" : String(savedEstimate.min));
-      setEstimateMax(String(savedEstimate.max));
+      if (savedEstimate.mode === "GOOGLE") {
+        setEstimateMin("15");
+        setEstimateMax("25");
+      } else {
+        setEstimateMin(savedEstimate.min === null ? "" : String(savedEstimate.min));
+        setEstimateMax(String(savedEstimate.max));
+      }
 
       if (savedRanges && typeof savedRanges === "object") {
         setRanges(savedRanges.ranges || []);
@@ -267,11 +272,14 @@ export function DeliverySettingsForm() {
           ranges,
           allowAboveMax,
           maxDeliveryKm: maxDeliveryKm ? Number(maxDeliveryKm) : null,
-          estimate: {
-            mode: estimateMode,
-            min: estimateMin.trim() === "" ? null : Number(estimateMin),
-            max: Number(estimateMax),
-          },
+          estimate:
+            estimateMode === "GOOGLE"
+              ? { mode: "GOOGLE" }
+              : {
+                  mode: estimateMode,
+                  min: estimateMin.trim() === "" ? null : Number(estimateMin),
+                  max: Number(estimateMax),
+                },
         },
       } as any);
 
@@ -574,8 +582,9 @@ export function DeliverySettingsForm() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {([
+              ["GOOGLE", "Tempo do Google Maps", "Só o tempo de carro do Google, sem somar nada."],
               ["ADD", "Somar ao tempo de rota", "Tempo de carro do Google mais os minutos abaixo."],
               ["FIXED", "Fixar", "Mesmo prazo para qualquer distância."],
             ] as const).map(([mode, title, description]) => (
@@ -596,36 +605,38 @@ export function DeliverySettingsForm() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
-            <span>{estimateMode === "ADD" ? "Somar de" : "De"}</span>
-            <Input
-              aria-label="Prazo mínimo em minutos"
-              type="text"
-              inputMode="numeric"
-              value={estimateMin}
-              onChange={(e) => setEstimateMin(onlyDigits(e.target.value))}
-              placeholder={estimateMode === "ADD" ? "15" : "opcional"}
-              className="w-20 h-9 font-semibold text-center"
-            />
-            <span>a</span>
-            <Input
-              aria-label="Prazo máximo em minutos"
-              type="text"
-              inputMode="numeric"
-              value={estimateMax}
-              onChange={(e) => setEstimateMax(onlyDigits(e.target.value))}
-              placeholder={estimateMode === "ADD" ? "25" : "60"}
-              className="w-20 h-9 font-semibold text-center"
-            />
-            <span>min</span>
-          </div>
+          {estimateMode !== "GOOGLE" && (
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
+              <span>{estimateMode === "ADD" ? "Somar de" : "De"}</span>
+              <Input
+                aria-label="Prazo mínimo em minutos"
+                type="text"
+                inputMode="numeric"
+                value={estimateMin}
+                onChange={(e) => setEstimateMin(onlyDigits(e.target.value))}
+                placeholder={estimateMode === "ADD" ? "15" : "opcional"}
+                className="w-20 h-9 font-semibold text-center text-foreground"
+              />
+              <span>a</span>
+              <Input
+                aria-label="Prazo máximo em minutos"
+                type="text"
+                inputMode="numeric"
+                value={estimateMax}
+                onChange={(e) => setEstimateMax(onlyDigits(e.target.value))}
+                placeholder={estimateMode === "ADD" ? "25" : "60"}
+                className="w-20 h-9 font-semibold text-center text-foreground"
+              />
+              <span>min</span>
+            </div>
+          )}
 
           {estimateError ? (
             <p className="text-xs text-destructive">{estimateError}</p>
           ) : (
             <p className="text-xs text-muted-foreground" data-testid="delivery-estimate-preview">
               O cliente vê: <strong className="text-foreground">{estimatePreview}</strong>
-              {estimateMode === "ADD" && ` (exemplo com rota de ${PREVIEW_ROUTE_MINUTES} min)`}
+              {estimateMode !== "FIXED" && ` (exemplo com rota de ${PREVIEW_ROUTE_MINUTES} min)`}
             </p>
           )}
         </div>
