@@ -540,6 +540,7 @@ const cropImageTo1800x745 = (file: File): Promise<File> => {
         pixelId,
         facebookPixelEnabled,
         facebookConversionsToken: facebookConversionsToken || null,
+        facebookConversionsApiEnabled,
         exchangePolicy,
         enableExchangePolicy,
         ageVerificationEnabled,

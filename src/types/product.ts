@@ -56,6 +56,7 @@ export type ProductResponse = {
   isFeatured?: boolean;
   isCustomizable?: boolean;
   servesCount?: number | null;
+  servesLabel?: string | null;
   /** Vendido por peso: price/costPrice/promotionalPrice são por kg. */
   isSoldByWeight?: boolean;
   /** Tara padrão do recipiente, em gramas. */
@@ -102,6 +103,7 @@ export type CreateProductPayload = {
   isFeatured?: boolean;
   isCustomizable?: boolean;
   servesCount?: number | null;
+  servesLabel?: string | null;
   /** Vendido por peso: price/costPrice/promotionalPrice são por kg. */
   isSoldByWeight?: boolean;
   /** Tara padrão do recipiente, em gramas. */

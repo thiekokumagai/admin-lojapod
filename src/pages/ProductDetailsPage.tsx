@@ -1,3 +1,4 @@
+import { SERVES_LABEL_MAX_LENGTH, servesInputFromProduct, splitServesInput } from "@/utils/serves-label";
 import { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -58,7 +59,7 @@ const productSchema = z.object({
   price: z.number().min(0, "O preço deve ser maior ou igual a zero.").optional(),
   promotionalPrice: z.number().min(0, "O preço promocional deve ser maior ou igual a zero.").optional(),
   costPrice: z.number().min(0, "O preço de custo deve ser maior ou igual a zero.").optional(),
-  servesCount: z.number().int().min(1, "Informe entre 1 e 99 pessoas.").max(99, "Informe entre 1 e 99 pessoas.").nullable().optional(),
+  servesLabel: z.string().max(SERVES_LABEL_MAX_LENGTH, `Use até ${SERVES_LABEL_MAX_LENGTH} caracteres.`).nullable().optional(),
   tareWeightGrams: z.number().int().min(0, "A tara vai de 0 a 5000 g.").max(5000, "A tara vai de 0 a 5000 g.").nullable().optional(),
 });
 
@@ -194,7 +195,7 @@ export default function ProductDetailsPage() {
       price: undefined,
       promotionalPrice: undefined,
       costPrice: undefined,
-      servesCount: null,
+      servesLabel: null,
       tareWeightGrams: null,
     },
   });
@@ -354,7 +355,7 @@ export default function ProductDetailsPage() {
         price: product.price,
         promotionalPrice: product.promotionalPrice,
         costPrice: product.costPrice,
-        servesCount: product.servesCount ?? null,
+        servesLabel: servesInputFromProduct(product),
         tareWeightGrams: product.tareWeightGrams ?? null,
       });
     }
@@ -725,7 +726,7 @@ export default function ProductDetailsPage() {
       isVisible,
       isFeatured,
       isCustomizable: isSoldByWeight ? false : isCustomizable,
-      servesCount: supportsCompositions ? (rawValues.servesCount ?? null) : undefined,
+      ...(supportsCompositions ? splitServesInput(rawValues.servesLabel) : {}),
       // Só lojas de comida/açaí vendem por peso; nas outras o campo nem vai
       isSoldByWeight: supportsCompositions ? isSoldByWeight : undefined,
       tareWeightGrams: supportsCompositions && isSoldByWeight ? (rawValues.tareWeightGrams ?? null) : undefined,

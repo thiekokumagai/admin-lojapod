@@ -47,6 +47,7 @@ type ProductApiResponse = {
   isFeatured?: boolean;
   isCustomizable?: boolean;
   servesCount?: number | null;
+  servesLabel?: string | null;
   isSoldByWeight?: boolean;
   tareWeightGrams?: number | null;
   trackStock?: boolean | null;
@@ -114,6 +115,7 @@ function normalizeProduct(item: ProductApiResponse): ProductResponse {
     isFeatured: item.isFeatured,
     isCustomizable: item.isCustomizable,
     servesCount: item.servesCount ?? null,
+    servesLabel: item.servesLabel ?? null,
     isSoldByWeight: Boolean(item.isSoldByWeight),
     tareWeightGrams: item.tareWeightGrams ?? null,
     trackStock: item.trackStock ?? null,

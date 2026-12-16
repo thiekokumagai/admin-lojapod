@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RichTextEditor } from "@/components/ui/richtexteditor";
 import { calculateProfitMargin, formatCurrency } from "@/utils/formatters";
 import type { CategoryList } from "@/types/category";
+import { SERVES_LABEL_MAX_LENGTH } from "@/utils/serves-label";
 
 export type ProductDetailsFormValues = {
   title: string;
@@ -17,7 +18,8 @@ export type ProductDetailsFormValues = {
   price?: number;
   promotionalPrice?: number;
   costPrice?: number;
-  servesCount?: number | null;
+  /** "Serve quantas pessoas" em texto livre; ao salvar, número puro vai em servesCount. */
+  servesLabel?: string | null;
   /** Tara padrão do recipiente (g), só para produto vendido por peso. */
   tareWeightGrams?: number | null;
 };
@@ -279,33 +281,23 @@ export function ProductDetailsForm({
             {showServesCount && !soldByWeight && (
               <FormField
                 control={form.control}
-                name="servesCount"
+                name="servesLabel"
                 render={({ field }) => (
                   <FormItem className="max-w-xs">
                     <FormLabel>Serve quantas pessoas (opcional)</FormLabel>
                     <FormControl>
                       <Input
                         type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        maxLength={2}
+                        maxLength={SERVES_LABEL_MAX_LENGTH}
                         autoComplete="off"
                         className="h-12 rounded-2xl bg-background"
-                        placeholder="Ex: 1, 2..."
-                        value={field.value != null ? String(field.value) : ""}
-                        onChange={(event) => {
-                          const digits = event.target.value.replace(/\D/g, "").slice(0, 2);
-                          if (!digits) {
-                            field.onChange(null);
-                            return;
-                          }
-                          const parsed = Number.parseInt(digits, 10);
-                          field.onChange(parsed >= 1 ? parsed : null);
-                        }}
+                        placeholder="Ex: 6 a 8, até 12"
+                        value={field.value ?? ""}
+                        onChange={(event) => field.onChange(event.target.value)}
                       />
                     </FormControl>
                     <p className="text-xs text-muted-foreground">
-                      Deixe em branco para não exibir na loja. Ex.: 1 = &quot;Serve 1 pessoa&quot;, 2 = &quot;Serve 2 pessoas&quot;.
+                      Deixe em branco para não exibir na loja. Ex.: &quot;6 a 8&quot; = &quot;Serve 6 a 8 pessoas&quot;, &quot;até 12&quot; = &quot;Serve até 12 pessoas&quot;.
                     </p>
                     <FormMessage />
                   </FormItem>
