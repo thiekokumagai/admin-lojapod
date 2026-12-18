@@ -78,7 +78,6 @@ const OrderPrintPage = lazyWithRetry(() => import("@/pages/OrderPrintPage"));
 const BillingPage = lazyWithRetry(() => import("@/pages/BillingPage"));
 const SuspendedStorePage = lazyWithRetry(() => import("@/pages/SuspendedStorePage"));
 const ImportacaoPage = lazyWithRetry(() => import("@/pages/ImportacaoPage"));
-const DomainPage = lazyWithRetry(() => import("@/pages/DomainPage"));
 const StockNotificationsPage = lazyWithRetry(() => import("@/pages/StockNotificationsPage"));
 const AbandonedCartsPage = lazyWithRetry(() => import("@/pages/AbandonedCartsPage"));
 const LoyaltyPage = lazyWithRetry(() => import("@/pages/LoyaltyPage"));
@@ -173,8 +172,8 @@ const App = () => (
                     <Route path="/categorias" element={<CategoriesPage />} />
                     <Route path="/cupons" element={<CouponsPage />} />
                     <Route path="/indicacoes" element={<ReferralsPage />} />
-                    <Route path="/entregas" element={<Navigate to="/configuracoes" replace />} />
-                    <Route path="/pagamentos" element={<Navigate to="/configuracoes" replace />} />
+                    <Route path="/entregas" element={<Navigate to="/configuracoes?secao=entrega" replace />} />
+                    <Route path="/pagamentos" element={<Navigate to="/configuracoes?secao=pagamentos" replace />} />
                     <Route path="/configuracoes" element={<SettingsPage />} />
                     <Route path="/apps" element={<AppsPage />} />
                     <Route path="/minha-assinatura" element={<BillingPage />} />
@@ -193,7 +192,7 @@ const App = () => (
                     <Route path="/variacoes" element={<VariationPage />} />
                     <Route path="/variacoes/:id" element={<VariationDetailsPage />} />
                     <Route path="/importacao" element={<ImportacaoPage />} />
-                    <Route path="/dominio" element={<DomainPage />} />
+                    <Route path="/dominio" element={<Navigate to="/configuracoes?secao=dominio" replace />} />
                     <Route path="/usuarios" element={<UsersPage />} />
                   </Route>
                 </Route>

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { GeneralSettingsForm } from "./GeneralSettingsForm";
+import { MarketingSettingsForm } from "./MarketingSettingsForm";
 
 const mockMutateAsync = vi.fn();
 const mockSettingsData = vi.fn();
@@ -48,7 +48,7 @@ const capiSwitch = () => screen.getByRole("switch", { name: /API de Conversões/
 const save = () => fireEvent.click(screen.getAllByRole("button", { name: /Salvar/i })[0]);
 const sent = () => mockMutateAsync.mock.calls[0][0];
 
-describe("GeneralSettingsForm — API de Conversões (Meta)", () => {
+describe("MarketingSettingsForm — API de Conversões (Meta)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockMutateAsync.mockResolvedValue({});
@@ -56,7 +56,7 @@ describe("GeneralSettingsForm — API de Conversões (Meta)", () => {
 
   it("ligar e salvar envia true junto com o token", async () => {
     mockSettingsData.mockReturnValue({ ...baseSettings, facebookConversionsApiEnabled: false });
-    render(<GeneralSettingsForm />);
+    render(<MarketingSettingsForm />);
     fireEvent.click(capiSwitch());
     expect(capiSwitch()).toHaveAttribute("aria-checked", "true");
     save();
@@ -68,13 +68,13 @@ describe("GeneralSettingsForm — API de Conversões (Meta)", () => {
 
   it("ao recarregar com o valor salvo, aparece ligado", () => {
     mockSettingsData.mockReturnValue({ ...baseSettings, facebookConversionsApiEnabled: true });
-    render(<GeneralSettingsForm />);
+    render(<MarketingSettingsForm />);
     expect(capiSwitch()).toHaveAttribute("aria-checked", "true");
   });
 
   it("salvar sem mexer mantém o token e o interruptor ligado", async () => {
     mockSettingsData.mockReturnValue({ ...baseSettings, facebookConversionsApiEnabled: true });
-    render(<GeneralSettingsForm />);
+    render(<MarketingSettingsForm />);
     save();
     await waitFor(() => expect(mockMutateAsync).toHaveBeenCalled());
     expect(sent()).toEqual(
@@ -84,7 +84,7 @@ describe("GeneralSettingsForm — API de Conversões (Meta)", () => {
 
   it("desligar e salvar envia false", async () => {
     mockSettingsData.mockReturnValue({ ...baseSettings, facebookConversionsApiEnabled: true });
-    render(<GeneralSettingsForm />);
+    render(<MarketingSettingsForm />);
     fireEvent.click(capiSwitch());
     save();
     await waitFor(() => expect(mockMutateAsync).toHaveBeenCalled());

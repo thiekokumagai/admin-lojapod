@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { GeneralSettingsForm } from "./GeneralSettingsForm";
+import { StoreInfoSettingsForm } from "./StoreInfoSettingsForm";
 
 const mockIsSuperAdmin = vi.fn();
 const mockMutateAsync = vi.fn();
@@ -36,7 +36,7 @@ vi.mock("@/components/ui/use-toast", () => ({
   toast: vi.fn(),
 }));
 
-describe("GeneralSettingsForm — Segmento da loja (businessType)", () => {
+describe("StoreInfoSettingsForm — Segmento da loja (businessType)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockSettingsData.mockReturnValue({
@@ -64,7 +64,7 @@ describe("GeneralSettingsForm — Segmento da loja (businessType)", () => {
 
   it("admin comum vê seletor de segmento desabilitado e aviso de Super Admin", () => {
     mockIsSuperAdmin.mockReturnValue(false);
-    render(<GeneralSettingsForm />);
+    render(<StoreInfoSettingsForm />);
 
     const trigger = screen.getByRole("combobox", { name: /Segmento da loja/i });
     expect(trigger).toBeDisabled();
@@ -85,7 +85,7 @@ describe("GeneralSettingsForm — Segmento da loja (businessType)", () => {
       .mockRejectedValueOnce(conflictErr)
       .mockResolvedValueOnce({ businessType: "POD" });
 
-    render(<GeneralSettingsForm />);
+    render(<StoreInfoSettingsForm />);
 
     const trigger = screen.getByRole("combobox", { name: /Segmento da loja/i });
     expect(trigger).not.toBeDisabled();
@@ -119,7 +119,7 @@ describe("GeneralSettingsForm — Segmento da loja (businessType)", () => {
       businessType: "ACAI",
     });
 
-    render(<GeneralSettingsForm />);
+    render(<StoreInfoSettingsForm />);
 
     const trigger = await screen.findByLabelText("Segmento da loja");
     expect(trigger).toHaveTextContent("Delivery / Alimentação");

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { GeneralSettingsForm } from "./GeneralSettingsForm";
+import { CatalogSettingsForm } from "./CatalogSettingsForm";
 
 const mockMutateAsync = vi.fn();
 const mockSettingsData = vi.fn();
@@ -44,7 +44,7 @@ const ageSwitch = () =>
 
 const save = () => fireEvent.click(screen.getAllByRole("button", { name: /Salvar/i })[0]);
 
-describe("GeneralSettingsForm — loja com produtos para maiores de 18 anos", () => {
+describe("CatalogSettingsForm — loja com produtos para maiores de 18 anos", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockMutateAsync.mockResolvedValue({});
@@ -52,7 +52,7 @@ describe("GeneralSettingsForm — loja com produtos para maiores de 18 anos", ()
 
   it("vem desligado quando a loja nunca configurou e salva false", async () => {
     mockSettingsData.mockReturnValue(baseSettings);
-    render(<GeneralSettingsForm />);
+    render(<CatalogSettingsForm />);
     expect(ageSwitch()).toHaveAttribute("aria-checked", "false");
     save();
     await waitFor(() => expect(mockMutateAsync).toHaveBeenCalled());
@@ -63,7 +63,7 @@ describe("GeneralSettingsForm — loja com produtos para maiores de 18 anos", ()
 
   it("o admin liga o interruptor e o valor vai para a API", async () => {
     mockSettingsData.mockReturnValue({ ...baseSettings, ageVerificationEnabled: false });
-    render(<GeneralSettingsForm />);
+    render(<CatalogSettingsForm />);
     fireEvent.click(ageSwitch());
     expect(ageSwitch()).toHaveAttribute("aria-checked", "true");
     save();
@@ -75,7 +75,7 @@ describe("GeneralSettingsForm — loja com produtos para maiores de 18 anos", ()
 
   it("mostra ligado quando a loja já salvou ligado", () => {
     mockSettingsData.mockReturnValue({ ...baseSettings, ageVerificationEnabled: true });
-    render(<GeneralSettingsForm />);
+    render(<CatalogSettingsForm />);
     expect(ageSwitch()).toHaveAttribute("aria-checked", "true");
   });
 });
