@@ -104,7 +104,7 @@ export interface StoreSettings {
   promoPaymentMethods?: string[];
   installmentRules?: InstallmentRule[] | null;
   
-  templateId?: 'classic' | 'menu-express' | 'urban' | 'urban';
+  templateId?: 'classic' | 'menu-express' | 'urban' | 'impacto';
   primaryColor?: string | null;
   secondaryColor?: string | null;
   priceColor?: string | null;

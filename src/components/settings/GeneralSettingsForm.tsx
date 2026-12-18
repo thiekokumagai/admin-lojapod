@@ -163,7 +163,7 @@ export function GeneralSettingsForm() {
   const [adminEmail, setAdminEmail] = useState("");
   const [subdomain, setSubdomain] = useState("");
   const [customDomain, setCustomDomain] = useState("");
-  const [templateId, setTemplateId] = useState<'classic' | 'menu-express' | 'urban'>('classic');
+  const [templateId, setTemplateId] = useState<'classic' | 'menu-express' | 'urban' | 'impacto'>('classic');
   const [defaultProductSort, setDefaultProductSort] = useState<string>('newest');
   const [primaryColor, setPrimaryColor] = useState('#dc2626');
   const [secondaryColor, setSecondaryColor] = useState('#18181b');
@@ -641,7 +641,7 @@ const cropImageTo1800x745 = (file: File): Promise<File> => {
         <div className="space-y-4">
           <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Template &amp; Paleta de Cores</h3>
           
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div
               onClick={() => setTemplateId("classic")}
               className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
@@ -698,6 +698,25 @@ const cropImageTo1800x745 = (file: File): Promise<File> => {
                 Layout escuro moderno com navegação lateral (desktop), drawer de categorias e cards horizontais com ação rápida.
               </p>
             </div>
+
+            <div
+              onClick={() => setTemplateId("impacto")}
+              className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                templateId === "impacto"
+                  ? "border-primary bg-primary/5 shadow-sm"
+                  : "border-border hover:border-muted-foreground/50 bg-white"
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-bold text-sm">Template Impacto</span>
+                {templateId === "impacto" && (
+                  <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full font-semibold">Ativo</span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Visual forte: títulos grandes em faixas na cor da loja, cantos retos e preços em destaque, inclusive na sacola e no checkout.
+              </p>
+            </div>
           </div>
 
           {/* Ordenação Padrão do Catálogo */}
@@ -730,7 +749,7 @@ const cropImageTo1800x745 = (file: File): Promise<File> => {
           {/* Color Pickers */}
           <div className="p-4 bg-slate-50 border rounded-xl space-y-4">
             <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wide">Cores Personalizadas da Loja</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <Label className="font-medium text-xs">Cor Primária (Botões &amp; Destaques)</Label>
                 <div className="flex items-center gap-3 mt-1.5">
