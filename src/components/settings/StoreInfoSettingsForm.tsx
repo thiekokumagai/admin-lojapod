@@ -177,7 +177,6 @@ export function StoreInfoSettingsForm() {
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
-                maxLength={15}
                 value={values.phone}
                 onChange={(e) => update({ phone: formatPhone(e.target.value) })}
                 placeholder="(00) 00000-0000"

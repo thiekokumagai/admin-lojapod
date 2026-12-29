@@ -38,6 +38,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatPhone } from "@/utils/formatters";
 import {
   loyaltyService,
   LoyaltyCard,
@@ -354,13 +355,7 @@ export default function LoyaltyPage() {
     }).format(valueInReais);
   };
 
-  const formatPhoneNumber = (val: string) => {
-    const digits = val.replace(/\D/g, "").slice(0, 11);
-    if (digits.length <= 2) return digits ? `(${digits}` : "";
-    if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-    if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7, 11)}`;
-  };
+  const formatPhoneNumber = (val: string) => formatPhone(val);
 
   const handleMinOrderChange = (text: string) => {
     const digits = text.replace(/\D/g, "");
@@ -2001,7 +1996,6 @@ export default function LoyaltyPage() {
                 onChange={(e) => setAdjustPhone(formatPhoneNumber(e.target.value))}
                 disabled={!!selectedCard}
                 className="h-10 rounded-xl"
-                maxLength={15}
                 required
               />
             </div>

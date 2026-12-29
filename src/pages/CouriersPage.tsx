@@ -583,7 +583,6 @@ export default function CouriersPage() {
                 onChange={(e) => setNewPhone(formatPhone(e.target.value))}
                 required
                 placeholder="(11) 99999-9999"
-                maxLength={15}
               />
             </div>
             <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700">
@@ -613,7 +612,6 @@ export default function CouriersPage() {
                 onChange={(e) => setEditPhone(formatPhone(e.target.value))}
                 required
                 placeholder="(11) 99999-9999"
-                maxLength={15}
               />
             </div>
             <div className="flex items-center gap-2 pt-2">

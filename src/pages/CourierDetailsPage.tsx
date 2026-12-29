@@ -504,7 +504,6 @@ export default function CourierDetailsPage() {
                 onChange={(e) => setEditPhone(formatPhone(e.target.value))} 
                 required 
                 placeholder="(11) 99999-9999" 
-                maxLength={15}
               />
             </div>
             <div className="flex items-center gap-2 pt-2">

@@ -324,7 +324,6 @@ export default function CustomerDetailsPage() {
                         value={editData.phone} 
                         onChange={e => setEditData(prev => ({...prev, phone: formatPhone(e.target.value)}))}
                         placeholder="(00) 00000-0000"
-                        maxLength={15}
                         className="h-9 border-slate-200 focus-visible:ring-violet-600 rounded-xl"
                       />
                     ) : (

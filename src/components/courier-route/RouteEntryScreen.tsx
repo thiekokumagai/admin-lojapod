@@ -140,7 +140,6 @@ export default function RouteEntryScreen({
                   autoComplete="tel"
                   inputMode="tel"
                   placeholder="(66) 99999-9999"
-                  maxLength={15}
                 />
               </div>
 

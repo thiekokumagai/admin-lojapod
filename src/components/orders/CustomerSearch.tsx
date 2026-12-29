@@ -188,7 +188,6 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
             inputMode="numeric"
             placeholder="Telefone do cliente ex: (99) 99999-9999" 
             value={newCustomerPhone}
-            maxLength={15}
             onChange={(e) => setNewCustomerPhone(formatPhone(e.target.value))}
           />
           <Button 
@@ -273,7 +272,6 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
                       inputMode="numeric"
                       value={tempCustomerPhone} 
                       onChange={(e) => setTempCustomerPhone(formatPhone(e.target.value))} 
-                      maxLength={15}
                       className="h-8"
                     />
                   </div>

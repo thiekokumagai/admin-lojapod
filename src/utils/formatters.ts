@@ -5,13 +5,22 @@ export const formatCurrency = (value: number) => {
   }).format(value);
 };
 
+/**
+ * Normaliza telefone BR: remove zeros à esquerda (ex.: 0 + DDD) e o 55 do país
+ * só quando há mais de 11 dígitos (55 também é DDD no RS). Mantém até 11 dígitos.
+ */
+export const normalizePhoneDigits = (value: string | null | undefined) => {
+  if (!value) return "";
+  let digits = value.replace(/\D/g, "").replace(/^0+/, "");
+  if (digits.length > 11 && digits.startsWith("55")) {
+    digits = digits.slice(2).replace(/^0+/, "");
+  }
+  return digits.slice(0, 11);
+};
+
 export const formatPhone = (value: string | null | undefined) => {
   if (!value) return "";
-  let digits = value.replace(/\D/g, "");
-  if ((digits.length === 12 || digits.length === 13) && digits.startsWith("55")) {
-    digits = digits.slice(2);
-  }
-  digits = digits.slice(0, 11);
+  const digits = normalizePhoneDigits(value);
   if (!digits) return "";
   if (digits.length <= 2) {
     return `(${digits}`;

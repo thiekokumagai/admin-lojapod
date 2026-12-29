@@ -87,6 +87,9 @@ export function StoreAddressesManager({
   const [searchQuery, setSearchQuery] = useState("");
   const [isLocating, setIsLocating] = useState(false);
   const numberInputRef = useRef<HTMLInputElement>(null);
+  const [isSearchingCep, setIsSearchingCep] = useState(false);
+  const [cepError, setCepError] = useState<string | null>(null);
+  const lastCepRef = useRef("");
 
   // Inicialização e migração suave de endereços já cadastrados
   useEffect(() => {
@@ -268,20 +271,34 @@ export function StoreAddressesManager({
     setFormCep(formatted);
 
     const clean = formatted.replace(/\D/g, "");
-    if (clean.length === 8) {
-      try {
-        const res = await fetch(`https://viacep.com.br/ws/${clean}/json/`);
-        const data = await res.json();
-        if (!data.erro) {
-          if (data.logradouro) setFormStreet(data.logradouro);
-          if (data.bairro) setFormNeighborhood(data.bairro);
-          if (data.localidade) setFormCity(data.localidade);
-          if (data.uf) setFormState(data.uf);
-          setTimeout(() => numberInputRef.current?.focus(), 100);
-        }
-      } catch (err) {
-        // Silêncio
+    if (clean.length !== 8) {
+      lastCepRef.current = "";
+      setIsSearchingCep(false);
+      setCepError(null);
+      return;
+    }
+    lastCepRef.current = clean;
+    setIsSearchingCep(true);
+    setCepError(null);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${clean}/json/`);
+      const data = await res.json();
+      // Ignora resposta antiga se o CEP mudou enquanto buscava
+      if (lastCepRef.current !== clean) return;
+      if (data.erro) {
+        setCepError("CEP não encontrado. Confira os números ou preencha o endereço à mão.");
+        return;
       }
+      if (data.logradouro) setFormStreet(data.logradouro);
+      if (data.bairro) setFormNeighborhood(data.bairro);
+      if (data.localidade) setFormCity(data.localidade);
+      if (data.uf) setFormState(data.uf);
+      setTimeout(() => numberInputRef.current?.focus(), 100);
+    } catch (err) {
+      if (lastCepRef.current !== clean) return;
+      setCepError("Não foi possível consultar o CEP agora. Preencha o endereço à mão ou tente de novo.");
+    } finally {
+      if (lastCepRef.current === clean) setIsSearchingCep(false);
     }
   };
 
@@ -299,12 +316,18 @@ export function StoreAddressesManager({
     setFormComplement("");
     setFormSetAsActive(addresses.length === 0);
     setSearchQuery("");
+    lastCepRef.current = "";
+    setIsSearchingCep(false);
+    setCepError(null);
     setIsModalOpen(true);
   };
 
   // Abrir modal para edição
   const handleOpenEditModal = (addr: SavedStoreAddress) => {
     setEditingAddressId(addr.id);
+    lastCepRef.current = "";
+    setIsSearchingCep(false);
+    setCepError(null);
     setFormTitle(addr.title || "");
     setFormCep(addr.cep || "");
     setFormStreet(addr.street || "");
@@ -811,13 +834,39 @@ export function StoreAddressesManager({
             {/* Linha: CEP e Rua */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-foreground">CEP</Label>
-                <Input
-                  value={formCep}
-                  onChange={handleCEPChange}
-                  placeholder="00000-000"
-                  className="h-10 font-medium text-sm"
-                />
+                <Label htmlFor="store-address-cep" className="text-xs font-medium text-foreground">CEP</Label>
+                <div className="relative">
+                  <Input
+                    id="store-address-cep"
+                    value={formCep}
+                    onChange={handleCEPChange}
+                    placeholder="00000-000"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    aria-busy={isSearchingCep}
+                    aria-invalid={cepError ? true : undefined}
+                    aria-describedby={
+                      cepError ? "store-address-cep-error" : isSearchingCep ? "store-address-cep-status" : undefined
+                    }
+                    className="h-10 font-medium text-sm pr-9"
+                  />
+                  {isSearchingCep && (
+                    <Loader2
+                      className="absolute right-3 top-3 h-4 w-4 animate-spin motion-reduce:animate-none text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+                {isSearchingCep && (
+                  <p id="store-address-cep-status" role="status" className="text-xs text-muted-foreground">
+                    Buscando endereço…
+                  </p>
+                )}
+                {cepError && (
+                  <p id="store-address-cep-error" role="alert" className="text-xs text-destructive">
+                    {cepError}
+                  </p>
+                )}
               </div>
               <div className="sm:col-span-2 space-y-1.5">
                 <Label className="text-xs font-medium text-foreground">

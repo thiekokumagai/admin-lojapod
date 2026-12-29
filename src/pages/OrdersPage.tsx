@@ -12,6 +12,7 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { OrdersListSkeleton } from "@/components/orders/OrdersListSkeleton";
 import { UberOrderBadge } from "@/components/orders/UberOrderBadge";
 import { 
   Table, 
@@ -629,10 +630,7 @@ export default function OrdersPage() {
           updatingOrderId={updatingOrderId}
         />
       ) : isLoadingList ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-3 bg-white/40 border border-slate-200/50 rounded-2xl">
-          <Loader2 className="h-10 w-10 animate-spin text-violet-600" />
-          <p className="text-sm font-semibold text-slate-500">Carregando lista de vendas...</p>
-        </div>
+        <OrdersListSkeleton />
       ) : orders.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 bg-white/70 border border-slate-200/50 rounded-2xl text-center p-6 space-y-3">
           <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
