@@ -24,8 +24,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cashRegisterService } from "@/services/cash-register.service";
 import { DatePicker } from "@/components/ui/date-picker";
+import { useConfirm } from "@/components/page";
 
 export default function CashRegistersPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -142,7 +144,7 @@ export default function CashRegistersPage() {
                  <Button variant="ghost" size="icon" onClick={() => handleEdit(register)} className="h-8 w-8 text-slate-500">
                    <Edit className="h-4 w-4" />
                  </Button>
-                 <Button variant="ghost" size="icon" onClick={() => { if (confirm("Tem certeza que deseja excluir?")) deleteMutation.mutate(register.id); }} className="h-8 w-8 text-red-500 hover:bg-red-50">
+                 <Button variant="ghost" size="icon" onClick={async () => { if (await confirm({ title: "Excluir este caixa?", description: "Essa ação não pode ser desfeita.", confirmLabel: "Excluir", destructive: true })) deleteMutation.mutate(register.id); }} className="h-8 w-8 text-red-500 hover:bg-red-50">
                    <Trash className="h-4 w-4" />
                  </Button>
                </div>
@@ -187,8 +189,8 @@ export default function CashRegistersPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => {
-                        if (confirm("Tem certeza que deseja excluir?")) {
+                      onClick={async () => {
+                        if (await confirm({ title: "Excluir este caixa?", description: "Essa ação não pode ser desfeita.", confirmLabel: "Excluir", destructive: true })) {
                           deleteMutation.mutate(register.id);
                         }
                       }}
@@ -285,6 +287,7 @@ export default function CashRegistersPage() {
           </form>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

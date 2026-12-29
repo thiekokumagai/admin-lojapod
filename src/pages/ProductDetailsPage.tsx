@@ -31,7 +31,7 @@ import { PageLoader } from "@/components/common/PageLoader";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { useSettings } from "@/hooks/useSettings";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -325,10 +325,10 @@ export default function ProductDetailsPage() {
       setIsSoldByWeight(Boolean(product.isSoldByWeight));
       setStockTrackingMode(modeFromTrackStock(product.trackStock));
       navigate(`/produtos/${product.id}`, { replace: true });
-      toast({ title: "Produto criado" });
+      toast("Produto criado");
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Não foi possível criar o produto" });
+      toast.error("Não foi possível criar o produto");
     },
   });
 
@@ -426,7 +426,7 @@ export default function ProductDetailsPage() {
       await refetchItems();
     },
     onError: (error: Error) => {
-      toast({ variant: "destructive", title: error.message || "Não foi possível vincular as variações" });
+      toast.error(error.message || "Não foi possível vincular as variações");
     },
   });
 
@@ -437,7 +437,7 @@ export default function ProductDetailsPage() {
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Não foi possível atualizar o produto" });
+      toast.error("Não foi possível atualizar o produto");
     },
   });
 
@@ -461,10 +461,10 @@ export default function ProductDetailsPage() {
       queryClient.invalidateQueries({ queryKey: ["product", productId] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
       await refetchItems();
-      toast({ title: "Variação removida" });
+      toast("Variação removida");
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Não foi possível remover a variação" });
+      toast.error("Não foi possível remover a variação");
     },
   });
 
@@ -488,10 +488,10 @@ export default function ProductDetailsPage() {
       queryClient.invalidateQueries({ queryKey: ["product", productId] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
       await refetchItems();
-      toast({ title: "Opção removida" });
+      toast("Opção removida");
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Não foi possível remover a opção" });
+      toast.error("Não foi possível remover a opção");
     },
   });
 
@@ -504,7 +504,7 @@ export default function ProductDetailsPage() {
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Não foi possível enviar as imagens" });
+      toast.error("Não foi possível enviar as imagens");
     },
   });
 
@@ -514,10 +514,10 @@ export default function ProductDetailsPage() {
     onSuccess: (_, variables) => {
       setImages((prev) => prev.filter((image) => image.id !== variables.imageId));
       queryClient.invalidateQueries({ queryKey: ["products"] });
-      toast({ title: "Imagem removida" });
+      toast("Imagem removida");
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Não foi possível remover a imagem" });
+      toast.error("Não foi possível remover a imagem");
     },
   });
 
@@ -530,7 +530,7 @@ export default function ProductDetailsPage() {
     },
     onError: (_, variables) => {
       setImages(variables.previous);
-      toast({ variant: "destructive", title: "Não foi possível reordenar as imagens" });
+      toast.error("Não foi possível reordenar as imagens");
     },
   });
 
@@ -540,10 +540,10 @@ export default function ProductDetailsPage() {
     onSuccess: (product) => {
       setImages(product.images);
       queryClient.invalidateQueries({ queryKey: ["products"] });
-      toast({ title: "Imagem atualizada" });
+      toast("Imagem atualizada");
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Não foi possível atualizar a imagem" });
+      toast.error("Não foi possível atualizar a imagem");
     },
   });
 
@@ -553,7 +553,7 @@ export default function ProductDetailsPage() {
       await refetchItems();
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Não foi possível salvar o estoque" });
+      toast.error("Não foi possível salvar o estoque");
     },
   });
 
@@ -573,7 +573,7 @@ export default function ProductDetailsPage() {
       await refetchItems();
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Não foi possível salvar o estoque" });
+      toast.error("Não foi possível salvar o estoque");
     },
   });
 
@@ -706,7 +706,7 @@ export default function ProductDetailsPage() {
   const handleSaveEverything = async () => {
     const isValid = await productForm.trigger();
     if (!isValid) {
-      toast({ variant: "destructive", title: "Preencha os campos obrigatórios" });
+      toast.error("Preencha os campos obrigatórios");
       return;
     }
 
@@ -716,7 +716,7 @@ export default function ProductDetailsPage() {
     if (hasVariations) {
       const hasAnySelectedOption = Object.values(selectedOptionsByVariation).some(opts => opts.length > 0);
       if (selectedVariationIds.filter(Boolean).length === 0 || !hasAnySelectedOption) {
-        toast({ variant: "destructive", title: "Configuração de Variação Incompleta", description: "Selecione ao menos uma variação e suas opções." });
+        toast.error("Configuração de Variação Incompleta", { description: "Selecione ao menos uma variação e suas opções." });
         return;
       }
     }
@@ -845,10 +845,10 @@ export default function ProductDetailsPage() {
       queryClient.invalidateQueries({ queryKey: ["product", currentId] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
       await refetchItems();
-      toast({ title: "Tudo salvo com sucesso!" });
+      toast("Tudo salvo com sucesso!");
     } catch (error: any) {
       setSavingStep(null);
-      toast({ variant: "destructive", title: "Erro ao salvar", description: error.message });
+      toast.error("Erro ao salvar", { description: error.message });
     }
   };
 

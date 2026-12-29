@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { ScaleAgentCard } from "@/components/apps/ScaleAgentCard";
 import {
   Printer,
@@ -60,10 +60,7 @@ export function AppsSection() {
     if (!printToken) return;
     navigator.clipboard.writeText(printToken);
     setCopiedToken(true);
-    toast({
-      title: "Token copiado!",
-      description: "Cole o token no aplicativo de impressão do computador.",
-    });
+    toast("Token copiado!", { description: "Cole o token no aplicativo de impressão do computador." });
     setTimeout(() => setCopiedToken(false), 2000);
   };
 

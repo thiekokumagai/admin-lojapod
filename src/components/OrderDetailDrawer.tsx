@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { CANNOT_CANCEL_COMPLETED_ORDER_MESSAGE, isOrderCancelBlocked } from "@/lib/order-cancel";
 import { buildImageUrl } from "@/utils/image-url";
 import { 
@@ -89,7 +89,6 @@ const translateUberStatus = (status?: string | null) => {
 export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly = false, allowReceive = false, allowCancel = false }: OrderDetailDrawerProps) {
   // Campos de recebimento (forma de pagamento, descontos, total recebido) só ficam travados em leitura SEM allowReceive
   const paymentLocked = readOnly && !allowReceive;
-  const { toast } = useToast();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
@@ -155,18 +154,11 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
     setIsCallingUber(true);
     try {
       const res = await dispatchSingleOrderUber(order.id);
-      toast({
-        title: "Uber Direct acionado!",
-        description: res.trackingUrl ? "Corrida criada. Use o link para acompanhar." : "Corrida criada.",
-      });
+      toast("Uber Direct acionado!", { description: res.trackingUrl ? "Corrida criada. Use o link para acompanhar." : "Corrida criada." });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["orders", order.id] });
     } catch (err: any) {
-      toast({
-        title: "Erro ao acionar Uber",
-        description: err?.message || "Verifique as configurações da Uber Direct.",
-        variant: "destructive",
-      });
+      toast.error("Erro ao acionar Uber", { description: err?.message || "Verifique as configurações da Uber Direct." });
     } finally {
       setIsCallingUber(false);
     }
@@ -244,11 +236,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
   }, [order, settings]);
 
   const showCancelBlocked = () => {
-    toast({
-      variant: "destructive",
-      title: "Não é possível cancelar",
-      description: CANNOT_CANCEL_COMPLETED_ORDER_MESSAGE,
-    });
+    toast.error("Não é possível cancelar", { description: CANNOT_CANCEL_COMPLETED_ORDER_MESSAGE });
   };
 
   const handleRequestCancel = () => {
@@ -269,14 +257,10 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
     setLocalStatus(newStatus);
     try {
       await updateStatusMutation.mutateAsync({ id: order.id, payload: { status: newStatus } });
-      toast({ title: "Status atualizado com sucesso!" });
+      toast("Status atualizado com sucesso!");
     } catch (e) {
       setLocalStatus(order.status);
-      toast({
-        title: "Erro ao atualizar status",
-        description: e instanceof Error && e.message ? e.message : "Não foi possível alterar o status do pedido.",
-        variant: "destructive",
-      });
+      toast.error("Erro ao atualizar status", { description: e instanceof Error && e.message ? e.message : "Não foi possível alterar o status do pedido." });
     }
   };
 
@@ -430,10 +414,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
           cardFee: calculatedFee,
         }
       });
-      toast({
-        title: "Sucesso",
-        description: "Pagamento recebido e pedido atualizado.",
-      });
+      toast("Sucesso", { description: "Pagamento recebido e pedido atualizado." });
       onClose();
     } catch (err: any) {
       const apiMessage = err?.response?.data?.message;
@@ -442,11 +423,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
         : typeof apiMessage === "string"
           ? apiMessage
           : (err?.message || "Ocorreu um erro ao processar o recebimento.");
-      toast({
-        variant: "destructive",
-        title: "Erro",
-        description,
-      });
+      toast.error("Erro", { description });
     }
   };
 
@@ -454,10 +431,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
     if (!orderId) return;
     try {
       await revertReceiveMutation.mutateAsync(orderId);
-      toast({
-        title: "Sucesso",
-        description: "Recebimento revertido.",
-      });
+      toast("Sucesso", { description: "Recebimento revertido." });
       onClose();
     } catch (err: any) {
       const apiMessage = err?.response?.data?.message;
@@ -466,11 +440,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
         : typeof apiMessage === "string"
           ? apiMessage
           : (err?.message || "Ocorreu um erro ao reverter o recebimento.");
-      toast({
-        variant: "destructive",
-        title: "Erro",
-        description,
-      });
+      toast.error("Erro", { description });
     } finally {
       setConfirmRevertOpen(false);
     }
@@ -488,10 +458,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
     
     navigator.clipboard.writeText(addressStr);
     setCopied(true);
-    toast({
-      title: "Endereço copiado!",
-      description: "Endereço formatado foi copiado para a área de transferência.",
-    });
+    toast("Endereço copiado!", { description: "Endereço formatado foi copiado para a área de transferência." });
     
     setTimeout(() => setCopied(false), 2000);
   };
@@ -500,7 +467,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
     if (!order) return;
     navigator.clipboard.writeText(order.customerName);
     setCopiedName(true);
-    toast({ title: "Nome copiado!" });
+    toast("Nome copiado!");
     setTimeout(() => setCopiedName(false), 2000);
   };
 
@@ -508,7 +475,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
     if (!order) return;
     navigator.clipboard.writeText(order.customerPhone);
     setCopiedPhone(true);
-    toast({ title: "Telefone copiado!" });
+    toast("Telefone copiado!");
     setTimeout(() => setCopiedPhone(false), 2000);
   };
 
@@ -516,10 +483,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
     if (!orderId) return;
     try {
       await cancelMutation.mutateAsync(orderId);
-      toast({
-        title: "Pedido cancelado",
-        description: `O pedido #${order?.orderNumber} foi cancelado com sucesso.`,
-      });
+      toast("Pedido cancelado", { description: `O pedido #${order?.orderNumber} foi cancelado com sucesso.` });
       onClose();
     } catch (err: any) {
       const apiMessage = err?.response?.data?.message;
@@ -528,11 +492,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
         : typeof apiMessage === "string"
           ? apiMessage
           : (err?.message || "Ocorreu um erro ao processar o cancelamento.");
-      toast({
-        variant: "destructive",
-        title: "Erro ao cancelar pedido",
-        description,
-      });
+      toast.error("Erro ao cancelar pedido", { description });
     } finally {
       setConfirmCancelOpen(false);
     }
@@ -605,11 +565,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
       });
 
       if (hasOutOfStock) {
-        toast({
-          title: "Atenção ao Estoque",
-          description: "Alguns produtos do pedido original estão esgotados ou inativos e foram removidos.",
-          variant: "destructive"
-        });
+        toast.error("Atenção ao Estoque", { description: "Alguns produtos do pedido original estão esgotados ou inativos e foram removidos." });
       }
 
       const duplicateData = {
@@ -678,16 +634,9 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
     if (!orderId) return;
     try {
       await reprintMutation.mutateAsync(orderId);
-      toast({
-        title: "Reimpressão enviada",
-        description: `O pedido #${order?.orderNumber} foi enviado para a impressora.`,
-      });
+      toast("Reimpressão enviada", { description: `O pedido #${order?.orderNumber} foi enviado para a impressora.` });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao imprimir",
-        description: err.message || "Ocorreu um erro ao processar a reimpressão.",
-      });
+      toast.error("Erro ao imprimir", { description: err.message || "Ocorreu um erro ao processar a reimpressão." });
     }
   };
 

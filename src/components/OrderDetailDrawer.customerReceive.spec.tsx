@@ -16,8 +16,8 @@ vi.mock("@/hooks/useOrders", () => ({
   useReprintOrder: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
 }));
 vi.mock("@/hooks/useSettings", () => ({ useSettings: vi.fn(() => ({ data: { paymentRules: [] } })) }));
-const mockToast = vi.fn();
-vi.mock("@/components/ui/use-toast", () => ({ useToast: () => ({ toast: mockToast }) }));
+const { mockToast } = vi.hoisted(() => ({ mockToast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
+vi.mock("sonner", () => ({ toast: mockToast }));
 vi.mock("@/utils/image-url", () => ({ buildImageUrl: (url: string) => url }));
 vi.mock("@/services/uber.service", () => ({
   dispatchSingleOrderUber: vi.fn(),
@@ -168,13 +168,7 @@ describe("OrderDetailDrawer aberto a partir dos detalhes do cliente (readOnly + 
     fireEvent.click(screen.getByRole("button", { name: "Receber Pagamento" }));
 
     await waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variant: "destructive",
-        title: "Erro",
-        description: "Pedido já recebido",
-      }),
-    );
+    expect(mockToast.error).toHaveBeenCalledWith("Erro", expect.objectContaining({ description: "Pedido já recebido" }));
   });
 
   it("pedido entregue: 'Cancelar Pedido' avisa que não pode e não chama a API", () => {
@@ -185,13 +179,7 @@ describe("OrderDetailDrawer aberto a partir dos detalhes do cliente (readOnly + 
 
     expect(screen.queryByRole("button", { name: /Sim, cancelar pedido/i })).not.toBeInTheDocument();
     expect(cancel).not.toHaveBeenCalled();
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variant: "destructive",
-        title: "Não é possível cancelar",
-        description: "Este pedido já foi entregue e não pode ser cancelado.",
-      }),
-    );
+    expect(mockToast.error).toHaveBeenCalledWith("Não é possível cancelar", expect.objectContaining({ description: "Este pedido já foi entregue e não pode ser cancelado." }));
   });
 
   it("exibe erro da API no toast ao falhar cancelamento de pedido", async () => {
@@ -204,13 +192,7 @@ describe("OrderDetailDrawer aberto a partir dos detalhes do cliente (readOnly + 
     fireEvent.click(screen.getByRole("button", { name: /Sim, cancelar pedido/i }));
 
     await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variant: "destructive",
-        title: "Erro ao cancelar pedido",
-        description: "Pedido não pode ser cancelado",
-      }),
-    );
+    expect(mockToast.error).toHaveBeenCalledWith("Erro ao cancelar pedido", expect.objectContaining({ description: "Pedido não pode ser cancelado" }));
   });
 
   it("exibe erro da API no toast ao falhar cancelamento de recebimento", async () => {
@@ -224,13 +206,7 @@ describe("OrderDetailDrawer aberto a partir dos detalhes do cliente (readOnly + 
     fireEvent.click(screen.getByRole("button", { name: /Sim, cancelar recebimento/i }));
 
     await waitFor(() => expect(revertReceive).toHaveBeenCalledTimes(1));
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variant: "destructive",
-        title: "Erro",
-        description: "Erro ao estornar recebimento",
-      }),
-    );
+    expect(mockToast.error).toHaveBeenCalledWith("Erro", expect.objectContaining({ description: "Erro ao estornar recebimento" }));
   });
 
   it("tela de pedidos (sem readOnly) segue igual: Receber e Cancelar Pedido, um botão de receber só", () => {

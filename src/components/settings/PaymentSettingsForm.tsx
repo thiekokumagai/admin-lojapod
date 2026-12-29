@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { QrCode, CreditCard, Save } from "lucide-react";
 
@@ -49,11 +49,7 @@ export function PaymentSettingsForm() {
 
   const handleSave = async () => {
     if (pixEnabled && !pixOnTerminal && (!pixKey.trim() || !pixHolder.trim())) {
-      toast({
-        variant: "destructive",
-        title: "Erro de validação",
-        description: "Ao ativar o PIX, a chave e o nome do titular são obrigatórios.",
-      });
+      toast.error("Erro de validação", { description: "Ao ativar o PIX, a chave e o nome do titular são obrigatórios." });
       return;
     }
 
@@ -72,16 +68,9 @@ export function PaymentSettingsForm() {
         payOnDeliveryFoodVoucher,
       });
 
-      toast({
-        title: "Formas de pagamento salvas!",
-        description: "As preferências de pagamento foram sincronizadas com sucesso.",
-      });
+      toast("Formas de pagamento salvas!", { description: "As preferências de pagamento foram sincronizadas com sucesso." });
     } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: "Falha ao atualizar as configurações de recebimento.",
-      });
+      toast.error("Erro ao salvar", { description: "Falha ao atualizar as configurações de recebimento." });
     }
   };
 

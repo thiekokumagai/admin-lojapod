@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { useScale, type ScaleConfig, type ScaleDevice, type ScaleProtocol } from "@/hooks/useScale";
 import { formatKg } from "@/lib/weight";
 
@@ -177,9 +177,9 @@ export function ScaleConfigDialog({
     setBusy(null);
     if (res.ok && res.config) {
       setConfig(res.config);
-      toast({ title: "Balança encontrada", description: `${res.config.protocol} em ${res.config.port}. Salve para usar.` });
+      toast("Balança encontrada", { description: `${res.config.protocol} em ${res.config.port}. Salve para usar.` });
     } else {
-      toast({ variant: "destructive", title: "Balança não encontrada", description: res.ok ? "Nenhuma porta respondeu." : res.error });
+      toast.error("Balança não encontrada", { description: res.ok ? "Nenhuma porta respondeu." : res.error });
     }
   };
 
@@ -189,10 +189,10 @@ export function ScaleConfigDialog({
     const res = await actions.sendConfig(device.deviceId, config);
     setBusy(null);
     if (res.ok) {
-      toast({ title: "Configuração salva na balança" });
+      toast("Configuração salva na balança");
       onClose();
     } else {
-      toast({ variant: "destructive", title: "Não foi possível salvar", description: res.error });
+      toast.error("Não foi possível salvar", { description: res.error });
     }
   };
 

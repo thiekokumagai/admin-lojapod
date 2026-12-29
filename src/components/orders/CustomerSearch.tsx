@@ -8,7 +8,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { SimpleAddressForm } from "@/components/orders/SimpleAddressForm";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { formatPhone } from "@/utils/formatters";
 import { useSettings } from "@/hooks/useSettings";
 
@@ -27,7 +27,6 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(initialCustomer?.id || null);
   const [selectedCustomerData, setSelectedCustomerData] = useState<Customer | null>(initialCustomer || null);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(initialAddressId || null);
-  const { toast } = useToast();
   const { data: storeSettings } = useSettings();
   
   const [newCustomerName, setNewCustomerName] = useState("");
@@ -228,7 +227,7 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
                 setNewCustomerPhone("");
               } catch (e: any) {
                 const msg = e?.message || "Erro ao cadastrar cliente.";
-                toast({ title: msg, variant: "destructive" });
+                toast.error(msg);
                 console.error(e);
               } finally {
                 setIsCreating(false);
@@ -302,7 +301,7 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
                           }
                         } catch (error: any) {
                           const msg = error?.message || error?.response?.data?.message || "Erro ao atualizar cliente.";
-                          toast({ title: msg, variant: "destructive" });
+                          toast.error(msg);
                           console.warn("Server update customer failed:", error);
                         }
                       }
@@ -310,7 +309,7 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
                       setSelectedCustomerData(updated);
                       onSelectCustomer(updated);
                       setIsEditingCustomerData(false);
-                      toast({ title: "Cliente atualizado com sucesso." });
+                      toast("Cliente atualizado com sucesso.");
                       setIsSavingCustomer(false);
                     }
                   }}>
@@ -526,7 +525,7 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
                                setSelectedAddressId(updatedAddrObj.id);
                                onSelectAddress(updatedAddrObj);
                                setEditingAddressId(null);
-                               toast({ title: "Endereço atualizado com sucesso." });
+                               toast("Endereço atualizado com sucesso.");
                                setIsSavingAddress(false);
                              }
                           }}>

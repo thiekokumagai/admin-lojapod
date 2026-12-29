@@ -1,7 +1,6 @@
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AdminLayout } from "@/components/admin/AdminLayout";
@@ -92,6 +91,8 @@ function LegacyRedirect({ to }: { to: string }) {
 }
 
 const PublicCourierRoutePage = lazy(() => import("@/pages/PublicCourierRoutePage"));
+// Vitrine do kit de telas: só em desenvolvimento. Em produção vira null e o arquivo nem entra no build.
+const PageKitShowcasePage = import.meta.env.DEV ? lazy(() => import("@/pages/dev/PageKitShowcasePage")) : null;
 const PublicCourierRouteEntryPage = lazy(() => import("@/pages/PublicCourierRouteEntryPage"));
 
 function RouteFallback() {
@@ -117,7 +118,6 @@ const App = () => (
       <GoogleMapsLoader />
       <DynamicFavicon />
       <TooltipProvider>
-        <Toaster />
         <SonnerToaster />
         <BrowserRouter>
           {/* Montado uma vez só, só com login: aparece em qualquer tela logada (inclusive impressão e super-admin) sem duplicar */}
@@ -194,6 +194,7 @@ const App = () => (
                     <Route path="/importacao" element={<ImportacaoPage />} />
                     <Route path="/dominio" element={<Navigate to="/configuracoes?secao=dominio" replace />} />
                     <Route path="/usuarios" element={<UsersPage />} />
+                    {PageKitShowcasePage && <Route path="/dev/pecas" element={<PageKitShowcasePage />} />}
                   </Route>
                 </Route>
 

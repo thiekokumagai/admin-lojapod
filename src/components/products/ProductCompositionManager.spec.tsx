@@ -23,9 +23,7 @@ vi.mock("@/services/composition.service", () => ({
   },
 }));
 
-vi.mock("@/components/ui/use-toast", () => ({
-  toast: vi.fn(),
-}));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 
 describe("ProductCompositionManager", () => {
   beforeEach(() => {

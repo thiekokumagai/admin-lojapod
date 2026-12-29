@@ -4,7 +4,7 @@ import { StoreAddressesManager } from "./StoreAddressesManager";
 import type { StoreSettings } from "@/types/settings";
 
 // Nada de rede real: o Places (fetch) e o Geocoder do Google são mocks.
-vi.mock("@/components/ui/use-toast", () => ({ toast: vi.fn(), useToast: () => ({ toast: vi.fn() }) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 
 // Loja em Campo Grande/MS com restrição de entrega por raio: o caso do print.
 const settings = {

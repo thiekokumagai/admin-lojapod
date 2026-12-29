@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { fixedCostService, FixedCost } from "@/services/fixed-cost.service";
 import { cashRegisterService } from "@/services/cash-register.service";
 
@@ -28,7 +28,6 @@ export default function PayFixedCostDialog({
   isOpen,
   onClose,
 }: PayFixedCostDialogProps) {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState<string>("");
   const [description, setDescription] = useState<string>("");
@@ -77,21 +76,14 @@ export default function PayFixedCostDialog({
       });
     },
     onSuccess: () => {
-      toast({
-        title: "Sucesso!",
-        description: "Pagamento registrado com sucesso no caixa ativo.",
-      });
+      toast("Sucesso!", { description: "Pagamento registrado com sucesso no caixa ativo." });
       queryClient.invalidateQueries({ queryKey: ["fixed-costs"] });
       queryClient.invalidateQueries({ queryKey: ["cash-registers"] });
       queryClient.invalidateQueries({ queryKey: ["cash-register-summary"] });
       onClose();
     },
     onError: (error: any) => {
-      toast({
-        title: "Erro ao pagar",
-        description: error?.message || "Ocorreu um erro no registro.",
-        variant: "destructive",
-      });
+      toast.error("Erro ao pagar", { description: error?.message || "Ocorreu um erro no registro." });
     },
   });
 
@@ -99,11 +91,7 @@ export default function PayFixedCostDialog({
     e.preventDefault();
     if (!openRegister) return;
     if (!amount || parseFloat(amount) <= 0) {
-      toast({
-        title: "Valor inválido",
-        description: "O valor do pagamento deve ser maior que zero.",
-        variant: "destructive",
-      });
+      toast.error("Valor inválido", { description: "O valor do pagamento deve ser maior que zero." });
       return;
     }
     payMutation.mutate();

@@ -4,7 +4,7 @@ import { duplicateWeighedLine } from "@/lib/weight";
 import { useOrderDetails, useCancelOrder, useReprintOrder } from "@/hooks/useOrders";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { 
   ArrowLeft, Send, Copy, Printer, Edit,
   User, Phone, MapPin, CreditCard, Check, Loader2, Repeat, Gift 
@@ -30,7 +30,6 @@ const statusConfig: Record<OrderStatus, { label: string; bg: string; text: strin
 export default function OrderDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [copied, setCopied] = useState(false);
   const [copiedName, setCopiedName] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
@@ -44,16 +43,9 @@ export default function OrderDetailsPage() {
     if (!id) return;
     try {
       await reprintMutation.mutateAsync(id);
-      toast({
-        title: "Reimpressão enviada",
-        description: `O pedido #${order?.orderNumber} foi enviado para a impressora.`,
-      });
+      toast("Reimpressão enviada", { description: `O pedido #${order?.orderNumber} foi enviado para a impressora.` });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao imprimir",
-        description: err.message || "Ocorreu um erro ao processar a reimpressão.",
-      });
+      toast.error("Erro ao imprimir", { description: err.message || "Ocorreu um erro ao processar a reimpressão." });
     }
   };
 
@@ -69,10 +61,7 @@ export default function OrderDetailsPage() {
     
     navigator.clipboard.writeText(addressStr);
     setCopied(true);
-    toast({
-      title: "Endereço copiado!",
-      description: "Endereço formatado foi copiado para a área de transferência.",
-    });
+    toast("Endereço copiado!", { description: "Endereço formatado foi copiado para a área de transferência." });
     
     setTimeout(() => setCopied(false), 2000);
   };
@@ -81,16 +70,9 @@ export default function OrderDetailsPage() {
     if (!id) return;
     try {
       await cancelMutation.mutateAsync(id);
-      toast({
-        title: "Pedido cancelado",
-        description: `O pedido #${order?.orderNumber} foi cancelado com sucesso.`,
-      });
+      toast("Pedido cancelado", { description: `O pedido #${order?.orderNumber} foi cancelado com sucesso.` });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao cancelar pedido",
-        description: err.message || "Ocorreu um erro ao processar o cancelamento.",
-      });
+      toast.error("Erro ao cancelar pedido", { description: err.message || "Ocorreu um erro ao processar o cancelamento." });
     }
   };
 
@@ -161,11 +143,7 @@ export default function OrderDetailsPage() {
       });
 
       if (hasOutOfStock) {
-        toast({
-          title: "Atenção ao Estoque",
-          description: "Alguns produtos do pedido original estão esgotados ou inativos e foram removidos.",
-          variant: "destructive"
-        });
+        toast.error("Atenção ao Estoque", { description: "Alguns produtos do pedido original estão esgotados ou inativos e foram removidos." });
       }
 
       const duplicateData = {

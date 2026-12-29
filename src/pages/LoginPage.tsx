@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { isAuthenticated, isSuperAdmin } from "@/lib/auth";
 import { login, type LoginPayload } from "@/services/auth.service";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { Eye, EyeOff, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -61,11 +61,7 @@ export default function LoginPage() {
 
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao entrar",
-        description: error instanceof Error ? error.message : "Não foi possível fazer login.",
-      });
+      toast.error("Erro ao entrar", { description: error instanceof Error ? error.message : "Não foi possível fazer login." });
     } finally {
       setIsSubmitting(false);
     }

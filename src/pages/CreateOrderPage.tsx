@@ -10,7 +10,7 @@ import type { ProductResponse } from "@/types/product";
 import type { Customer, CustomerAddress } from "@/services/customers.service";
 import type { Coupon } from "@/services/coupon.service";
 import { createOrder } from "@/services/order.service";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { isPromoAllowed } from "@/utils/promoPayment";
 import { buildImageUrl } from "@/utils/image-url";
 import { useSettings } from "@/hooks/useSettings";
@@ -53,7 +53,6 @@ interface OrderItem {
 
 export default function CreateOrderPage() {
   const navigate = useNavigate();
-  const { toast } = useToast();
   
   const location = useLocation();
   const duplicateData = location.state?.duplicateData;
@@ -233,10 +232,7 @@ export default function CreateOrderPage() {
     if (!isValid || (!isBudgetMode && !selectedCustomer)) return;
     
     if (isBudgetMode) {
-      toast({
-        title: "Modo Orçamento",
-        description: "Orçamentos servem apenas para calcular preços e não são salvos.",
-      });
+      toast("Modo Orçamento", { description: "Orçamentos servem apenas para calcular preços e não são salvos." });
       return;
     }
 
@@ -352,17 +348,10 @@ export default function CreateOrderPage() {
       };
 
       await createOrder(payload);
-      toast({
-        title: "Pedido criado com sucesso!",
-        description: "O novo pedido já está disponível na lista."
-      });
+      toast("Pedido criado com sucesso!", { description: "O novo pedido já está disponível na lista." });
       navigate("/pedidos");
     } catch (error: any) {
-      toast({
-        title: "Erro ao criar pedido",
-        description: error?.message || "Tente novamente ou verifique os dados.",
-        variant: "destructive"
-      });
+      toast.error("Erro ao criar pedido", { description: error?.message || "Tente novamente ou verifique os dados." });
     } finally {
       setIsSubmitting(false);
     }

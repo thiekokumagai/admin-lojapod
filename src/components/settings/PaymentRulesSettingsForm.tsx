@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Percent, Settings, Save } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
@@ -111,11 +111,7 @@ export function PaymentRulesSettingsForm() {
     // Validar se há alguma regra sem valor ou inconsistente
     for (const rule of rules) {
       if (rule.value < 0) {
-        toast({
-          variant: "destructive",
-          title: "Valor inválido",
-          description: "Os valores de desconto ou taxa devem ser maiores ou iguais a 0.",
-        });
+        toast.error("Valor inválido", { description: "Os valores de desconto ou taxa devem ser maiores ou iguais a 0." });
         return;
       }
 
@@ -124,20 +120,12 @@ export function PaymentRulesSettingsForm() {
         const max = rule.parcelaMax !== undefined ? rule.parcelaMax : 3;
 
         if (min < 1 || max < 1) {
-          toast({
-            variant: "destructive",
-            title: "Parcelamento inválido",
-            description: "As parcelas mínima e máxima devem ser maiores ou iguais a 1.",
-          });
+          toast.error("Parcelamento inválido", { description: "As parcelas mínima e máxima devem ser maiores ou iguais a 1." });
           return;
         }
 
         if (max < min) {
-          toast({
-            variant: "destructive",
-            title: "Intervalo inválido",
-            description: "A parcela limite máxima não pode ser menor que a mínima.",
-          });
+          toast.error("Intervalo inválido", { description: "A parcela limite máxima não pode ser menor que a mínima." });
           return;
         }
       }
@@ -149,16 +137,9 @@ export function PaymentRulesSettingsForm() {
         promoPaymentMethods: promoMethods,
       });
 
-      toast({
-        title: "Regras dinâmicas salvas!",
-        description: "Suas regras de desconto, taxa e parcelas de juros foram salvas com sucesso.",
-      });
+      toast("Regras dinâmicas salvas!", { description: "Suas regras de desconto, taxa e parcelas de juros foram salvas com sucesso." });
     } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: "Falha ao salvar as regras de pagamentos.",
-      });
+      toast.error("Erro ao salvar", { description: "Falha ao salvar as regras de pagamentos." });
     }
   };
 

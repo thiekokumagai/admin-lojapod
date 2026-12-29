@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { getAuthSession } from "@/lib/auth";
 import { isStaff } from "@/lib/permissions";
 import { getWebhookApiBaseUrl } from "@/utils/store-url";
@@ -107,15 +107,12 @@ export function MercadoPagoSettingsForm() {
   const copyWebhook = () => {
     navigator.clipboard.writeText(webhookUrl);
     setCopied(true);
-    toast({
-      title: "URL copiada!",
-      description: "Cole em Suas integrações > Webhooks do Mercado Pago, evento \"Pagamentos\".",
-    });
+    toast("URL copiada!", { description: "Cole em Suas integrações > Webhooks do Mercado Pago, evento \"Pagamentos\"." });
     setTimeout(() => setCopied(false), 2500);
   };
 
   const fail = (description: string) => {
-    toast({ variant: "destructive", title: "Atenção", description });
+    toast.error("Atenção", { description });
   };
 
   const handleSave = async () => {
@@ -148,16 +145,9 @@ export function MercadoPagoSettingsForm() {
       } as never);
       setRemoveAccessToken(false);
       setRemoveWebhookSecret(false);
-      toast({
-        title: "Mercado Pago salvo!",
-        description: "As configurações do Mercado Pago foram atualizadas.",
-      });
+      toast("Mercado Pago salvo!", { description: "As configurações do Mercado Pago foram atualizadas." });
     } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err instanceof Error ? err.message : "Falha ao salvar o Mercado Pago.",
-      });
+      toast.error("Erro ao salvar", { description: err instanceof Error ? err.message : "Falha ao salvar o Mercado Pago." });
     }
   };
 

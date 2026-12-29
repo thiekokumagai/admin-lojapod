@@ -54,3 +54,17 @@
    - `build`: Build/dependências
    - `ci`: Pipeline/CI/CD
    - `revert`: Reverter commit
+
+## Padrão de telas (kit `src/components/page`)
+
+O kit é **idêntico** neste admin e no da Pode Mais (`ecommerce-admin-front`). Ao mudar uma peça, copie a pasta `src/components/page/` inteira para o outro admin. Para ver todas as peças, rode `npm run dev` e abra `/dev/pecas` (a vitrine só existe em desenvolvimento).
+
+1. **Toda tela nova** usa `PageShell` com `PageHeader`. Um único `<h1>` por tela, sempre o do `PageHeader`.
+2. **Uma ação principal** no `primaryAction`; as outras vão em `moreActions` (menu "Mais opções"). Excluir usa `destructive: true`.
+3. **Telas de lista** usam `ListPage`: esqueleto ao carregar, erro com "Tentar de novo" e `EmptyState` quando vazia.
+4. **Formulários** usam `FormSection` (título, explicação, Salvar no fim).
+5. **Confirmação** sempre por `useConfirm()` / `ConfirmDialog`. Não use `window.confirm()`. Botão vermelho só para excluir ou desfazer.
+6. **Status de pedido e pagamento** sempre por `OrderStatusBadge` / `PaymentStatusBadge` (nomes e cores em `components/page/status.ts`). Outros status usam `StatusBadge` com `tone`.
+7. **Avisos** sempre por Sonner (`import { toast } from "sonner"`). Não use `use-toast` em código novo.
+8. **Dados da API** sempre por um hook em `src/hooks/` com `useQuery` / `useMutation`. Nada de `useEffect` com `setLoading` à mão.
+9. **Tela acima de ~400 linhas** é dividida em `src/components/<assunto>/`.

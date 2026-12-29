@@ -31,7 +31,7 @@ vi.mock("@/hooks/useSettings", () => ({
   useUpdateSettings: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
-vi.mock("@/components/ui/use-toast", () => ({ toast: vi.fn() }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 
 describe("Gateways de pagamento: controle de acesso para funcionário", () => {
   it("funcionário (não-admin): PaymentGatewaysSettingsForm não renderiza", () => {

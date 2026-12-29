@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import type { CompositionGroup, AttachProductCompositionItem } from "@/types/composition";
 
 interface ProductCompositionManagerProps {
@@ -67,10 +67,10 @@ export function ProductCompositionManager({ productId }: ProductCompositionManag
       queryClient.invalidateQueries({ queryKey: ["product-compositions", productId] });
       queryClient.invalidateQueries({ queryKey: ["product", productId] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
-      toast({ title: "Etapas de montagem salvas com sucesso!" });
+      toast("Etapas de montagem salvas com sucesso!");
     },
     onError: (err: any) => {
-      toast({ variant: "destructive", title: "Erro ao salvar etapas", description: err.message });
+      toast.error("Erro ao salvar etapas", { description: err.message });
     },
   });
 
@@ -130,11 +130,7 @@ export function ProductCompositionManager({ productId }: ProductCompositionManag
       const effectiveMin = item.customMinQuantity ?? group?.minQuantity ?? 0;
       const effectiveMax = item.customMaxQuantity ?? group?.maxQuantity ?? 1;
       if (effectiveMin > effectiveMax) {
-        toast({
-          variant: "destructive",
-          title: "Limites inválidos",
-          description: `No grupo "${group?.name || "Montagem"}", a quantidade mínima (${effectiveMin}) não pode ser maior que a máxima (${effectiveMax}).`,
-        });
+        toast.error("Limites inválidos", { description: `No grupo "${group?.name || "Montagem"}", a quantidade mínima (${effectiveMin}) não pode ser maior que a máxima (${effectiveMax}).` });
         return;
       }
     }

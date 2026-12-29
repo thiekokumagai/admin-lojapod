@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { Plus, Trash2, Clock, Save, AlertOctagon } from "lucide-react";
 
 export interface BusinessHourInterval {
@@ -121,16 +121,9 @@ export function BusinessHoursSettingsForm() {
         isTemporarilyClosed,
         closedNoticeMessage,
       });
-      toast({
-        title: "Configurações salvas!",
-        description: "Suas configurações de horário e pausa da loja foram salvas.",
-      });
+      toast("Configurações salvas!", { description: "Suas configurações de horário e pausa da loja foram salvas." });
     } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: "Falha ao salvar as configurações.",
-      });
+      toast.error("Erro ao salvar", { description: "Falha ao salvar as configurações." });
     }
   };
 

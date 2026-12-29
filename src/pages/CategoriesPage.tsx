@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { PageLoader } from "@/components/common/PageLoader";
 
 import {
@@ -51,8 +51,10 @@ import {
   categorySchema,
   type CategoryFormData,
 } from "@/validations/category.validation";
+import { useConfirm } from "@/components/page";
 
 export default function CategoriesPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const { data: categories, loading, reload } = useCategories();
   const { data: settings } = useSettings();
 
@@ -277,7 +279,7 @@ export default function CategoriesPage() {
           removeImage,
         });
 
-        toast({ title: "Categoria atualizada" });
+        toast("Categoria atualizada");
       } else {
         await createCategory({
           title: data.title,
@@ -287,7 +289,7 @@ export default function CategoriesPage() {
           oldUrl: data.oldUrl,
         });
 
-        toast({ title: "Categoria criada" });
+        toast("Categoria criada");
       }
 
       reset({
@@ -305,10 +307,7 @@ export default function CategoriesPage() {
 
       await reload();
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar categoria",
-      });
+      toast.error("Erro ao salvar categoria");
     } finally {
       setIsSaving(false);
     }
@@ -325,18 +324,15 @@ export default function CategoriesPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Tem certeza que deseja deletar?")) return;
+    if (!(await confirm({ title: "Excluir esta categoria?", description: "Essa ação não pode ser desfeita.", confirmLabel: "Excluir", destructive: true }))) return;
     setLoadingId(id);
     try {
       await deleteCategory(id);
       await reload();
 
-      toast({ title: "Categoria deletada" });
+      toast("Categoria deletada");
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Erro ao deletar categoria",
-      });
+      toast.error("Erro ao deletar categoria");
     } finally {
       setLoadingId(null);
     }
@@ -349,7 +345,7 @@ export default function CategoriesPage() {
     const slug = category.title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '-');
     const link = `${baseUrl}/${slug}`;
     navigator.clipboard.writeText(link);
-    toast({ title: "Link copiado para a área de transferência!" });
+    toast("Link copiado para a área de transferência!");
   };
 
   if (loading && localCategories.length === 0) {
@@ -651,6 +647,7 @@ export default function CategoriesPage() {
           </div>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

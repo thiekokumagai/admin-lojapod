@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { useCoupons } from "@/hooks/useCoupons";
 import type { Coupon } from "@/services/coupon.service";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 
 interface OrderSummaryProps {
   subtotal: number;
@@ -93,7 +93,6 @@ export function OrderSummary({
 }: OrderSummaryProps) {
   const [couponCode, setCouponCode] = useState("");
   const { data: coupons } = useCoupons();
-  const { toast } = useToast();
 
   const handleApplyCoupon = () => {
     if (!couponCode.trim()) {
@@ -104,24 +103,13 @@ export function OrderSummary({
     const found = coupons?.find(c => c.title.toUpperCase() === couponCode.trim().toUpperCase() && c.status);
     if (found) {
       if (found.minOrderValue && subtotal < found.minOrderValue) {
-        toast({
-          title: "Cupom inválido",
-          description: `O valor mínimo para este cupom é ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(found.minOrderValue)}`,
-          variant: "destructive"
-        });
+        toast.error("Cupom inválido", { description: `O valor mínimo para este cupom é ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(found.minOrderValue)}` });
         return;
       }
       onApplyCoupon(found);
-      toast({
-        title: "Cupom aplicado!",
-        description: "Desconto adicionado ao pedido."
-      });
+      toast("Cupom aplicado!", { description: "Desconto adicionado ao pedido." });
     } else {
-      toast({
-        title: "Cupom não encontrado",
-        description: "Verifique o código e tente novamente.",
-        variant: "destructive"
-      });
+      toast.error("Cupom não encontrado", { description: "Verifique o código e tente novamente." });
     }
   };
 

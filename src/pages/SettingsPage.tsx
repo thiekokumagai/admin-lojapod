@@ -44,6 +44,7 @@ import {
 import DomainPage from "@/pages/DomainPage";
 import { isStaff } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+import { useConfirm } from "@/components/page";
 
 type SettingsSectionId =
   | "loja"
@@ -143,7 +144,8 @@ function SettingsPageContent() {
   const hasUnsavedChanges = !!unsaved?.hasUnsavedChanges;
   const [pendingTarget, setPendingTarget] = useState<SettingsSectionId | "lista" | null>(null);
 
-  useLeaveGuard(hasUnsavedChanges);
+  const { confirm, confirmDialog } = useConfirm();
+  useLeaveGuard(hasUnsavedChanges, confirm);
 
   const requested = parseSection(searchParams.get("secao"));
   // Sem ?secao (link antigo /configuracoes): no computador abre "Loja"; no celular mostra a lista.
@@ -269,6 +271,7 @@ function SettingsPageContent() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {confirmDialog}
     </div>
   );
 }

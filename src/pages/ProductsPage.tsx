@@ -6,7 +6,7 @@ import { useInfiniteProducts } from "@/hooks/useProducts";
 import { useCategories } from "@/hooks/useCategories";
 import { ProductListTable, ProductListTableFilters } from "@/components/products/ProductListTable";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { PageLoader } from "@/components/common/PageLoader";
 import {
   deleteProduct,
@@ -144,14 +144,11 @@ export default function ProductsPage() {
       return { snapshot };
     },
     onSuccess: () => {
-      toast({ title: "Preço atualizado com sucesso" });
+      toast("Preço atualizado com sucesso");
     },
     onError: (error: Error, _vars, context) => {
       restoreSnapshot(context?.snapshot);
-      toast({
-        variant: "destructive",
-        title: error.message || "Erro ao atualizar preço",
-      });
+      toast.error(error.message || "Erro ao atualizar preço");
     },
     onSettled: revalidateProductsWhenIdle,
   });
@@ -183,10 +180,7 @@ export default function ProductsPage() {
     },
     onError: (error: Error, _vars, context) => {
       restoreSnapshot(context?.snapshot);
-      toast({
-        variant: "destructive",
-        title: error.message || "Erro ao atualizar estoque",
-      });
+      toast.error(error.message || "Erro ao atualizar estoque");
     },
     onSettled: revalidateProductsWhenIdle,
   });
@@ -198,13 +192,10 @@ export default function ProductsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
-      toast({ title: "Produto duplicado com sucesso" });
+      toast("Produto duplicado com sucesso");
     },
     onError: (error: Error) => {
-      toast({
-        variant: "destructive",
-        title: error.message || "Erro ao duplicar produto",
-      });
+      toast.error(error.message || "Erro ao duplicar produto");
     },
   });
 
@@ -218,13 +209,10 @@ export default function ProductsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       setSelectedIds([]);
-      toast({ title: "Produtos excluídos com sucesso" });
+      toast("Produtos excluídos com sucesso");
     },
     onError: (error: Error) => {
-      toast({
-        variant: "destructive",
-        title: error.message || "Erro ao excluir produtos",
-      });
+      toast.error(error.message || "Erro ao excluir produtos");
     },
   });
 
@@ -238,13 +226,10 @@ export default function ProductsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       setSelectedIds([]);
-      toast({ title: "Produtos desativados" });
+      toast("Produtos desativados");
     },
     onError: (error: Error) => {
-      toast({
-        variant: "destructive",
-        title: error.message || "Erro ao desativar produtos",
-      });
+      toast.error(error.message || "Erro ao desativar produtos");
     },
   });
 
@@ -258,13 +243,10 @@ export default function ProductsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       setSelectedIds([]);
-      toast({ title: "Produtos ativados" });
+      toast("Produtos ativados");
     },
     onError: (error: Error) => {
-      toast({
-        variant: "destructive",
-        title: error.message || "Erro ao ativar produtos",
-      });
+      toast.error(error.message || "Erro ao ativar produtos");
     },
   });
 

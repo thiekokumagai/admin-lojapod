@@ -46,9 +46,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { fixedCostService, FixedCost } from "@/services/fixed-cost.service";
 import PayFixedCostDialog from "@/components/admin/PayFixedCostDialog";
+import { useConfirm } from "@/components/page";
 
 const fixedCostSchema = z.object({
   name: z.string().min(2, "O nome deve conter pelo menos 2 caracteres"),
@@ -61,7 +62,7 @@ const fixedCostSchema = z.object({
 type FixedCostFormData = z.infer<typeof fixedCostSchema>;
 
 export default function CustosFixosPage() {
-  const { toast } = useToast();
+  const { confirm, confirmDialog } = useConfirm();
   const queryClient = useQueryClient();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [editingCost, setEditingCost] = useState<FixedCost | null>(null);
@@ -100,7 +101,7 @@ export default function CustosFixosPage() {
   const createMutation = useMutation({
     mutationFn: fixedCostService.create,
     onSuccess: () => {
-      toast({ title: "Conta criada!", description: "Conta fixa configurada com sucesso." });
+      toast("Conta criada!", { description: "Conta fixa configurada com sucesso." });
       queryClient.invalidateQueries({ queryKey: ["fixed-costs"] });
       handleCloseSheet();
     },
@@ -110,7 +111,7 @@ export default function CustosFixosPage() {
     mutationFn: ({ id, data }: { id: string; data: any }) =>
       fixedCostService.update(id, data),
     onSuccess: () => {
-      toast({ title: "Conta atualizada!", description: "Conta fixa editada com sucesso." });
+      toast("Conta atualizada!", { description: "Conta fixa editada com sucesso." });
       queryClient.invalidateQueries({ queryKey: ["fixed-costs"] });
       handleCloseSheet();
     },
@@ -119,7 +120,7 @@ export default function CustosFixosPage() {
   const deleteMutation = useMutation({
     mutationFn: fixedCostService.delete,
     onSuccess: () => {
-      toast({ title: "Conta removida!", description: "Conta excluída com sucesso." });
+      toast("Conta removida!", { description: "Conta excluída com sucesso." });
       queryClient.invalidateQueries({ queryKey: ["fixed-costs"] });
     },
   });
@@ -172,8 +173,8 @@ export default function CustosFixosPage() {
     }
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm("Deseja realmente remover esta conta fixa?")) {
+  const handleDelete = async (id: string) => {
+    if (await confirm({ title: "Remover esta conta fixa?", confirmLabel: "Remover", destructive: true })) {
       deleteMutation.mutate(id);
     }
   };
@@ -501,6 +502,7 @@ export default function CustosFixosPage() {
         isOpen={payingCost !== null}
         onClose={() => setPayingCost(null)}
       />
+      {confirmDialog}
     </div>
   );
 }

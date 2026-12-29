@@ -13,8 +13,10 @@ import { cashRegisterService } from "@/services/cash-register.service";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Calculator } from "lucide-react";
+import { useConfirm } from "@/components/page";
 
 export default function InvestmentsPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const navigate = useNavigate();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
@@ -171,7 +173,7 @@ export default function InvestmentsPage() {
                          </Badge>
                       </div>
                       <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-                         <Button variant="ghost" size="icon" className="text-slate-500 hover:text-rose-600 hover:bg-rose-50 h-8 w-8" onClick={() => { if (window.confirm("Tem certeza que deseja excluir esta transação?")) { deleteTransaction(tx.id); } }} disabled={isDeleting}>
+                         <Button variant="ghost" size="icon" className="text-slate-500 hover:text-rose-600 hover:bg-rose-50 h-8 w-8" onClick={async () => { if (await confirm({ title: "Excluir esta transação?", confirmLabel: "Excluir", destructive: true })) { deleteTransaction(tx.id); } }} disabled={isDeleting}>
                            <Trash2 className="h-4 w-4" />
                          </Button>
                          <span className={`font-bold text-lg ${tx.type === "ENTRY" ? "text-emerald-600" : "text-rose-600"}`}>
@@ -219,8 +221,8 @@ export default function InvestmentsPage() {
                           variant="ghost"
                           size="icon"
                           className="text-slate-500 hover:text-rose-600 hover:bg-rose-50 h-8 w-8"
-                          onClick={() => {
-                            if (window.confirm("Tem certeza que deseja excluir esta transação?")) {
+                          onClick={async () => {
+                            if (await confirm({ title: "Excluir esta transação?", confirmLabel: "Excluir", destructive: true })) {
                               deleteTransaction(tx.id);
                             }
                           }}
@@ -245,6 +247,7 @@ export default function InvestmentsPage() {
 
       <AddInvestmentModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} cashRegisterId={openRegister?.id} />
       <RegisterPurchaseModal isOpen={isPurchaseModalOpen} onClose={() => setIsPurchaseModalOpen(false)} />
+      {confirmDialog}
     </div>
   );
 }

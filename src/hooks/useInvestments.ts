@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { investmentService } from "@/services/investment.service";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { fixedCostService } from "@/services/fixed-cost.service";
 
 export function useInvestmentSummary() {
@@ -51,17 +51,13 @@ export function useAddInvestment() {
       return result;
     },
     onSuccess: () => {
-      toast({ title: "Investimento adicionado", description: "O valor foi transferido com sucesso." });
+      toast("Investimento adicionado", { description: "O valor foi transferido com sucesso." });
       queryClient.invalidateQueries({ queryKey: ["investment-summary"] });
       queryClient.invalidateQueries({ queryKey: ["investment-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["cash-register-summary"] });
     },
     onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Erro ao adicionar investimento",
-        description: error.message || "Ocorreu um erro.",
-      });
+      toast.error("Erro ao adicionar investimento", { description: error.message || "Ocorreu um erro." });
     },
   });
 }
@@ -72,16 +68,12 @@ export function useRegisterPurchase() {
   return useMutation({
     mutationFn: investmentService.registerPurchase,
     onSuccess: () => {
-      toast({ title: "Compra registrada", description: "O valor foi subtraído da sua carteira de investimentos." });
+      toast("Compra registrada", { description: "O valor foi subtraído da sua carteira de investimentos." });
       queryClient.invalidateQueries({ queryKey: ["investment-summary"] });
       queryClient.invalidateQueries({ queryKey: ["investment-transactions"] });
     },
     onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Erro ao registrar compra",
-        description: error.message || "Ocorreu um erro.",
-      });
+      toast.error("Erro ao registrar compra", { description: error.message || "Ocorreu um erro." });
     },
   });
 }
@@ -92,16 +84,12 @@ export function useDeleteInvestmentTransaction() {
   return useMutation({
     mutationFn: investmentService.deleteTransaction,
     onSuccess: () => {
-      toast({ title: "Transação excluída", description: "A transação de investimento foi excluída com sucesso." });
+      toast("Transação excluída", { description: "A transação de investimento foi excluída com sucesso." });
       queryClient.invalidateQueries({ queryKey: ["investment-summary"] });
       queryClient.invalidateQueries({ queryKey: ["investment-transactions"] });
     },
     onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Erro ao excluir transação",
-        description: error.message || "Ocorreu um erro.",
-      });
+      toast.error("Erro ao excluir transação", { description: error.message || "Ocorreu um erro." });
     },
   });
 }

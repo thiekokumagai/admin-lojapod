@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DeliverySettingsForm } from "./DeliverySettingsForm";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 
 const mutateAsync = vi.fn();
 const state = vi.hoisted(() => ({ settings: {} as Record<string, unknown> }));
@@ -10,7 +10,7 @@ vi.mock("@/hooks/useSettings", () => ({
   useSettings: () => ({ data: state.settings, isLoading: false }),
   useUpdateSettings: () => ({ mutateAsync, isPending: false }),
 }));
-vi.mock("@/components/ui/use-toast", () => ({ toast: vi.fn() }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 vi.mock("@/components/settings/StoreAddressesManager", () => ({ StoreAddressesManager: () => null }));
 
 const RANGES = [{ id: "a", distancia: 5, valor: 8 }];
@@ -22,7 +22,7 @@ const savedRanges = () => mutateAsync.mock.calls[0][0].deliveryRanges;
 describe("DeliverySettingsForm: prazo de entrega", () => {
   beforeEach(() => {
     mutateAsync.mockReset().mockResolvedValue({});
-    vi.mocked(toast).mockReset();
+    vi.mocked(toast.error).mockReset();
     state.settings = {
       deliveryType: "DISTANCE",
       deliveryRanges: { ranges: RANGES, allowAboveMax: true, maxDeliveryKm: 12, extra: "mantém" },
@@ -71,7 +71,7 @@ describe("DeliverySettingsForm: prazo de entrega", () => {
     expect(screen.getByText("O segundo valor precisa ser maior ou igual ao primeiro.")).toBeInTheDocument();
 
     save();
-    await waitFor(() => expect(toast).toHaveBeenCalled());
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(mutateAsync).not.toHaveBeenCalled();
   });
 
@@ -79,7 +79,7 @@ describe("DeliverySettingsForm: prazo de entrega", () => {
     render(<DeliverySettingsForm />);
     fireEvent.change(maxInput(), { target: { value: "300" } });
     save();
-    await waitFor(() => expect(toast).toHaveBeenCalled());
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(mutateAsync).not.toHaveBeenCalled();
   });
   it("Tempo do Google Maps: esconde os campos, mostra a prévia e salva só o modo", async () => {

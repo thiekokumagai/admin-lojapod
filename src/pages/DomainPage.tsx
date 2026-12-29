@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import {
   Globe,
   Link2,
@@ -17,6 +17,7 @@ import {
   Trash2,
   ExternalLink,
 } from "lucide-react";
+import { useConfirm } from "@/components/page";
 
 interface DomainStatusData {
   hasDomain: boolean;
@@ -33,7 +34,7 @@ function CopyInputBlock({ label, value }: { label: string; value: string }) {
   const handleCopy = () => {
     navigator.clipboard.writeText(value);
     setCopied(true);
-    toast({ title: "Copiado!", description: `${label} copiado para a área de transferência.` });
+    toast("Copiado!", { description: `${label} copiado para a área de transferência.` });
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -58,6 +59,7 @@ function CopyInputBlock({ label, value }: { label: string; value: string }) {
 }
 
 export default function DomainPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const { data: settings } = useSettings();
   const storeId = (settings as any)?.storeId;
 
@@ -81,16 +83,9 @@ export default function DomainPage() {
         }
         if (showToastOnCheck) {
           if (data.status === "active") {
-            toast({
-              title: "Domínio Ativo! 🎉",
-              description: `A Cloudflare já detectou a alteração de DNS para ${data.domain}.`,
-            });
+            toast("Domínio Ativo! 🎉", { description: `A Cloudflare já detectou a alteração de DNS para ${data.domain}.` });
           } else {
-            toast({
-              variant: "destructive",
-              title: "Ainda pendente",
-              description: "Os servidores DNS ainda não foram propagados. Aguarde alguns minutos e tente novamente.",
-            });
+            toast.error("Ainda pendente", { description: "Os servidores DNS ainda não foram propagados. Aguarde alguns minutos e tente novamente." });
           }
         }
       }
@@ -134,23 +129,16 @@ export default function DomainPage() {
         nameserver2: data.nameserver2,
       });
 
-      toast({
-        title: "Zona DNS criada com sucesso!",
-        description: "Agora altere os servidores DNS no seu provedor (ex: Registro.br) para concluir.",
-      });
+      toast("Zona DNS criada com sucesso!", { description: "Agora altere os servidores DNS no seu provedor (ex: Registro.br) para concluir." });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao cadastrar domínio",
-        description: err.message || "Não foi possível cadastrar o domínio.",
-      });
+      toast.error("Erro ao cadastrar domínio", { description: err.message || "Não foi possível cadastrar o domínio." });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleRemoveDomain = async () => {
-    if (!storeId || !confirm("Tem certeza que deseja remover este domínio? Sua loja deixará de responder neste endereço.")) {
+    if (!storeId || !(await confirm({ title: "Remover este domínio?", description: "Sua loja deixará de responder neste endereço.", confirmLabel: "Remover", destructive: true }))) {
       return;
     }
 
@@ -167,16 +155,9 @@ export default function DomainPage() {
 
       setDomainData({ hasDomain: false });
       setInputDomain("");
-      toast({
-        title: "Domínio removido",
-        description: "O domínio próprio foi desconectado e a zona Cloudflare foi excluída.",
-      });
+      toast("Domínio removido", { description: "O domínio próprio foi desconectado e a zona Cloudflare foi excluída." });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao remover",
-        description: err.message || "Não foi possível remover o domínio.",
-      });
+      toast.error("Erro ao remover", { description: err.message || "Não foi possível remover o domínio." });
     } finally {
       setIsRemoving(false);
     }
@@ -349,6 +330,7 @@ export default function DomainPage() {
           </CardContent>
         </Card>
       )}
+      {confirmDialog}
     </div>
   );
 }

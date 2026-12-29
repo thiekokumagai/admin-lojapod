@@ -57,7 +57,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { PageLoader } from "@/components/common/PageLoader";
 import { cn } from "@/lib/utils";
 import type { VariationFormValues } from "@/types/variation";
@@ -157,17 +157,14 @@ export default function VariationDetailsPage() {
     },
     onSuccess: (variation) => {
       queryClient.invalidateQueries({ queryKey: ["variations"] });
-      toast({ title: isNewVariation ? "Variação criada com sucesso" : "Variação atualizada com sucesso" });
+      toast(isNewVariation ? "Variação criada com sucesso" : "Variação atualizada com sucesso");
 
       if (isNewVariation) {
         navigate(`/variacoes/${variation.id}`, { replace: true });
       }
     },
     onError: () => {
-      toast({
-        variant: "destructive",
-        title: "Não foi possível salvar a variação",
-      });
+      toast.error("Não foi possível salvar a variação");
     },
   });
 
@@ -175,14 +172,11 @@ export default function VariationDetailsPage() {
     mutationFn: () => deleteVariation(id!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["variations"] });
-      toast({ title: "Variação removida com sucesso" });
+      toast("Variação removida com sucesso");
       navigate("/variacoes", { replace: true });
     },
     onError: () => {
-      toast({
-        variant: "destructive",
-        title: "Não foi possível remover a variação",
-      });
+      toast.error("Não foi possível remover a variação");
     },
   });
 
@@ -244,7 +238,7 @@ export default function VariationDetailsPage() {
     );
     replace(sorted);
     triggerAutoSaveOrder(sorted);
-    toast({ title: "Opções ordenadas alfabeticamente (A-Z)" });
+    toast("Opções ordenadas alfabeticamente (A-Z)");
   };
 
   const handleQuickAdd = () => {
@@ -267,9 +261,7 @@ export default function VariationDetailsPage() {
       append({ value: item });
     });
 
-    toast({
-      title: `${items.length} ${items.length === 1 ? "opção adicionada" : "opções adicionadas"} com sucesso!`,
-    });
+    toast(`${items.length} ${items.length === 1 ? "opção adicionada" : "opções adicionadas"} com sucesso!`);
 
     setBulkText("");
     setIsBulkOpen(false);

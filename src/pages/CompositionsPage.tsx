@@ -26,7 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { formatCurrency } from "@/utils/formatters";
 import type {
   CompositionGroup,
@@ -34,8 +34,10 @@ import type {
   CreateCompositionGroupPayload,
   CreateCompositionOptionPayload,
 } from "@/types/composition";
+import { useConfirm } from "@/components/page";
 
 export default function CompositionsPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [expandedGroupId, setExpandedGroupId] = useState<string | null>(null);
@@ -102,10 +104,10 @@ export default function CompositionsPage() {
       queryClient.invalidateQueries({ queryKey: ["composition-groups"] });
       setIsGroupDialogOpen(false);
       setEditingGroup(null);
-      toast({ title: editingGroup ? "Grupo atualizado com sucesso!" : "Grupo criado com sucesso!" });
+      toast(editingGroup ? "Grupo atualizado com sucesso!" : "Grupo criado com sucesso!");
     },
     onError: (err: any) => {
-      toast({ variant: "destructive", title: "Erro ao salvar grupo", description: err.message });
+      toast.error("Erro ao salvar grupo", { description: err.message });
     },
   });
 
@@ -113,10 +115,10 @@ export default function CompositionsPage() {
     mutationFn: (id: string) => compositionService.deleteGroup(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["composition-groups"] });
-      toast({ title: "Grupo excluído com sucesso!" });
+      toast("Grupo excluído com sucesso!");
     },
     onError: (err: any) => {
-      toast({ variant: "destructive", title: "Erro ao excluir grupo", description: err.message });
+      toast.error("Erro ao excluir grupo", { description: err.message });
     },
   });
 
@@ -140,10 +142,10 @@ export default function CompositionsPage() {
       queryClient.invalidateQueries({ queryKey: ["composition-groups"] });
       setIsOptionDialogOpen(false);
       setEditingOption(null);
-      toast({ title: editingOption ? "Opção atualizada com sucesso!" : "Opção adicionada com sucesso!" });
+      toast(editingOption ? "Opção atualizada com sucesso!" : "Opção adicionada com sucesso!");
     },
     onError: (err: any) => {
-      toast({ variant: "destructive", title: "Erro ao salvar opção", description: err.message });
+      toast.error("Erro ao salvar opção", { description: err.message });
     },
   });
 
@@ -151,10 +153,10 @@ export default function CompositionsPage() {
     mutationFn: (id: string) => compositionService.deleteOption(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["composition-groups"] });
-      toast({ title: "Opção excluída com sucesso!" });
+      toast("Opção excluída com sucesso!");
     },
     onError: (err: any) => {
-      toast({ variant: "destructive", title: "Erro ao excluir opção", description: err.message });
+      toast.error("Erro ao excluir opção", { description: err.message });
     },
   });
 
@@ -349,8 +351,8 @@ export default function CompositionsPage() {
                       variant="ghost"
                       size="icon"
                       className="h-9 w-9 rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50"
-                      onClick={() => {
-                        if (confirm(`Excluir o grupo "${group.name}" e todas as suas opções?`)) {
+                      onClick={async () => {
+                        if (await confirm({ title: `Excluir o grupo "${group.name}" e todas as suas opções?`, confirmLabel: "Excluir", destructive: true })) {
                           deleteGroupMutation.mutate(group.id);
                         }
                       }}
@@ -417,8 +419,8 @@ export default function CompositionsPage() {
                                 variant="ghost"
                                 size="icon"
                                 className="h-7 w-7 rounded-lg text-red-500 hover:text-red-600 hover:bg-red-50"
-                                onClick={() => {
-                                  if (confirm(`Excluir a opção "${opt.name}"?`)) {
+                                onClick={async () => {
+                                  if (await confirm({ title: `Excluir a opção "${opt.name}"?`, confirmLabel: "Excluir", destructive: true })) {
                                     deleteOptionMutation.mutate(opt.id);
                                   }
                                 }}
@@ -733,6 +735,7 @@ export default function CompositionsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

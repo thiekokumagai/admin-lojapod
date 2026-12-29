@@ -7,7 +7,7 @@ import { buildImageUrl } from "@/utils/image-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import type { StoreSettings } from "@/types/settings";
 import { SettingsCard, SettingsLoading, SettingsSaveBar } from "./SettingsLayout";
 import { useReportUnsaved } from "./UnsavedChanges";
@@ -158,9 +158,9 @@ export function AppearanceSettingsForm() {
       if (kind === "logo") update({ logoUrl: res.url });
       if (kind === "whiteLogo") update({ whiteLogoUrl: res.url });
       if (kind === "favicon") update({ faviconUrl: res.url });
-      toast({ title: "Imagem enviada", description: "Clique em Salvar para aplicar na loja." });
+      toast("Imagem enviada", { description: "Clique em Salvar para aplicar na loja." });
     } catch {
-      toast({ variant: "destructive", title: "Erro no upload", description: `Falha ao enviar a imagem ${labels[kind]}.` });
+      toast.error("Erro no upload", { description: `Falha ao enviar a imagem ${labels[kind]}.` });
     } finally {
       setUploading(null);
     }
@@ -171,11 +171,7 @@ export function AppearanceSettingsForm() {
     e.target.value = "";
     if (!file) return;
     if (values.bannerUrls.length >= MAX_BANNERS) {
-      toast({
-        variant: "destructive",
-        title: "Limite de banners atingido",
-        description: "Você só pode adicionar até 7 banners promocionais.",
-      });
+      toast.error("Limite de banners atingido", { description: "Você só pode adicionar até 7 banners promocionais." });
       return;
     }
     try {
@@ -183,13 +179,9 @@ export function AppearanceSettingsForm() {
       const croppedFile = await cropImageTo1800x745(file);
       const res = await uploadSettingsMedia(croppedFile);
       update((prev) => ({ bannerUrls: [...prev.bannerUrls, res.url] }));
-      toast({ title: "Banner recortado (1800x745) e adicionado", description: "Clique em Salvar para aplicar na loja." });
+      toast("Banner recortado (1800x745) e adicionado", { description: "Clique em Salvar para aplicar na loja." });
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Erro no upload",
-        description: "Falha ao processar e enviar o banner promocional.",
-      });
+      toast.error("Erro no upload", { description: "Falha ao processar e enviar o banner promocional." });
     } finally {
       setUploading(null);
     }
@@ -199,14 +191,10 @@ export function AppearanceSettingsForm() {
     try {
       await updateSettingsMutation.mutateAsync({ ...values });
       markSaved(values);
-      toast({ title: "Aparência salva!" });
+      toast("Aparência salva!");
     } catch (error) {
       const err = error as { message?: string; status?: number; data?: { code?: string; customizableProductsCount?: number } };
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err?.message || "Ocorreu um erro ao salvar a aparência.",
-      });
+      toast.error("Erro ao salvar", { description: err?.message || "Ocorreu um erro ao salvar a aparência." });
     }
   };
 

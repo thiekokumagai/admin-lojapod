@@ -9,7 +9,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import SeasonalHat from "@/seasonal/seasonal-art";
 import GiftOpening from "@/seasonal/GiftOpening";
 import Fireworks from "@/seasonal/Fireworks";
@@ -177,13 +177,9 @@ export function SeasonalThemeSettingsForm() {
     if (dateError) return;
     try {
       await updateSettings.mutateAsync({ seasonalTheme: draft });
-      toast({ title: "Tema sazonal salvo!", description: draft.enabled ? `${theme.name}: ${status.label.toLowerCase()}.` : "Tema desligado." });
+      toast("Tema sazonal salvo!", { description: draft.enabled ? `${theme.name}: ${status.label.toLowerCase()}.` : "Tema desligado." });
     } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar o tema sazonal",
-        description: err instanceof Error ? err.message : undefined,
-      });
+      toast.error("Erro ao salvar o tema sazonal", { description: err instanceof Error ? err.message : undefined });
     }
   };
 

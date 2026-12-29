@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { OrderSummary } from "./OrderSummary";
 
 vi.mock("@/hooks/useCoupons", () => ({ useCoupons: () => ({ data: [] }) }));
-vi.mock("@/components/ui/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }), toast: vi.fn() }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 
 const baseProps = {
   subtotal: 100,

@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatPaymentMethod } from "@/utils/payment-method";
+import { useConfirm } from "@/components/page";
 
 const formatMethodName = (method?: string) => formatPaymentMethod(method, "Outros");
 
@@ -56,6 +57,7 @@ type MethodSummary = {
 };
 
 export default function CourierDetailsPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const { id } = useParams();
   const [courier, setCourier] = useState<Courier | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,7 +88,7 @@ export default function CourierDetailsPage() {
   }, [id]);
 
   const handleDelete = async (txId: string) => {
-    if (!confirm("Tem certeza que deseja excluir este lançamento?")) return;
+    if (!(await confirm({ title: "Excluir este lançamento?", confirmLabel: "Excluir", destructive: true }))) return;
     try {
       await couriersService.deleteTransaction(txId);
       toast.success("Lançamento excluído com sucesso!");
@@ -524,6 +526,7 @@ export default function CourierDetailsPage() {
           </form>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

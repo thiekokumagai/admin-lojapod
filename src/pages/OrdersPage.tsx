@@ -2,7 +2,7 @@ import { useState, Fragment, useEffect, useRef, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useInfiniteOrders, useOrders, useUpdateOrderStatus, UPDATE_ORDER_STATUS_MUTATION_KEY } from "@/hooks/useOrders";
 import { useSettings } from "@/hooks/useSettings";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { 
   Select, 
@@ -79,7 +79,6 @@ export default function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const limit = 20;
 
-  const { toast } = useToast();
   const { data: storeSettings } = useSettings();
   const storeTimezone = useMemo(() => getStoreTimezone(storeSettings), [storeSettings]);
   const todayRange = useMemo(() => getTodayRangeUtc(storeTimezone), [storeTimezone]);
@@ -254,11 +253,7 @@ export default function OrdersPage() {
       { id, payload: { status: newStatus } },
       {
         onError: (err: any) => {
-          toast({
-            variant: "destructive",
-            title: "Erro ao atualizar status",
-            description: err?.message || "Não foi possível alterar o status do pedido.",
-          });
+          toast.error("Erro ao atualizar status", { description: err?.message || "Não foi possível alterar o status do pedido." });
         },
       }
     );
@@ -270,17 +265,10 @@ export default function OrdersPage() {
     try {
       setIsDispatchingUber(true);
       const res = await dispatchUberBatchedRoutes();
-      toast({
-        title: "Rotas Uber Direct",
-        description: res.message,
-      });
+      toast("Rotas Uber Direct", { description: res.message });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     } catch (err: any) {
-      toast({
-        title: "Erro ao despachar Uber",
-        description: err.message || "Tente novamente",
-        variant: "destructive",
-      });
+      toast.error("Erro ao despachar Uber", { description: err.message || "Tente novamente" });
     } finally {
       setIsDispatchingUber(false);
     }
@@ -289,17 +277,10 @@ export default function OrdersPage() {
   const handleDispatchSingleUber = async (orderId: string) => {
     try {
       const res = await dispatchSingleOrderUber(orderId);
-      toast({
-        title: "Uber Direct Acionado!",
-        description: "Motorista solicitado com sucesso.",
-      });
+      toast("Uber Direct Acionado!", { description: "Motorista solicitado com sucesso." });
       queryClient.invalidateQueries({ queryKey: ["orders"] });
     } catch (err: any) {
-      toast({
-        title: "Erro ao acionar Uber",
-        description: err.message || "Verifique as configurações",
-        variant: "destructive",
-      });
+      toast.error("Erro ao acionar Uber", { description: err.message || "Verifique as configurações" });
     }
   };
 
@@ -308,11 +289,7 @@ export default function OrdersPage() {
       { id, payload: { status: newStatus } },
       {
         onError: (err: any) => {
-          toast({
-            variant: "destructive",
-            title: "Erro ao atualizar status",
-            description: err?.message || "Não foi possível alterar o status do pedido.",
-          });
+          toast.error("Erro ao atualizar status", { description: err?.message || "Não foi possível alterar o status do pedido." });
         },
       }
     );
@@ -323,17 +300,10 @@ export default function OrdersPage() {
       { id, payload: { paymentStatus: newPaymentStatus } },
       {
         onSuccess: () => {
-          toast({
-            title: newPaymentStatus === "PAID" ? "Pagamento confirmado" : "Pagamento alterado",
-            description: newPaymentStatus === "PAID" ? "Pedido marcado como Pago com sucesso." : "Pedido marcado como Pendente.",
-          });
+          toast(newPaymentStatus === "PAID" ? "Pagamento confirmado" : "Pagamento alterado", { description: newPaymentStatus === "PAID" ? "Pedido marcado como Pago com sucesso." : "Pedido marcado como Pendente." });
         },
         onError: (err: any) => {
-          toast({
-            variant: "destructive",
-            title: "Erro ao atualizar pagamento",
-            description: err?.message || "Não foi possível atualizar o status de pagamento.",
-          });
+          toast.error("Erro ao atualizar pagamento", { description: err?.message || "Não foi possível atualizar o status de pagamento." });
         },
       }
     );

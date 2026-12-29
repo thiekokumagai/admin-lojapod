@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import {
   Plus,
   Save,
@@ -88,13 +88,9 @@ export default function LinksManagerPage() {
       setIsUploading(id);
       const res = await uploadSettingsMedia(file);
       handleChange(id, "imageUrl", res.url);
-      toast({ title: "Imagem do link enviada com sucesso!" });
+      toast("Imagem do link enviada com sucesso!");
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Erro no upload",
-        description: "Falha ao enviar a imagem.",
-      });
+      toast.error("Erro no upload", { description: "Falha ao enviar a imagem." });
     } finally {
       setIsUploading(null);
     }
@@ -123,11 +119,7 @@ export default function LinksManagerPage() {
   const handleSave = async () => {
     const invalid = links.find((l) => !l.imageUrl || !l.url);
     if (invalid) {
-      toast({
-        variant: "destructive",
-        title: "Campos incompletos",
-        description: "Todos os links devem ter uma imagem e uma URL de destino.",
-      });
+      toast.error("Campos incompletos", { description: "Todos os links devem ter uma imagem e uma URL de destino." });
       return;
     }
 
@@ -136,16 +128,9 @@ export default function LinksManagerPage() {
         marketingLinks: links,
       } as any);
 
-      toast({
-        title: "Links salvos!",
-        description: "A página de links foi atualizada com sucesso.",
-      });
+      toast("Links salvos!", { description: "A página de links foi atualizada com sucesso." });
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: "Ocorreu um erro ao salvar os links.",
-      });
+      toast.error("Erro ao salvar", { description: "Ocorreu um erro ao salvar os links." });
     }
   };
 

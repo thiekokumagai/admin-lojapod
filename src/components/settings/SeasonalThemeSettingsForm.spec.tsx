@@ -17,7 +17,7 @@ vi.mock("@/hooks/useSettings", () => ({
   useSettings: () => ({ data: state.settings, isLoading: false }),
   useUpdateSettings: () => ({ mutateAsync, isPending: false }),
 }));
-vi.mock("@/components/ui/use-toast", () => ({ toast: vi.fn() }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 vi.mock("@/utils/image-url", () => ({ buildImageUrl: (p: string) => p }));
 // O DatePicker das outras telas abre um calendário (popover); no teste basta a mesma interface "AAAA-MM-DD"
 vi.mock("@/components/ui/date-picker", () => ({

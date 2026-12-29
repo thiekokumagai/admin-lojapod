@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import {
   referralsService,
   ReferralDiscountType,
@@ -74,7 +74,6 @@ const statusMeta: Record<
 };
 
 export default function ReferralsPage() {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const [isActive, setIsActive] = useState(false);
@@ -162,17 +161,10 @@ export default function ReferralsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["referrals-program"] });
-      toast({
-        title: "Programa salvo!",
-        description: "As regras do Indique e Ganhe foram atualizadas.",
-      });
+      toast("Programa salvo!", { description: "As regras do Indique e Ganhe foram atualizadas." });
     },
     onError: (err: Error) => {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err.message || "Não foi possível salvar as configurações.",
-      });
+      toast.error("Erro ao salvar", { description: err.message || "Não foi possível salvar as configurações." });
     },
   });
 

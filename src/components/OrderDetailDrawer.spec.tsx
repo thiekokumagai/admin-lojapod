@@ -31,9 +31,7 @@ vi.mock("@/hooks/useSettings", () => ({
   useSettings: vi.fn(() => ({ data: null })),
 }));
 
-vi.mock("@/components/ui/use-toast", () => ({
-  useToast: vi.fn(() => ({ toast: vi.fn() })),
-}));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 
 // Mock buildImageUrl utility
 vi.mock("@/utils/image-url", () => ({

@@ -6,7 +6,7 @@ import { getCroppedFileFromUrl } from "@/utils/image-crop";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { ImagePreviewModal } from "@/components/common/ImagePreviewModal";
 import type { ProductImage } from "@/types/product";
 
@@ -111,7 +111,7 @@ export function ProductImageManager({
     const acceptedFiles = files.slice(0, remainingSlots);
 
     if (acceptedFiles.length < files.length) {
-      toast({ title: `Você pode adicionar no máximo ${MAX_IMAGES} fotos.` });
+      toast(`Você pode adicionar no máximo ${MAX_IMAGES} fotos.`);
     }
 
     if (acceptedFiles.length === 0) {
@@ -152,10 +152,7 @@ export function ProductImageManager({
       }
       closeCropDialog();
     } catch {
-      toast({
-        variant: "destructive",
-        title: "Não foi possível recortar a imagem",
-      });
+      toast.error("Não foi possível recortar a imagem");
     } finally {
       setIsCropping(false);
     }

@@ -26,6 +26,7 @@ import {
   summarizeSettlement,
   type SettlementRowKey,
 } from "@/utils/courier-settlement";
+import { useConfirm } from "@/components/page";
 
 const STORE_TIMEZONE = "America/Campo_Grande";
 const brl = (n?: number | null) => (Number(n) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -71,6 +72,7 @@ function loadChangeFromDrawer(): boolean {
 }
 
 export default function CourierSettlementPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const [searchParams, setSearchParams] = useSearchParams();
   const date = searchParams.get("date") || todayInStore();
   const queryClient = useQueryClient();
@@ -190,26 +192,19 @@ export default function CourierSettlementPage() {
     }
   }, [rows, brought, courier]);
 
-  const handleReturn = (o: CourierDayOrder) => {
+  const handleReturn = async (o: CourierDayOrder) => {
     if (
-      window.confirm(
-        `O pedido #${o.orderNumber} voltou com ${courier?.courierName} sem ser entregue?\n\n` +
-          "Ele sai da rota, volta para Em preparo e não é dado como pago. Depois pode sair numa nova rota.",
-      )
+      (await confirm({ title: `O pedido #${o.orderNumber} voltou com ${courier?.courierName} sem ser entregue?`, description: "Ele sai da rota, volta para Em preparo e não é dado como pago. Depois pode sair numa nova rota.", confirmLabel: "Sim, voltou", destructive: false }))
     ) {
       returnMutation.mutate(o.id);
     }
   };
 
-  const handleReceiveAll = () => {
+  const handleReceiveAll = async () => {
     if (pending.length === 0) return;
     const total = pending.reduce((acc, o) => acc + o.totalOrder, 0);
     if (
-      window.confirm(
-        `Dar baixa em ${pending.length} pedido(s) de ${courier?.courierName}, total ${brl(total)}?\n\n` +
-          "Os pedidos ficam como pagos e entram no caixa de hoje. Confira antes a forma de pagamento de cada um. " +
-          "Se algum pedido não puder ser recebido, nenhum é.",
-      )
+      (await confirm({ title: `Dar baixa em ${pending.length} pedido(s) de ${courier?.courierName}, total ${brl(total)}?`, description: "Os pedidos ficam como pagos e entram no caixa de hoje. Confira antes a forma de pagamento de cada um. Se algum pedido não puder ser recebido, nenhum é.", confirmLabel: "Dar baixa", destructive: false }))
     ) {
       receiveMutation.mutate(pending);
     }
@@ -495,6 +490,7 @@ export default function CourierSettlementPage() {
           )}
         </>
       )}
+      {confirmDialog}
     </div>
   );
 }

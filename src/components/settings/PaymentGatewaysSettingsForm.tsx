@@ -8,7 +8,7 @@ import { noAutofillProps } from "@/lib/no-autofill";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { testInfinitePayConnection } from "@/services/payments.service";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { CreditCard, Save, Copy, ExternalLink, Zap, ShieldCheck, BookOpen, ChevronDown } from "lucide-react";
@@ -65,10 +65,7 @@ export function PaymentGatewaysSettingsForm() {
   const copyToClipboard = () => {
     navigator.clipboard.writeText(webhookUrl);
     setCopiedWebhook(true);
-    toast({
-      title: "URL copiada!",
-      description: "Cole esta URL nas configurações de Webhook do seu painel InfinitePay.",
-    });
+    toast("URL copiada!", { description: "Cole esta URL nas configurações de Webhook do seu painel InfinitePay." });
     setTimeout(() => setCopiedWebhook(false), 2500);
   };
 
@@ -77,20 +74,13 @@ export function PaymentGatewaysSettingsForm() {
     try {
       const result = await testInfinitePayConnection();
       if (result.ok) {
-        toast({
-          title: "Conexão com a InfinitePay OK",
-          description: "Foi gerado um link de teste de R$ 1,00 (não é cobrado se ninguém pagar).",
-        });
+        toast("Conexão com a InfinitePay OK", { description: "Foi gerado um link de teste de R$ 1,00 (não é cobrado se ninguém pagar)." });
         if (result.checkoutUrl) window.open(result.checkoutUrl, "_blank", "noopener");
       } else {
-        toast({ variant: "destructive", title: "Falha na conexão", description: result.error || "Erro desconhecido" });
+        toast.error("Falha na conexão", { description: result.error || "Erro desconhecido" });
       }
     } catch (err: unknown) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao testar",
-        description: err instanceof Error ? err.message : "Tente novamente",
-      });
+      toast.error("Erro ao testar", { description: err instanceof Error ? err.message : "Tente novamente" });
     } finally {
       setIsTesting(false);
     }
@@ -98,11 +88,7 @@ export function PaymentGatewaysSettingsForm() {
 
   const handleSave = async () => {
     if (infinitePayEnabled && !infinitePayHandle.trim()) {
-      toast({
-        variant: "destructive",
-        title: "Atenção",
-        description: "Informe a sua InfiniteTag / Handle da loja para habilitar o pagamento online.",
-      });
+      toast.error("Atenção", { description: "Informe a sua InfiniteTag / Handle da loja para habilitar o pagamento online." });
       return;
     }
 
@@ -125,16 +111,9 @@ export function PaymentGatewaysSettingsForm() {
         paymentGateways: updatedGateways,
       } as never);
 
-      toast({
-        title: "Integração salva!",
-        description: "As configurações do gateway InfinitePay foram atualizadas com sucesso.",
-      });
+      toast("Integração salva!", { description: "As configurações do gateway InfinitePay foram atualizadas com sucesso." });
     } catch (err: unknown) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err instanceof Error ? err.message : "Falha ao salvar as configurações de pagamento online.",
-      });
+      toast.error("Erro ao salvar", { description: err instanceof Error ? err.message : "Falha ao salvar as configurações de pagamento online." });
     }
   };
 

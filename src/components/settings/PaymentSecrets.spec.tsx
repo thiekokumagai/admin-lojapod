@@ -4,7 +4,7 @@ import { MercadoPagoSettingsForm } from "./MercadoPagoSettingsForm";
 import { PaymentGatewaysSettingsForm } from "./PaymentGatewaysSettingsForm";
 
 // Nada de API: configurações, toast e teste de conexão são mocks.
-vi.mock("@/components/ui/use-toast", () => ({ toast: vi.fn() }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({
   getAuthSession: () => ({ user: { storeId: "store-1" } }),
   getUserRole: () => "ADMIN",

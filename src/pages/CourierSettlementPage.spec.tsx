@@ -77,26 +77,23 @@ describe("CourierSettlementPage", () => {
   });
 
   it("Receber todos pede confirmação e manda todos os pendentes num lote", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     renderPage();
     await screen.findByText("Pedidos de João");
     fireEvent.click(screen.getByRole("button", { name: /Receber todos \(3\)/ }));
-    expect(confirm).toHaveBeenCalled();
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Dar baixa" }));
     await waitFor(() =>
       expect(receive).toHaveBeenCalledWith([{ orderId: "o1" }, { orderId: "o2" }, { orderId: "o4" }]),
     );
-    confirm.mockRestore();
   });
 
   it("Voltou só aparece em pedido não entregue e pede confirmação", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     renderPage();
     await screen.findByText("Pedidos de João");
     const buttons = screen.getAllByRole("button", { name: /Voltou/ });
     expect(buttons).toHaveLength(1);
     fireEvent.click(buttons[0]);
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Sim, voltou" }));
     await waitFor(() => expect(returnOrder).toHaveBeenCalledWith("o4"));
-    confirm.mockRestore();
   });
 
   it("confere o que ele trouxe por forma: dinheiro com troco, crédito e débito", async () => {

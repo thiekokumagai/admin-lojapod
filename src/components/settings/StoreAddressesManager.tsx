@@ -28,7 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import useAddressAutocomplete from "@/hooks/use-address-autocomplete";
 import { SavedStoreAddress, StoreSettings } from "@/types/settings";
 
@@ -178,11 +178,7 @@ export function StoreAddressesManager({
   // Busca por GPS (Localização Atual)
   const handleUseCurrentLocation = async () => {
     if (!navigator.geolocation) {
-      toast({
-        variant: "destructive",
-        title: "Não suportado",
-        description: "Seu navegador não suporta geolocalização.",
-      });
+      toast.error("Não suportado", { description: "Seu navegador não suporta geolocalização." });
       return;
     }
 
@@ -220,36 +216,21 @@ export function StoreAddressesManager({
                   }
                 }
 
-                toast({
-                  title: "Localização identificada!",
-                  description: "Endereço preenchido com base na sua posição atual.",
-                });
+                toast("Localização identificada!", { description: "Endereço preenchido com base na sua posição atual." });
               } else {
-                toast({
-                  variant: "destructive",
-                  title: "Endereço não localizado",
-                  description: "Não foi possível converter a localização em endereço.",
-                });
+                toast.error("Endereço não localizado", { description: "Não foi possível converter a localização em endereço." });
               }
             }
           } catch (err) {
             console.error(err);
-            toast({
-              variant: "destructive",
-              title: "Erro no GPS",
-              description: "Falha ao obter os dados da localização atual.",
-            });
+            toast.error("Erro no GPS", { description: "Falha ao obter os dados da localização atual." });
           } finally {
             setIsLocating(false);
           }
         },
         (error) => {
           setIsLocating(false);
-          toast({
-            variant: "destructive",
-            title: "Permissão de GPS negada",
-            description: "Permita o acesso à localização nas configurações do seu navegador.",
-          });
+          toast.error("Permissão de GPS negada", { description: "Permita o acesso à localização nas configurações do seu navegador." });
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
@@ -345,11 +326,7 @@ export function StoreAddressesManager({
   const handleSaveAddressModal = async () => {
     const cleanTitle = formTitle.trim();
     if (!cleanTitle) {
-      toast({
-        variant: "destructive",
-        title: "Título obrigatório",
-        description: "Dê um título ao endereço (ex: Loja Centro, Ponto Móvel).",
-      });
+      toast.error("Título obrigatório", { description: "Dê um título ao endereço (ex: Loja Centro, Ponto Móvel)." });
       return;
     }
 
@@ -357,20 +334,12 @@ export function StoreAddressesManager({
     const cleanCep = formCep.replace(/\D/g, "");
 
     if (!cleanStreet) {
-      toast({
-        variant: "destructive",
-        title: "Logradouro obrigatório",
-        description: "Informe a rua ou logradouro deste endereço.",
-      });
+      toast.error("Logradouro obrigatório", { description: "Informe a rua ou logradouro deste endereço." });
       return;
     }
 
     if (cleanCep && cleanCep.length !== 8) {
-      toast({
-        variant: "destructive",
-        title: "CEP inválido",
-        description: "O CEP deve possuir 8 dígitos para o cálculo de frete.",
-      });
+      toast.error("CEP inválido", { description: "O CEP deve possuir 8 dígitos para o cálculo de frete." });
       return;
     }
 
@@ -433,16 +402,9 @@ export function StoreAddressesManager({
       setAddresses(updatedList);
       setIsModalOpen(false);
 
-      toast({
-        title: "Endereço salvo com sucesso!",
-        description: `O local "${cleanTitle}" foi armazenado na sua lista.`,
-      });
+      toast("Endereço salvo com sucesso!", { description: `O local "${cleanTitle}" foi armazenado na sua lista.` });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err.message || "Não foi possível salvar o endereço.",
-      });
+      toast.error("Erro ao salvar", { description: err.message || "Não foi possível salvar o endereço." });
     }
   };
 
@@ -473,27 +435,16 @@ export function StoreAddressesManager({
 
       setAddresses(updatedList);
 
-      toast({
-        title: "Ponto de partida atualizado!",
-        description: `A loja agora opera em "${activeAddr.title}". O frete e o rodapé já utilizam este local.`,
-      });
+      toast("Ponto de partida atualizado!", { description: `A loja agora opera em "${activeAddr.title}". O frete e o rodapé já utilizam este local.` });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao alternar local",
-        description: err.message || "Falha ao definir endereço ativo.",
-      });
+      toast.error("Erro ao alternar local", { description: err.message || "Falha ao definir endereço ativo." });
     }
   };
 
   // Excluir endereço
   const handleDeleteAddress = async (addrId: string) => {
     if (addresses.length <= 1) {
-      toast({
-        variant: "destructive",
-        title: "Não é possível excluir",
-        description: "A loja precisa de pelo menos um endereço cadastrado.",
-      });
+      toast.error("Não é possível excluir", { description: "A loja precisa de pelo menos um endereço cadastrado." });
       return;
     }
 
@@ -524,16 +475,9 @@ export function StoreAddressesManager({
 
       setAddresses(updatedList);
 
-      toast({
-        title: "Endereço removido",
-        description: `O endereço "${addrToDelete?.title}" foi removido da lista.`,
-      });
+      toast("Endereço removido", { description: `O endereço "${addrToDelete?.title}" foi removido da lista.` });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao excluir",
-        description: err.message || "Falha ao excluir endereço.",
-      });
+      toast.error("Erro ao excluir", { description: err.message || "Falha ao excluir endereço." });
     }
   };
 
@@ -544,19 +488,12 @@ export function StoreAddressesManager({
       await onSaveActiveAddress({
         hideAddress: newValue,
       });
-      toast({
-        title: newValue ? "Endereço oculto no rodapé" : "Endereço visível no rodapé",
-        description: newValue
+      toast(newValue ? "Endereço oculto no rodapé" : "Endereço visível no rodapé", { description: newValue
           ? "Os clientes não verão a rua/número no rodapé da loja pública."
-          : "O endereço completo será exibido no rodapé da loja pública.",
-      });
+          : "O endereço completo será exibido no rodapé da loja pública." });
     } catch (err: any) {
       setHideAddress(!newValue);
-      toast({
-        variant: "destructive",
-        title: "Erro ao atualizar",
-        description: err.message || "Falha ao atualizar visibilidade.",
-      });
+      toast.error("Erro ao atualizar", { description: err.message || "Falha ao atualizar visibilidade." });
     }
   };
 

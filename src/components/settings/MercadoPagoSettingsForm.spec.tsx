@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MercadoPagoSettingsForm } from "./MercadoPagoSettingsForm";
 
 // Nada de API: hooks de configurações e toast são mocks.
-const toast = vi.fn();
-vi.mock("@/components/ui/use-toast", () => ({ toast: (args: unknown) => toast(args) }));
+const { toast } = vi.hoisted(() => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
+vi.mock("sonner", () => ({ toast }));
 vi.mock("@/lib/auth", () => ({
   getAuthSession: () => ({ user: { storeId: "store-1" } }),
   getUserRole: () => "ADMIN",
@@ -37,6 +37,7 @@ const savedFromServer = {
 
 beforeEach(() => {
   toast.mockClear();
+  toast.error.mockClear();
   mutateAsync.mockReset();
   mutateAsync.mockResolvedValue({});
   currentSettings = savedFromServer;
@@ -103,21 +104,21 @@ describe("MercadoPagoSettingsForm", () => {
     currentSettings = { paymentGateways: { mercadopago: { enabled: true, acceptPix: true, acceptCreditCard: true, publicKey: "" } } };
     const { unmount } = render(<MercadoPagoSettingsForm />);
     fireEvent.click(screen.getByRole("button", { name: /Salvar Mercado Pago/ }));
-    expect(toast.mock.calls[0][0].description).toContain("Public Key");
+    expect(toast.error.mock.calls[0][1].description).toContain("Public Key");
 
     fireEvent.change(screen.getByLabelText(/Public Key/), { target: { value: "TEST-public" } });
     fireEvent.click(screen.getByRole("button", { name: /Salvar Mercado Pago/ }));
-    expect(toast.mock.calls[1][0].description).toContain("Access Token");
+    expect(toast.error.mock.calls[1][1].description).toContain("Access Token");
 
     fireEvent.change(screen.getByLabelText(/^Access Token/), { target: { value: "TEST-token" } });
     fireEvent.click(screen.getByRole("button", { name: /Salvar Mercado Pago/ }));
-    expect(toast.mock.calls[2][0].description).toContain("webhook");
+    expect(toast.error.mock.calls[2][1].description).toContain("webhook");
 
     fireEvent.change(screen.getByLabelText(/^Chave secreta do webhook/), { target: { value: "segredo" } });
     fireEvent.click(screen.getByLabelText(/Aceitar Pix/));
     fireEvent.click(screen.getByLabelText(/Aceitar cartão/));
     fireEvent.click(screen.getByRole("button", { name: /Salvar Mercado Pago/ }));
-    expect(toast.mock.calls[3][0].description).toContain("Pix ou cartão");
+    expect(toast.error.mock.calls[3][1].description).toContain("Pix ou cartão");
 
     expect(mutateAsync).not.toHaveBeenCalled();
     unmount();

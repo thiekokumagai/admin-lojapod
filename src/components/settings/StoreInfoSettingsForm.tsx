@@ -24,7 +24,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { isSuperAdmin } from "@/lib/auth";
 import type { BusinessType } from "@/types/settings";
 import { SettingsCard, SettingsLoading, SettingsSaveBar } from "./SettingsLayout";
@@ -98,16 +98,12 @@ export function StoreInfoSettingsForm() {
 
   const handleSave = async (forceDisableCustomizations = false) => {
     if (!values.storeName.trim()) {
-      toast({ variant: "destructive", title: "Erro de validação", description: "O Nome da Loja é obrigatório." });
+      toast.error("Erro de validação", { description: "O Nome da Loja é obrigatório." });
       return;
     }
     const sub = values.subdomain.trim().toLowerCase();
     if (sub && RESERVED_SUBDOMAINS.includes(sub)) {
-      toast({
-        variant: "destructive",
-        title: "Subdomínio reservado",
-        description: `O subdomínio "${sub}" é reservado pelo sistema (app, admin, api, etc.) e não pode ser utilizado.`,
-      });
+      toast.error("Subdomínio reservado", { description: `O subdomínio "${sub}" é reservado pelo sistema (app, admin, api, etc.) e não pode ser utilizado.` });
       return;
     }
 
@@ -134,18 +130,14 @@ export function StoreInfoSettingsForm() {
 
       markSaved(values);
       setPodConfirmCount(null);
-      toast({ title: "Dados da loja salvos!" });
+      toast("Dados da loja salvos!");
     } catch (error) {
       const err = error as { message?: string; status?: number; data?: { code?: string; customizableProductsCount?: number } };
       if (err?.status === 409 && err?.data?.code === "CUSTOMIZABLE_PRODUCTS_EXIST") {
         setPodConfirmCount(Number(err.data.customizableProductsCount) || 1);
         return;
       }
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err?.message || "Ocorreu um erro ao salvar os dados da loja.",
-      });
+      toast.error("Erro ao salvar", { description: err?.message || "Ocorreu um erro ao salvar os dados da loja." });
     } finally {
       setIsSaving(false);
     }

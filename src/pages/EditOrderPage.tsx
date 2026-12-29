@@ -12,7 +12,7 @@ import { customersService, type Customer, type CustomerAddress } from "@/service
 import { getProductById } from "@/services/product.service";
 import type { Coupon } from "@/services/coupon.service";
 import { useOrderDetails, useUpdateOrderFull } from "@/hooks/useOrders";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { isPromoAllowed } from "@/utils/promoPayment";
 import { buildImageUrl } from "@/utils/image-url";
 import { useSettings } from "@/hooks/useSettings";
@@ -53,7 +53,6 @@ const newWeighingId = () => `w-${Date.now()}-${Math.random().toString(36).slice(
 export default function EditOrderPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { toast } = useToast();
   
   const { data: order, isLoading } = useOrderDetails(id ?? "");
   const updateMutation = useUpdateOrderFull();
@@ -380,10 +379,7 @@ export default function EditOrderPage() {
     if (!id || !isValid || (!isBudgetMode && !selectedCustomer)) return;
     
     if (isBudgetMode) {
-      toast({
-        title: "Modo Orçamento",
-        description: "Orçamentos servem apenas para calcular preços e não são salvos.",
-      });
+      toast("Modo Orçamento", { description: "Orçamentos servem apenas para calcular preços e não são salvos." });
       return;
     }
 
@@ -491,18 +487,11 @@ export default function EditOrderPage() {
       };
 
       await updateMutation.mutateAsync({ id, payload });
-      toast({
-        title: "Pedido editado com sucesso!",
-        description: "As alterações foram salvas e enviadas para impressão."
-      });
+      toast("Pedido editado com sucesso!", { description: "As alterações foram salvas e enviadas para impressão." });
       navigate("/pedidos");
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || "Tente novamente ou verifique os dados.";
-      toast({
-        title: "Erro ao editar pedido",
-        description: Array.isArray(errorMessage) ? errorMessage[0] : errorMessage,
-        variant: "destructive"
-      });
+      toast.error("Erro ao editar pedido", { description: Array.isArray(errorMessage) ? errorMessage[0] : errorMessage });
     } finally {
       setIsSubmitting(false);
     }

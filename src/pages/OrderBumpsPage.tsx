@@ -64,6 +64,7 @@ import {
   orderBumpLocationLabel,
   type OrderBumpDisplayLocation,
 } from "@/utils/order-bump-location";
+import { useConfirm } from "@/components/page";
 
 const getEffectiveProductPrice = (product?: { price?: string | number | null; promotionalPrice?: string | number | null } | null): number => {
   if (!product) return 0;
@@ -73,6 +74,7 @@ const getEffectiveProductPrice = (product?: { price?: string | number | null; pr
 };
 
 export default function OrderBumpsPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
@@ -705,8 +707,8 @@ const selectedTriggerCategories = formTriggerCategoryIds
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => {
-                      if (window.confirm("Deseja realmente excluir esta sugestão?")) {
+                    onClick={async () => {
+                      if (await confirm({ title: "Excluir esta sugestão?", confirmLabel: "Excluir", destructive: true })) {
                         deleteMutation.mutate(bump.id);
                       }
                     }}
@@ -898,8 +900,8 @@ const selectedTriggerCategories = formTriggerCategoryIds
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => {
-                            if (window.confirm("Deseja realmente excluir esta sugestão?")) {
+                          onClick={async () => {
+                            if (await confirm({ title: "Excluir esta sugestão?", confirmLabel: "Excluir", destructive: true })) {
                               deleteMutation.mutate(bump.id);
                             }
                           }}
@@ -1483,6 +1485,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

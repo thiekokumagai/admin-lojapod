@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { FileSpreadsheet, Upload, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { apiFetch } from "@/services/api";
 
@@ -27,11 +27,7 @@ export function SheetOrdersImportForm() {
 
   const handleUpload = async () => {
     if (!selectedFile) {
-      toast({
-        variant: "destructive",
-        title: "Nenhum arquivo selecionado",
-        description: "Selecione uma planilha (.xlsx, .xls ou .csv) para importar.",
-      });
+      toast.error("Nenhum arquivo selecionado", { description: "Selecione uma planilha (.xlsx, .xls ou .csv) para importar." });
       return;
     }
 
@@ -60,24 +56,16 @@ export function SheetOrdersImportForm() {
         errors: data.errors || [],
       });
 
-      toast({
-        title: "Importação Concluída com Sucesso!",
-        description: `${data.imported || 0} pedidos foram importados e contabilizados.`,
-      });
+      toast("Importação Concluída com Sucesso!", { description: `${data.imported || 0} pedidos foram importados e contabilizados.` });
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
       setSelectedFile(null);
     } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Erro na importação",
-        description:
-          err instanceof Error
+      toast.error("Erro na importação", { description: err instanceof Error
             ? err.message
-            : "Não foi possível importar os pedidos da planilha.",
-      });
+            : "Não foi possível importar os pedidos da planilha." });
     } finally {
       setIsUploading(false);
     }

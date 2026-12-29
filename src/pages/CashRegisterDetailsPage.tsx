@@ -34,10 +34,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { cashRegisterService } from "@/services/cash-register.service";
 import { fixedCostService } from "@/services/fixed-cost.service";
 import { formatPaymentMethod, groupTotalsByPaymentMethod } from "@/utils/payment-method";
+import { useConfirm } from "@/components/page";
 
 const CategoryBadge = ({ category, description, className = "" }: { category: string, description?: string, className?: string }) => {
   const cat = category?.toUpperCase();
@@ -68,9 +69,9 @@ const CategoryBadge = ({ category, description, className = "" }: { category: st
 };
 
 export default function CashRegisterDetailsPage({ currentId }: { currentId?: string }) {
+  const { confirm, confirmDialog } = useConfirm();
   const { id: paramId } = useParams();
   const id = currentId || paramId;
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const [isTxOpen, setIsTxOpen] = useState(false);
@@ -95,10 +96,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
         category: txCategory,
       } as any),
     onSuccess: () => {
-      toast({
-        title: "Lançamento efetuado!",
-        description: "Movimentação manual registrada com sucesso.",
-      });
+      toast("Lançamento efetuado!", { description: "Movimentação manual registrada com sucesso." });
       queryClient.invalidateQueries({ queryKey: ["cash-register-summary", id] });
       setIsTxOpen(false);
       setTxAmount("");
@@ -107,31 +105,20 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
       setTxCategory("MOTOBOY");
     },
     onError: (err: any) => {
-      toast({
-        title: "Erro no lançamento",
-        description: err?.message || "Ocorreu um erro ao salvar o registro.",
-        variant: "destructive",
-      });
+      toast.error("Erro no lançamento", { description: err?.message || "Ocorreu um erro ao salvar o registro." });
     },
   });
 
   const deleteTxMutation = useMutation({
     mutationFn: (txId: string) => fixedCostService.deleteTransaction(txId),
     onSuccess: () => {
-      toast({
-        title: "Movimentação excluída",
-        description: "A movimentação manual foi removida com sucesso.",
-      });
+      toast("Movimentação excluída", { description: "A movimentação manual foi removida com sucesso." });
       queryClient.invalidateQueries({ queryKey: ["fixed-costs"] });
       queryClient.invalidateQueries({ queryKey: ["cash-registers"] });
       queryClient.invalidateQueries({ queryKey: ["cash-register-summary", id] });
     },
     onError: (err: any) => {
-      toast({
-        title: "Erro ao excluir",
-        description: err?.message || "Ocorreu um erro ao remover a movimentação.",
-        variant: "destructive",
-      });
+      toast.error("Erro ao excluir", { description: err?.message || "Ocorreu um erro ao remover a movimentação." });
     },
   });
 
@@ -167,8 +154,8 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
   // Ocultar a transação de Caixa Inicial da lista, pois ela é editada na tela do próprio Caixa
   const displayTransactions = transactions.filter((tx: any) => !(tx.description === 'Caixa Inicial' && tx.category === 'Banco'));
 
-  const handleDeleteTx = (txId: string) => {
-    if (confirm("Tem certeza que deseja excluir esta movimentação? Essa ação não pode ser desfeita e os valores retornarão ao caixa.")) {
+  const handleDeleteTx = async (txId: string) => {
+    if (await confirm({ title: "Excluir esta movimentação?", description: "Essa ação não pode ser desfeita e os valores retornarão ao caixa.", confirmLabel: "Excluir", destructive: true })) {
       deleteTxMutation.mutate(txId);
     }
   };
@@ -176,11 +163,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
   const handleTxSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!txAmount || parseFloat(txAmount) <= 0) {
-      toast({
-        title: "Valor inválido",
-        description: "Digite um valor acima de zero.",
-        variant: "destructive",
-      });
+      toast.error("Valor inválido", { description: "Digite um valor acima de zero." });
       return;
     }
     txMutation.mutate();
@@ -189,17 +172,10 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
   const handleExportPDF = () => {
     try {
       generateCashRegisterPDF(data);
-      toast({
-        title: "PDF Gerado!",
-        description: "O relatório do caixa foi exportado com sucesso.",
-      });
+      toast("PDF Gerado!", { description: "O relatório do caixa foi exportado com sucesso." });
     } catch (error) {
       console.error("Erro ao gerar PDF:", error);
-      toast({
-        title: "Erro ao exportar PDF",
-        description: "Ocorreu um erro ao gerar o arquivo PDF.",
-        variant: "destructive",
-      });
+      toast.error("Erro ao exportar PDF", { description: "Ocorreu um erro ao gerar o arquivo PDF." });
     }
   };
 
@@ -1390,6 +1366,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
         isOpen={!!selectedOrderIdForDrawer}
         onClose={() => setSelectedOrderIdForDrawer(null)}
       />
+      {confirmDialog}
     </div>
   );
 }

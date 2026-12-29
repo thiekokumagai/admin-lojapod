@@ -45,6 +45,7 @@ import {
   buildSingleStopWazeUrl,
   buildGoogleMapsRouteChunks,
 } from "@/utils/delivery-maps-links";
+import { useConfirm } from "@/components/page";
 
 /** Opção "sem motoboy" do modal de envio (o Select não aceita valor vazio). */
 const NO_COURIER = "none";
@@ -101,6 +102,7 @@ type RouteGroup = {
 const routeColors = ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#14b8a6"];
 
 export default function DeliveryMapPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   // Só as coordenadas ficam guardadas (por id do pedido). Os marcadores saem da lista ATUAL de pedidos (ver `markers`),
   // então um pedido cancelado some na hora, sem esperar a geocodificação.
@@ -1034,8 +1036,8 @@ export default function DeliveryMapPage() {
                           )}
                         </Button>
                         {ar.analysis.canDelete ? (
-                          <Button variant="ghost" size="sm" className="h-6 text-red-500 hover:text-red-600 px-2 text-xs font-bold" onClick={() => {
-                            if (confirm("Deseja excluir esta rota e o lançamento do motoboy?")) {
+                          <Button variant="ghost" size="sm" className="h-6 text-red-500 hover:text-red-600 px-2 text-xs font-bold" onClick={async () => {
+                            if (await confirm({ title: "Excluir esta rota e o lançamento do motoboy?", confirmLabel: "Excluir", destructive: true })) {
                               deleteTransactionMutation.mutate(ar.txId);
                             }
                           }}>Excluir</Button>
@@ -1058,12 +1060,9 @@ export default function DeliveryMapPage() {
                                 size="sm"
                                 disabled={cancelRouteMutation.isPending}
                                 className="h-8 px-2 text-xs font-bold text-red-500 hover:text-red-600 md:h-6"
-                                onClick={() => {
+                                onClick={async () => {
                                   if (
-                                    confirm(
-                                      "Cancelar esta rota?\n\nOs pedidos voltam livres para o mapa e a taxa do motoboy é apagada. " +
-                                        "Avise o motoboy: o link dele deixa de funcionar.",
-                                    )
+                                    (await confirm({ title: "Cancelar esta rota?", description: "Os pedidos voltam livres para o mapa e a taxa do motoboy é apagada. Avise o motoboy: o link dele deixa de funcionar.", confirmLabel: "Cancelar rota", cancelLabel: "Voltar", destructive: true }))
                                   ) {
                                     cancelRouteMutation.mutate(ar.txId);
                                   }
@@ -1597,6 +1596,7 @@ export default function DeliveryMapPage() {
           </div>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </div>
   );
 }

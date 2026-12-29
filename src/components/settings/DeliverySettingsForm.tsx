@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { 
   Plus, 
   Trash2, 
@@ -168,29 +168,17 @@ export function DeliverySettingsForm() {
     const val = Number(newVal);
 
     if (!dist || dist <= 0) {
-      toast({
-        variant: "destructive",
-        title: "Distância inválida",
-        description: "A distância deve ser maior que zero.",
-      });
+      toast.error("Distância inválida", { description: "A distância deve ser maior que zero." });
       return;
     }
 
     if (val < 0) {
-      toast({
-        variant: "destructive",
-        title: "Valor inválido",
-        description: "O valor da taxa de entrega não pode ser negativo.",
-      });
+      toast.error("Valor inválido", { description: "O valor da taxa de entrega não pode ser negativo." });
       return;
     }
 
     if (ranges.some((r) => r.distancia === dist)) {
-      toast({
-        variant: "destructive",
-        title: "Distância já cadastrada",
-        description: "Já existe uma taxa cadastrada para esta distância limite.",
-      });
+      toast.error("Distância já cadastrada", { description: "Já existe uma taxa cadastrada para esta distância limite." });
       return;
     }
 
@@ -203,7 +191,7 @@ export function DeliverySettingsForm() {
     setRanges((prev) => [...prev, newRange].sort((a, b) => a.distancia - b.distancia));
     setNewDist("");
     setNewVal("");
-    toast({ title: "Faixa de frete adicionada!" });
+    toast("Faixa de frete adicionada!");
   };
 
   const handleUpdateRange = (id: string, field: "distancia" | "valor", value: number) => {
@@ -219,7 +207,7 @@ export function DeliverySettingsForm() {
 
   const handleDelete = (id: string) => {
     setRanges((prev) => prev.filter((r) => r.id !== id));
-    toast({ title: "Faixa de frete removida." });
+    toast("Faixa de frete removida.");
   };
 
   // Salvar alterações de endereços da loja
@@ -237,17 +225,13 @@ export function DeliverySettingsForm() {
   const handleSave = async () => {
     const cleanCep = originCep.replace(/\D/g, "");
     if (cleanCep && cleanCep.length !== 8) {
-      toast({
-        variant: "destructive",
-        title: "CEP de Origem inválido",
-        description: "O CEP de origem deve possuir 8 algarismos para cálculo por rota.",
-      });
+      toast.error("CEP de Origem inválido", { description: "O CEP de origem deve possuir 8 algarismos para cálculo por rota." });
       return;
     }
 
     const estimateError = getDeliveryEstimateError(estimateMode, estimateMin, estimateMax);
     if (estimateError) {
-      toast({ variant: "destructive", title: "Prazo de entrega inválido", description: estimateError });
+      toast.error("Prazo de entrega inválido", { description: estimateError });
       return;
     }
 
@@ -283,16 +267,9 @@ export function DeliverySettingsForm() {
         },
       } as any);
 
-      toast({
-        title: "Configurações de frete salvas!",
-        description: "As preferências de frete e entrega foram atualizadas com sucesso.",
-      });
+      toast("Configurações de frete salvas!", { description: "As preferências de frete e entrega foram atualizadas com sucesso." });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err.message || "Falha ao salvar as configurações de frete.",
-      });
+      toast.error("Erro ao salvar", { description: err.message || "Falha ao salvar as configurações de frete." });
     }
   };
 

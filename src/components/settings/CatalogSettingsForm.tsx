@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import type { SearchFilterGroup, SearchFilterItem } from "@/types/settings";
 import { SettingsCard, SettingsLoading, SettingsSaveBar } from "./SettingsLayout";
 import { useReportUnsaved } from "./UnsavedChanges";
@@ -126,7 +126,7 @@ export function CatalogSettingsForm() {
       const res = await uploadSettingsMedia(file);
       updateFilterItem(groupId, itemId, { imageUrl: res.url });
     } catch {
-      toast({ title: "Erro ao enviar imagem", variant: "destructive" });
+      toast.error("Erro ao enviar imagem");
     } finally {
       setUploadingFilterItem(null);
     }
@@ -139,14 +139,10 @@ export function CatalogSettingsForm() {
       markSaved(payload);
       // Mostra a lista já limpa (sem grupos vazios), igual ao que foi salvo.
       update({ searchFilters: payload.searchFilters });
-      toast({ title: "Catálogo salvo!" });
+      toast("Catálogo salvo!");
     } catch (error) {
       const err = error as { message?: string; status?: number; data?: { code?: string; customizableProductsCount?: number } };
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err?.message || "Ocorreu um erro ao salvar o catálogo.",
-      });
+      toast.error("Erro ao salvar", { description: err?.message || "Ocorreu um erro ao salvar o catálogo." });
     }
   };
 

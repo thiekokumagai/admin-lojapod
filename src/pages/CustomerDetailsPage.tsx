@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, User, Phone, MapPin, CalendarDays, Edit2, Save, ArrowLeft, ShoppingBag, Copy, Check, DollarSign, Package, ShieldAlert, ShieldCheck, Ban } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import OrderDetailDrawer from "@/components/OrderDetailDrawer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatPhone } from "@/utils/formatters";
@@ -21,7 +21,6 @@ export default function CustomerDetailsPage() {
   const navigate = useNavigate();
   const { data: customer, isLoading } = useCustomerDetails(customerId);
   const updateMutation = useUpdateCustomer();
-  const { toast } = useToast();
   const { mutate: toggleBlock, isPending: isTogglingBlock } = useToggleBlockCustomer();
   const [confirmBlockDialogOpen, setConfirmBlockDialogOpen] = useState(false);
 
@@ -44,7 +43,7 @@ export default function CustomerDetailsPage() {
     }
     navigator.clipboard.writeText(addressStr);
     setCopiedAddress(true);
-    toast({ title: "Endereço copiado!" });
+    toast("Endereço copiado!");
     setTimeout(() => setCopiedAddress(false), 2000);
   };
 
@@ -60,20 +59,13 @@ export default function CustomerDetailsPage() {
     const isBlocking = !customer.isBlocked;
     toggleBlock(customerId, {
       onSuccess: () => {
-        toast({
-          title: isBlocking ? "Cliente bloqueado" : "Cliente desbloqueado",
-          description: isBlocking
+        toast(isBlocking ? "Cliente bloqueado" : "Cliente desbloqueado", { description: isBlocking
             ? `${customer.name} foi adicionado à Block List.`
-            : `${customer.name} foi desbloqueado com sucesso.`,
-        });
+            : `${customer.name} foi desbloqueado com sucesso.` });
         setConfirmBlockDialogOpen(false);
       },
       onError: () => {
-        toast({
-          title: "Erro ao atualizar status",
-          description: "Não foi possível alterar o bloqueio do cliente.",
-          variant: "destructive",
-        });
+        toast.error("Erro ao atualizar status", { description: "Não foi possível alterar o bloqueio do cliente." });
       },
     });
   };
@@ -82,11 +74,11 @@ export default function CustomerDetailsPage() {
     if (!customerId) return;
     try {
       await updateMutation.mutateAsync({ id: customerId, data: editData });
-      toast({ title: "Cliente atualizado com sucesso" });
+      toast("Cliente atualizado com sucesso");
       setIsEditing(false);
     } catch (e: any) {
       const msg = e?.message || e?.response?.data?.message || "Erro ao atualizar cliente";
-      toast({ title: msg, variant: "destructive" });
+      toast.error(msg);
     }
   };
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 import CourierDetailsPage from "./CourierDetailsPage";
@@ -52,7 +52,6 @@ describe("CourierDetailsPage", () => {
   it("mostra o motivo que a API dá quando recusa excluir a rota (pedido já enviado/entregue)", async () => {
     const message = "Não é possível excluir esta rota: ela tem pedido já enviado ou entregue (#101).";
     vi.mocked(couriersService.deleteTransaction).mockRejectedValue(new Error(message));
-    vi.spyOn(window, "confirm").mockReturnValue(true);
 
     const { container } = render(<CourierDetailsPage />);
     // a lista aparece duas vezes (cartões no celular e tabela no desktop)
@@ -61,6 +60,7 @@ describe("CourierDetailsPage", () => {
     const trash = container.querySelector('button svg[class*="trash"]')?.closest("button");
     expect(trash).toBeTruthy();
     fireEvent.click(trash!);
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Excluir" }));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
     expect(toast.success).not.toHaveBeenCalled();

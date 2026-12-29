@@ -18,7 +18,7 @@ vi.mock("@/hooks/useCustomers", () => ({
   useUpdateCustomer: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useToggleBlockCustomer: () => ({ mutate: vi.fn(), isPending: false }),
 }));
-vi.mock("@/components/ui/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 
 const drawerProps = vi.fn();
 vi.mock("@/components/OrderDetailDrawer", () => ({

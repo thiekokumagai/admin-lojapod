@@ -41,10 +41,12 @@ import {
 import { toast } from "sonner";
 import { useSettings } from "@/hooks/useSettings";
 import { buildImageUrl } from "@/utils/image-url";
+import { useConfirm } from "@/components/page";
 
 const PAGE_SIZE = 25;
 
 export default function StockNotificationsPage() {
+  const { confirm, confirmDialog } = useConfirm();
   const queryClient = useQueryClient();
   const { data: settings } = useSettings();
   const [searchTerm, setSearchTerm] = useState("");
@@ -412,8 +414,8 @@ export default function StockNotificationsPage() {
                         variant="ghost"
                         size="icon"
                         className="h-9 w-9 rounded-xl text-slate-500 hover:text-destructive hover:bg-rose-50"
-                        onClick={() => {
-                          if (window.confirm("Deseja realmente remover este aviso?")) {
+                        onClick={async () => {
+                          if (await confirm({ title: "Remover este aviso?", confirmLabel: "Remover", destructive: true })) {
                             deleteMutation.mutate(item.id);
                           }
                         }}
@@ -539,8 +541,8 @@ export default function StockNotificationsPage() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                              onClick={() => {
-                                if (window.confirm("Deseja realmente remover este aviso?")) {
+                              onClick={async () => {
+                                if (await confirm({ title: "Remover este aviso?", confirmLabel: "Remover", destructive: true })) {
                                   deleteMutation.mutate(item.id);
                                 }
                               }}
@@ -582,6 +584,7 @@ export default function StockNotificationsPage() {
           )}
         </>
       )}
+      {confirmDialog}
     </div>
   );
 }

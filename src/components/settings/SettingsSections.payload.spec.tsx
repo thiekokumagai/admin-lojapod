@@ -14,7 +14,7 @@ vi.mock("@/hooks/useSettings", () => ({
   useUpdateSettings: () => ({ mutateAsync: mockMutateAsync, isPending: false }),
 }));
 vi.mock("@/services/settings.service", () => ({ uploadFavicon: vi.fn(), uploadSettingsMedia: vi.fn() }));
-vi.mock("@/components/ui/use-toast", () => ({ toast: vi.fn() }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({ isSuperAdmin: () => false }));
 vi.mock("@/services/api", () => ({ apiFetch: (...args: unknown[]) => mockApiFetch(...args) }));
 

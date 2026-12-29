@@ -5,10 +5,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { Save, Download, Box, Images, Copy, ListOrdered, CheckCircle2 } from "lucide-react";
+import { useConfirm } from "@/components/page";
 
 export function VendizapIntegrationForm() {
+  const { confirm, confirmDialog } = useConfirm();
   const { data: settings, isLoading } = useSettings();
   const updateSettingsMutation = useUpdateSettings();
 
@@ -30,16 +32,9 @@ export function VendizapIntegrationForm() {
         vendizapAuthSecret: authSecret,
       } as any);
 
-      toast({
-        title: "Credenciais salvas!",
-        description: "As chaves do Vendizap foram atualizadas com sucesso.",
-      });
+      toast("Credenciais salvas!", { description: "As chaves do Vendizap foram atualizadas com sucesso." });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err.message || "Ocorreu um erro ao atualizar as credenciais.",
-      });
+      toast.error("Erro ao salvar", { description: err.message || "Ocorreu um erro ao atualizar as credenciais." });
     }
   };
 
@@ -51,30 +46,23 @@ export function VendizapIntegrationForm() {
         const error = await response.json();
         throw new Error(error.error || error.message || "Erro desconhecido na importação");
       }
-      toast({
-        title: "Importação Iniciada/Concluída",
-        description: `Importação de ${type} processada com sucesso.`,
-      });
+      toast("Importação Iniciada/Concluída", { description: `Importação de ${type} processada com sucesso.` });
     } catch (err: any) {
-      toast({
-        variant: "destructive",
-        title: `Erro ao importar ${type}`,
-        description: err.message || "Ocorreu um erro na requisição.",
-      });
+      toast.error(`Erro ao importar ${type}`, { description: err.message || "Ocorreu um erro na requisição." });
     } finally {
       setIsImporting(null);
     }
   };
 
   const handleClearDB = async () => {
-    if (!window.confirm("ATENÇÃO: ISSO IRÁ APAGAR TODOS OS PRODUTOS E PEDIDOS DA LOJA. Deseja continuar?")) return;
+    if (!(await confirm({ title: "Apagar todos os produtos e pedidos?", description: "Isso apaga todos os produtos e pedidos da loja e não pode ser desfeito.", confirmLabel: "Apagar tudo", destructive: true }))) return;
     setIsImporting("clear");
     try {
       const response = await apiFetch(`/imports/vendizap/clear`, { method: 'DELETE' });
       if (!response.ok) throw new Error("Erro ao limpar banco de dados");
-      toast({ title: "Banco Limpo", description: "O banco de dados foi limpo para reimportação." });
+      toast("Banco Limpo", { description: "O banco de dados foi limpo para reimportação." });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Erro", description: err.message });
+      toast.error("Erro", { description: err.message });
     } finally {
       setIsImporting(null);
     }
@@ -224,6 +212,7 @@ export function VendizapIntegrationForm() {
           </div>
         </CardContent>
       </Card>
+      {confirmDialog}
     </div>
   );
 }

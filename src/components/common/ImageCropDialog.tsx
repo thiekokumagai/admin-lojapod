@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { getCroppedFileFromUrl } from "@/utils/image-crop";
 
 type ImageCropDialogProps = {
@@ -37,7 +37,7 @@ export function ImageCropDialog({ imageUrl, fileName = "imagem.jpg", onClose, on
       await onApply(file);
       onClose();
     } catch {
-      toast({ variant: "destructive", title: "Não foi possível recortar a imagem" });
+      toast.error("Não foi possível recortar a imagem");
     } finally {
       setIsApplying(false);
     }

@@ -5,7 +5,7 @@ import { useSettingsDraft } from "@/hooks/useSettingsDraft";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { SettingsCard, SettingsLoading, SettingsSaveBar } from "./SettingsLayout";
 import { useReportUnsaved } from "./UnsavedChanges";
 
@@ -45,14 +45,10 @@ export function MarketingSettingsForm() {
         facebookConversionsToken: values.facebookConversionsToken || null,
       });
       markSaved(values);
-      toast({ title: "Marketing salvo!" });
+      toast("Marketing salvo!");
     } catch (error) {
       const err = error as { message?: string; status?: number; data?: { code?: string; customizableProductsCount?: number } };
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: err?.message || "Ocorreu um erro ao salvar as configurações de marketing.",
-      });
+      toast.error("Erro ao salvar", { description: err?.message || "Ocorreu um erro ao salvar as configurações de marketing." });
     }
   };
 

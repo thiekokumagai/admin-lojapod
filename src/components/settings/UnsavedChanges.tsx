@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import type { ConfirmOptions } from "@/components/page";
 
 /**
  * Registro de seções com alteração não salva na tela de Configurações.
@@ -14,6 +16,14 @@ const UnsavedChangesContext = createContext<UnsavedChangesValue | null>(null);
 
 export const LEAVE_WITH_UNSAVED_MESSAGE =
   "Você tem alterações não salvas. Sair mesmo assim? As alterações serão perdidas.";
+
+/** Pergunta padrão ao sair com alteração pendente (mesmos textos da troca de seção). */
+export const LEAVE_WITH_UNSAVED_CONFIRM: ConfirmOptions = {
+  title: "Alterações não salvas",
+  description: LEAVE_WITH_UNSAVED_MESSAGE,
+  confirmLabel: "Sair sem salvar",
+  cancelLabel: "Continuar editando",
+};
 
 export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const [dirtyKeys, setDirtyKeys] = useState<Set<string>>(() => new Set());
@@ -61,9 +71,14 @@ export function useReportUnsaved(key: string, dirty: boolean) {
  * O app usa BrowserRouter, que não tem bloqueio de navegação; por isso o clique
  * é interceptado na fase de captura, antes do react-router tratar o link.
  */
-export function useLeaveGuard(active: boolean) {
+export function useLeaveGuard(active: boolean, ask: (options: ConfirmOptions) => Promise<boolean>) {
   const activeRef = useRef(active);
   activeRef.current = active;
+  const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+  const askRef = useRef(ask);
+  askRef.current = ask;
 
   useEffect(() => {
     if (!active) return;
@@ -82,10 +97,12 @@ export function useLeaveGuard(active: boolean) {
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
-      if (!window.confirm(LEAVE_WITH_UNSAVED_MESSAGE)) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+      // A pergunta é assíncrona (diálogo do kit): segura o clique e, se confirmar, navega pelo router.
+      event.preventDefault();
+      event.stopPropagation();
+      void askRef.current(LEAVE_WITH_UNSAVED_CONFIRM).then((leave) => {
+        if (leave) navigateRef.current(url.pathname + url.search + url.hash);
+      });
     };
 
     window.addEventListener("beforeunload", onBeforeUnload);
