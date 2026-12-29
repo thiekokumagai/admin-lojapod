@@ -365,7 +365,7 @@ export function DeliverySettingsForm() {
                 <Route className={`h-4 w-4 ${deliveryType === "DISTANCE" ? "text-primary" : "text-muted-foreground"}`} />
                 <span className="text-sm font-bold">Por Rota / Distância</span>
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Calcula a taxa por km com base nas faixas cadastradas.
               </p>
             </div>
@@ -383,7 +383,7 @@ export function DeliverySettingsForm() {
                 <DollarSign className={`h-4 w-4 ${deliveryType === "FIXED_FEE" ? "text-primary" : "text-muted-foreground"}`} />
                 <span className="text-sm font-bold">Frete Fixo</span>
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Cobra o mesmo valor de entrega para qualquer pedido.
               </p>
             </div>
@@ -401,7 +401,7 @@ export function DeliverySettingsForm() {
                 <Gift className={`h-4 w-4 ${deliveryType === "NO_FEE" ? "text-primary" : "text-muted-foreground"}`} />
                 <span className="text-sm font-bold">Frete Grátis Sempre</span>
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Entrega 100% gratuita para todos os clientes.
               </p>
             </div>
@@ -419,7 +419,7 @@ export function DeliverySettingsForm() {
                 <MapPin className={`h-4 w-4 ${deliveryType === "TO_COMBINE" ? "text-primary" : "text-muted-foreground"}`} />
                 <span className="text-sm font-bold">Frete a Combinar</span>
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 O valor é alinhado diretamente com o cliente pelo WhatsApp.
               </p>
             </div>
@@ -442,7 +442,7 @@ export function DeliverySettingsForm() {
                 className="pl-9 font-semibold h-9"
               />
             </div>
-            <p className="text-[11px] text-muted-foreground">Este valor será somado a todos os pedidos com entrega.</p>
+            <p className="text-xs text-muted-foreground">Este valor será somado a todos os pedidos com entrega.</p>
           </div>
         )}
 
@@ -479,7 +479,7 @@ export function DeliverySettingsForm() {
                   className="pl-9 font-semibold h-9"
                 />
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Compras com valor igual ou superior a este ganham frete grátis.
               </p>
             </div>
@@ -519,7 +519,7 @@ export function DeliverySettingsForm() {
                   className="pl-9 font-semibold h-9"
                 />
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 O cliente só consegue avançar na sacola quando o subtotal dos produtos atingir este valor.
               </p>
             </div>
@@ -600,7 +600,7 @@ export function DeliverySettingsForm() {
                 }`}
               >
                 <span className="text-sm font-bold block">{title}</span>
-                <span className="text-[11px] text-muted-foreground">{description}</span>
+                <span className="text-xs text-muted-foreground">{description}</span>
               </button>
             ))}
           </div>

@@ -74,7 +74,7 @@ export function SecondaryMetrics({ stats, prev, loading, comparisonLabel }: Seco
             const Icon = m.icon;
             return (
               <div key={m.label} className="min-w-0 space-y-1">
-                <dt className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground leading-tight">
+                <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground leading-tight">
                   <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">{m.label}</span>
                 </dt>

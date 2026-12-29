@@ -76,7 +76,7 @@ export function AppsSection() {
 
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-200 backdrop-blur-md border border-white/10">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-200 backdrop-blur-md border border-white/10">
               <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
               <span>Central de Aplicativos · Podi Pedir</span>
             </div>
@@ -92,14 +92,14 @@ export function AppsSection() {
             <div className="flex items-center gap-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 px-4 py-3">
               <Monitor className="h-5 w-5 text-indigo-300 shrink-0" />
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-indigo-200/70 font-semibold">Sistema</p>
+                <p className="text-xs uppercase tracking-wider text-indigo-200/70 font-semibold">Sistema</p>
                 <p className="text-xs font-bold text-white">Windows 10 / 11</p>
               </div>
             </div>
             <div className="flex items-center gap-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 px-4 py-3">
               <RefreshCw className="h-5 w-5 text-emerald-300 shrink-0" />
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-indigo-200/70 font-semibold">Versão</p>
+                <p className="text-xs uppercase tracking-wider text-indigo-200/70 font-semibold">Versão</p>
                 <p className="text-xs font-bold text-white">Auto-Update Ativo</p>
               </div>
             </div>
@@ -125,10 +125,10 @@ export function AppsSection() {
                   <h3 className="text-xl font-extrabold tracking-tight text-slate-900">
                     Agente de Impressão
                   </h3>
-                  <Badge className="bg-indigo-600 hover:bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+                  <Badge className="bg-indigo-600 hover:bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
                     Oficial
                   </Badge>
-                  <Badge variant="outline" className="text-[10px] font-semibold border-slate-300 text-slate-600 rounded-full">
+                  <Badge variant="outline" className="text-xs font-semibold border-slate-300 text-slate-600 rounded-full">
                     Windows (.exe)
                   </Badge>
                 </div>
@@ -136,10 +136,10 @@ export function AppsSection() {
                   Impressão térmica automática de cupons e pedidos em tempo real para o balcão e cozinha, sem precisar clicar para imprimir.
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                     <Zap className="h-3 w-3" /> Impressão instantânea via WebSocket
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
                     <RefreshCw className="h-3 w-3" /> Atualização automática
                   </span>
                 </div>
@@ -157,7 +157,7 @@ export function AppsSection() {
                   Baixar Instalador (.exe)
                 </a>
               </Button>
-              <span className="text-[11px] text-muted-foreground font-mono text-center md:text-right">
+              <span className="text-xs text-muted-foreground font-mono text-center md:text-right">
                 print-agent-setup.exe · 64-bit
               </span>
             </div>
@@ -166,19 +166,19 @@ export function AppsSection() {
           {/* Faixa de Metadados Estilo App Store */}
           <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x border-b bg-slate-50/50 text-center">
             <div className="p-3.5 space-y-0.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Categoria</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Categoria</p>
               <p className="text-xs font-bold text-slate-800">Automação de Balcão</p>
             </div>
             <div className="p-3.5 space-y-0.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Compatibilidade</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Compatibilidade</p>
               <p className="text-xs font-bold text-slate-800">Impressoras 58mm e 80mm</p>
             </div>
             <div className="p-3.5 space-y-0.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Inicialização</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Inicialização</p>
               <p className="text-xs font-bold text-slate-800">Inicia com o Windows</p>
             </div>
             <div className="p-3.5 space-y-0.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Atualizações</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Atualizações</p>
               <p className="text-xs font-bold text-emerald-700">GitHub Auto-Updater</p>
             </div>
           </div>
@@ -201,7 +201,7 @@ export function AppsSection() {
                     </p>
                   </div>
                 </div>
-                <Badge variant="secondary" className="bg-indigo-100 text-indigo-800 text-[10px] font-bold">
+                <Badge variant="secondary" className="bg-indigo-100 text-indigo-800 text-xs font-bold">
                   Chave da Loja
                 </Badge>
               </div>
@@ -250,7 +250,7 @@ export function AppsSection() {
 
               <ol className="space-y-3 text-xs text-slate-600">
                 <li className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white font-bold text-[11px]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white font-bold text-xs">
                     1
                   </span>
                   <span>
@@ -258,7 +258,7 @@ export function AppsSection() {
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white font-bold text-[11px]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white font-bold text-xs">
                     2
                   </span>
                   <span>
@@ -266,7 +266,7 @@ export function AppsSection() {
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white font-bold text-[11px]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white font-bold text-xs">
                     3
                   </span>
                   <span>
@@ -275,7 +275,7 @@ export function AppsSection() {
                 </li>
               </ol>
 
-              <div className="pt-2 border-t flex flex-wrap gap-3 text-[11px] text-slate-600 font-medium">
+              <div className="pt-2 border-t flex flex-wrap gap-3 text-xs text-slate-600 font-medium">
                 <span className="inline-flex items-center gap-1">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Reimpressão pelo painel
                 </span>

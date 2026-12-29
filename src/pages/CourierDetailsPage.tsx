@@ -42,7 +42,7 @@ const pendingTag = (o: CourierOrder) => (isOrderPaid(o) ? "" : " (não baixado)"
 const isCancelledOrder = (o: CourierOrder) => o.status === "CANCELLED";
 
 const CancelledBadge = () => (
-  <span className="ml-1.5 inline-flex items-center rounded-full border border-rose-200 bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-rose-700">
+  <span className="ml-1.5 inline-flex items-center rounded-full border border-rose-200 bg-rose-100 px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-rose-700">
     Cancelado
   </span>
 );
@@ -224,7 +224,7 @@ export default function CourierDetailsPage() {
             <p className="text-2xl font-black text-indigo-600">
               {formatCurrency(courier.balance)}
             </p>
-            <p className="text-[10px] text-indigo-500 mt-1 uppercase font-semibold">Valor fixo</p>
+            <p className="text-xs text-indigo-500 mt-1 uppercase font-semibold">Valor fixo</p>
           </CardContent>
         </Card>
 
@@ -267,7 +267,7 @@ export default function CourierDetailsPage() {
           <CardTitle className="text-base font-bold text-slate-700 flex items-center gap-2">
             <Wallet className="h-4 w-4 text-slate-500" />
             Conferência de Recebimentos
-            <span className="text-xs font-medium text-slate-400">({deliveredOrders.length} {deliveredOrders.length === 1 ? "pedido" : "pedidos"})</span>
+            <span className="text-xs font-medium text-slate-500">({deliveredOrders.length} {deliveredOrders.length === 1 ? "pedido" : "pedidos"})</span>
             {cancelledCount > 0 && (
               <span className="text-xs font-bold text-rose-600">
                 {cancelledCount} {cancelledCount === 1 ? "cancelado fora da conta" : "cancelados fora da conta"}
@@ -296,7 +296,7 @@ export default function CourierDetailsPage() {
                     {onDeliverySummaries.map(s => (
                       <li key={s.label} className="px-4 py-2.5 flex justify-between items-center text-sm">
                         <span className="font-semibold text-slate-700">
-                          {s.label} <span className="text-xs font-medium text-slate-400">({s.count})</span>
+                          {s.label} <span className="text-xs font-medium text-slate-500">({s.count})</span>
                         </span>
                         <span className="font-bold text-slate-800">{formatCurrency(s.total)}</span>
                       </li>
@@ -304,7 +304,7 @@ export default function CourierDetailsPage() {
                   </ul>
                 )}
                 {cashSummary && cashSummary.change > 0 && (
-                  <p className="px-4 py-2 text-[11px] text-slate-500 bg-slate-50 border-t">
+                  <p className="px-4 py-2 text-xs text-slate-500 bg-slate-50 border-t">
                     Troco levado para os pedidos em dinheiro: <strong>{formatCurrency(cashSummary.change)}</strong>
                   </p>
                 )}
@@ -322,7 +322,7 @@ export default function CourierDetailsPage() {
                     {onlineSummaries.map(s => (
                       <li key={s.label} className="px-4 py-2.5 flex justify-between items-center text-sm">
                         <span className="font-semibold text-slate-700">
-                          {s.label} <span className="text-xs font-medium text-slate-400">({s.count})</span>
+                          {s.label} <span className="text-xs font-medium text-slate-500">({s.count})</span>
                         </span>
                         <span className="font-bold text-slate-800">{formatCurrency(s.total)}</span>
                       </li>
@@ -354,13 +354,13 @@ export default function CourierDetailsPage() {
                       <ul className="mt-1.5 space-y-0.5">
                         {tx.orders.map(o => (
                           isCancelledOrder(o) ? (
-                            <li key={o.id} data-testid="cancelled-order" className="text-[11px] font-medium text-rose-600">
+                            <li key={o.id} data-testid="cancelled-order" className="text-xs font-medium text-rose-600">
                               #{o.orderNumber} · {formatMethodName(o.paymentMethod)} ·{" "}
                               <span className="line-through">{formatCurrency(orderAmount(o))}</span>
                               <CancelledBadge />
                             </li>
                           ) : (
-                            <li key={o.id} className="text-[11px] font-medium text-slate-500">
+                            <li key={o.id} className="text-xs font-medium text-slate-500">
                               #{o.orderNumber} · {formatMethodName(o.paymentMethod)}
                               {isPaidOnline(o) ? " (online)" : ""} · {formatCurrency(orderAmount(o))}{pendingTag(o)}
                             </li>
@@ -375,11 +375,11 @@ export default function CourierDetailsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2 mt-1">
                   {tx.type === "FEE" ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-100">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-100">
                       <ArrowUpRight className="h-3 w-3 text-emerald-600" /> Corrida (Taxa)
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-800 border border-rose-100">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-100">
                       <ArrowDownRight className="h-3 w-3 text-rose-600" /> Pagamento
                     </span>
                   )}

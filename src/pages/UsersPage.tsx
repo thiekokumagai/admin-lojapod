@@ -152,7 +152,7 @@ export default function UsersPage() {
                       <p className="truncate text-sm text-slate-500">{user.email}</p>
                     </div>
                     <span
-                      className={`shrink-0 rounded px-2 py-1 text-[10px] font-bold uppercase ${
+                      className={`shrink-0 rounded px-2 py-1 text-xs font-bold uppercase ${
                         isAdmin ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-600"
                       }`}
                     >
@@ -169,7 +169,7 @@ export default function UsersPage() {
                   ) : (
                     <div className="flex flex-wrap gap-1">
                       {user.permissions.map((key) => (
-                        <span key={key} className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        <span key={key} className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                           {permissionLabel(key)}
                         </span>
                       ))}
@@ -198,7 +198,7 @@ export default function UsersPage() {
 
           {users.filter((u) => u.role === "USER").length === 0 && (
             <div className="col-span-full rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
-              <UserCog className="mx-auto mb-2 h-6 w-6 text-slate-400" />
+              <UserCog className="mx-auto mb-2 h-6 w-6 text-slate-500" />
               <p className="font-medium text-slate-500">Nenhum funcionário cadastrado ainda.</p>
             </div>
           )}
@@ -263,7 +263,7 @@ export default function UsersPage() {
                         <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{group}</span>
                         <button
                           type="button"
-                          className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                          className="text-xs font-semibold text-indigo-600 hover:underline"
                           onClick={() => toggleGroup(keys, !allChecked)}
                         >
                           {allChecked ? "Desmarcar todas" : "Marcar todas"}
@@ -284,7 +284,7 @@ export default function UsersPage() {
                   );
                 })}
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-500">
                 Assinatura e gestão de usuários são sempre exclusivas do administrador.
               </p>
             </div>

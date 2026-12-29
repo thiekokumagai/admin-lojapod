@@ -129,7 +129,7 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
   return (
     <div className="space-y-4">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
         <Input 
           placeholder="Buscar cliente por telefone ou nome..." 
           className="pl-9 h-11"
@@ -138,7 +138,7 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
         />
         {isLoading && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
+            <Loader2 className="h-4 w-4 animate-spin text-slate-500" />
           </div>
         )}
       </div>
@@ -159,7 +159,7 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
                   <div className="font-semibold text-slate-800 flex items-center gap-2">
                     <span>{customer.name}</span>
                     {customer.isBlocked && (
-                      <Badge variant="destructive" className="text-[10px] h-4.5 px-1.5 gap-1 bg-rose-100 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold">
+                      <Badge variant="destructive" className="text-xs h-4.5 px-1.5 gap-1 bg-rose-100 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold">
                         <Ban className="h-2.5 w-2.5 text-rose-600" />
                         Block List
                       </Badge>
@@ -334,7 +334,7 @@ export function CustomerSearch({ onSelectCustomer, onSelectAddress, initialCusto
                     <div className="font-bold text-slate-800 flex items-center gap-2 flex-wrap">
                       <span>{selectedCustomer.name}</span>
                       {selectedCustomer.isBlocked && (
-                        <Badge variant="destructive" className="text-[10px] h-5 px-1.5 gap-1 bg-rose-100 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold">
+                        <Badge variant="destructive" className="text-xs h-5 px-1.5 gap-1 bg-rose-100 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold">
                           <Ban className="h-2.5 w-2.5 text-rose-600" />
                           Block List
                         </Badge>

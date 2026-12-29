@@ -233,7 +233,7 @@ export function PaymentRulesSettingsForm() {
                 >
                   {/* Forma de Pagamento */}
                   <div className="col-span-2 sm:col-span-3">
-                    <Label className="sm:hidden text-[10px] uppercase font-semibold text-muted-foreground mb-1">Forma de Pagamento</Label>
+                    <Label className="sm:hidden text-xs uppercase font-semibold text-muted-foreground mb-1">Forma de Pagamento</Label>
                     <Select
                       value={rule.paymentMethod}
                       onValueChange={(val) => handleUpdateRule(rule.id, "paymentMethod", val)}
@@ -254,7 +254,7 @@ export function PaymentRulesSettingsForm() {
 
                   {/* Tipo de Ação */}
                   <div className="col-span-1 sm:col-span-2">
-                    <Label className="sm:hidden text-[10px] uppercase font-semibold text-muted-foreground mb-1">Ação</Label>
+                    <Label className="sm:hidden text-xs uppercase font-semibold text-muted-foreground mb-1">Ação</Label>
                     {rule.paymentMethod === "credit" ? (
                       <div className="h-9 flex items-center px-3 bg-muted/20 border rounded-md text-xs text-muted-foreground select-none font-semibold">
                         Juros
@@ -277,7 +277,7 @@ export function PaymentRulesSettingsForm() {
 
                   {/* Valor (%) */}
                   <div className="col-span-1 sm:col-span-1">
-                    <Label className="sm:hidden text-[10px] uppercase font-semibold text-muted-foreground mb-1">
+                    <Label className="sm:hidden text-xs uppercase font-semibold text-muted-foreground mb-1">
                       {rule.paymentMethod === "credit" ? "Juros (%)" : "Valor (%)"}
                     </Label>
                     <div className="relative">
@@ -295,11 +295,11 @@ export function PaymentRulesSettingsForm() {
 
                   {/* Parcelas (De / Até - Específico para Juros de Crédito) */}
                   <div className="col-span-2 sm:col-span-3">
-                    <Label className="sm:hidden text-[10px] uppercase font-semibold text-muted-foreground mb-1">Parcelamento</Label>
+                    <Label className="sm:hidden text-xs uppercase font-semibold text-muted-foreground mb-1">Parcelamento</Label>
                     {rule.paymentMethod === "credit" ? (
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1 w-1/2">
-                          <span className="text-[10px] text-muted-foreground font-semibold">De</span>
+                          <span className="text-xs text-muted-foreground font-semibold">De</span>
                           <Input
                             type="number"
                             min="1"
@@ -310,7 +310,7 @@ export function PaymentRulesSettingsForm() {
                           />
                         </div>
                         <div className="flex items-center gap-1 w-1/2">
-                          <span className="text-[10px] text-muted-foreground font-semibold">Até</span>
+                          <span className="text-xs text-muted-foreground font-semibold">Até</span>
                           <Input
                             type="number"
                             min="1"
@@ -330,7 +330,7 @@ export function PaymentRulesSettingsForm() {
 
                   {/* Repassar para o cliente? */}
                   <div className="col-span-2 sm:col-span-2 flex justify-between sm:justify-center items-center">
-                    <Label className="sm:hidden text-[10px] uppercase font-semibold text-muted-foreground">Repassar Cliente?</Label>
+                    <Label className="sm:hidden text-xs uppercase font-semibold text-muted-foreground">Repassar Cliente?</Label>
                     {rule.type === "charge" ? (
                       <div className="h-9 flex items-center">
                         <Switch

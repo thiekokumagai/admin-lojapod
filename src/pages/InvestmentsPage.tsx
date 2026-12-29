@@ -149,7 +149,7 @@ export default function InvestmentsPage() {
         <CardContent>
           {isLoadingTransactions || isLoadingRegisters ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+              <Loader2 className="h-8 w-8 animate-spin text-slate-500" />
             </div>
           ) : !openRegister ? (
             <div className="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-200">
@@ -166,12 +166,12 @@ export default function InvestmentsPage() {
                             <span className="font-bold text-slate-700 text-sm">{tx.description || "-"}</span>
                             <span className="text-xs text-slate-500 font-medium mt-1">{format(new Date(tx.createdAt), "dd 'de' MMM, yyyy 'às' HH:mm", { locale: ptBR })}</span>
                          </div>
-                         <Badge variant={tx.type === "ENTRY" ? "default" : "destructive"} className={tx.type === "ENTRY" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200 shadow-none px-2 py-0 text-[10px]" : "bg-rose-100 text-rose-700 hover:bg-rose-200 border-rose-200 shadow-none px-2 py-0 text-[10px]"}>
+                         <Badge variant={tx.type === "ENTRY" ? "default" : "destructive"} className={tx.type === "ENTRY" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200 shadow-none px-2 py-0 text-xs" : "bg-rose-100 text-rose-700 hover:bg-rose-200 border-rose-200 shadow-none px-2 py-0 text-xs"}>
                            {tx.type === "ENTRY" ? "Entrada" : "Saída"}
                          </Badge>
                       </div>
                       <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-                         <Button variant="ghost" size="icon" className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 h-8 w-8" onClick={() => { if (window.confirm("Tem certeza que deseja excluir esta transação?")) { deleteTransaction(tx.id); } }} disabled={isDeleting}>
+                         <Button variant="ghost" size="icon" className="text-slate-500 hover:text-rose-600 hover:bg-rose-50 h-8 w-8" onClick={() => { if (window.confirm("Tem certeza que deseja excluir esta transação?")) { deleteTransaction(tx.id); } }} disabled={isDeleting}>
                            <Trash2 className="h-4 w-4" />
                          </Button>
                          <span className={`font-bold text-lg ${tx.type === "ENTRY" ? "text-emerald-600" : "text-rose-600"}`}>
@@ -218,7 +218,7 @@ export default function InvestmentsPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 h-8 w-8"
+                          className="text-slate-500 hover:text-rose-600 hover:bg-rose-50 h-8 w-8"
                           onClick={() => {
                             if (window.confirm("Tem certeza que deseja excluir esta transação?")) {
                               deleteTransaction(tx.id);

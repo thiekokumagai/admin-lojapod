@@ -231,11 +231,11 @@ export function ProductImageManager({
                 />
 
                 {isMain ? (
-                  <span className="pointer-events-none absolute left-1 top-1 rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                  <span className="pointer-events-none absolute left-1 top-1 rounded-md bg-primary px-1.5 py-0.5 text-xs font-bold text-primary-foreground">
                     Principal
                   </span>
                 ) : !isSaved ? (
-                  <span className="pointer-events-none absolute left-1 top-1 rounded-md bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="pointer-events-none absolute left-1 top-1 rounded-md bg-amber-500 px-1.5 py-0.5 text-xs font-bold text-white">
                     Nova
                   </span>
                 ) : null}
@@ -317,7 +317,7 @@ export function ProductImageManager({
               className="flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-dashed bg-muted/20 px-1 text-center text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Upload className="mb-1 h-6 w-6" />
-              <span className="text-[11px] font-medium">{totalImages === 0 ? "Adicionar fotos" : "Adicionar"}</span>
+              <span className="text-xs font-medium">{totalImages === 0 ? "Adicionar fotos" : "Adicionar"}</span>
             </button>
           )}
         </div>

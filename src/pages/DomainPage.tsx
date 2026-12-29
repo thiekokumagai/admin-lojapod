@@ -317,7 +317,7 @@ export default function DomainPage() {
               <p>
                 Entre no painel da sua conta de domínio (ex: Registro.br) e altere os <strong>Servidores DNS</strong> inserindo exatamente os dois endereços acima.
               </p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Após salvar no Registro.br, aguarde a propagação. Isso pode levar de alguns minutos até poucas horas.
               </p>
             </div>

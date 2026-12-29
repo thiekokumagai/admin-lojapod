@@ -45,7 +45,7 @@ function StatusBadge({ status }: { status: CashCheckStatus }) {
 }
 
 function DifferenceText({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-slate-400">—</span>;
+  if (value === null) return <span className="text-slate-500">—</span>;
   const color = Math.abs(value) < 0.005 ? "text-emerald-700" : value > 0 ? "text-amber-700" : "text-red-700";
   return (
     <span className={`font-semibold ${color}`}>
@@ -422,7 +422,7 @@ export default function CourierSettlementPage() {
                     },
                   ].map((box) => (
                     <div key={box.label} className="min-w-0 rounded-xl border bg-card p-2.5 sm:p-3">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{box.label}</p>
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{box.label}</p>
                       <p className="mt-1 break-words text-sm font-bold sm:text-base">{box.value}</p>
                     </div>
                   ))}
@@ -452,7 +452,7 @@ export default function CourierSettlementPage() {
                             <div className="flex items-center gap-1.5">
                               <p className="text-sm font-medium text-slate-800">{r.label}</p>
                               {updatedRows[r.key] && (
-                                <span className="inline-flex items-center rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                                <span className="inline-flex items-center rounded bg-amber-200 px-1.5 py-0.5 text-xs font-bold text-amber-900">
                                   atualizado agora
                                 </span>
                               )}
@@ -461,7 +461,7 @@ export default function CourierSettlementPage() {
                               Esperado <b>{brl(r.expected)}</b> · {r.orderCount} pedido(s)
                               {r.change > 0 ? ` · inclui troco ${brl(r.change)}` : ""}
                             </p>
-                            {r.optional && <p className="text-[11px] text-slate-400">Conferir no extrato (opcional)</p>}
+                            {r.optional && <p className="text-xs text-slate-500">Conferir no extrato (opcional)</p>}
                           </div>
                           <Input
                             aria-label={`Valor trazido em ${r.label}`}

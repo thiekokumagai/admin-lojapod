@@ -118,7 +118,7 @@ export function SimpleAddressForm({ onSave, onCancel }: SimpleAddressFormProps) 
       
       {/* Busca Google */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
         <Input 
           placeholder="Busque a rua no Google..." 
           className="pl-9 bg-white"
@@ -126,7 +126,7 @@ export function SimpleAddressForm({ onSave, onCancel }: SimpleAddressFormProps) 
           onChange={(e) => setQuery(e.target.value)}
         />
         {isSearching && (
-          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-slate-400" />
+          <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-slate-500" />
         )}
         
         {predictions.length > 0 && (
@@ -137,7 +137,7 @@ export function SimpleAddressForm({ onSave, onCancel }: SimpleAddressFormProps) 
                 className={`p-3 cursor-pointer hover:bg-slate-50 flex items-start gap-3 ${index < predictions.length - 1 ? 'border-b border-slate-100' : ''}`}
                 onClick={() => handleSelect(p)}
               >
-                <MapPin className="h-4 w-4 text-slate-400 mt-0.5" />
+                <MapPin className="h-4 w-4 text-slate-500 mt-0.5" />
                 <div>
                   <div className="font-medium text-sm text-slate-700">{p.mainText}</div>
                   <div className="text-xs text-slate-500">{p.secondaryText}</div>

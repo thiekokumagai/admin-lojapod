@@ -92,7 +92,7 @@ export default function CustomersPage() {
       {/* Toolbar / Filters */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative w-full md:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input 
             type="text" 
             placeholder="Buscar por nome ou telefone..." 
@@ -104,7 +104,7 @@ export default function CustomersPage() {
             <button 
               type="button"
               onClick={() => handleSearchChange("")} 
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100 transition-colors"
               title="Limpar busca"
             >
               <X className="h-4 w-4" />
@@ -168,12 +168,12 @@ export default function CustomersPage() {
         </div>
       ) : customers.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 bg-white/70 border border-slate-200/50 rounded-2xl text-center p-6 space-y-3">
-          <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+          <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
             <Users className="h-6 w-6" />
           </div>
           <div className="space-y-1">
             <h3 className="font-bold text-slate-800 text-lg">Nenhum cliente encontrado</h3>
-            <p className="text-xs text-slate-400 max-w-xs font-medium">
+            <p className="text-xs text-slate-500 max-w-xs font-medium">
               {statusFilter === "blocked"
                 ? "Nenhum cliente está na block list no momento."
                 : "Tente buscar por outro nome ou número de telefone."}
@@ -198,18 +198,18 @@ export default function CustomersPage() {
                       {customer.name}
                     </span>
                     {customer.isBlocked ? (
-                      <Badge variant="destructive" className="text-[10px] h-5 px-1.5 gap-1 shrink-0">
+                      <Badge variant="destructive" className="text-xs h-5 px-1.5 gap-1 shrink-0">
                         <Ban className="h-2.5 w-2.5" />
                         Bloqueado
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-[10px] h-5 px-1.5 text-emerald-600 border-emerald-200 bg-emerald-50 shrink-0">
+                      <Badge variant="outline" className="text-xs h-5 px-1.5 text-emerald-600 border-emerald-200 bg-emerald-50 shrink-0">
                         Ativo
                       </Badge>
                     )}
                   </div>
                   <span className="font-mono text-slate-500 text-xs mt-0.5 break-all">{formatPhone(customer.phone)}</span>
-                  <span className="text-slate-400 text-[10px] mt-1">Cadastro: {new Date(customer.createdAt).toLocaleDateString("pt-BR")}</span>
+                  <span className="text-slate-500 text-xs mt-1">Cadastro: {new Date(customer.createdAt).toLocaleDateString("pt-BR")}</span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap min-w-0">
@@ -231,7 +231,7 @@ export default function CustomersPage() {
                       </button>
                     )}
                   </div>
-                  <div className="w-8 h-8 shrink-0 ml-auto rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-400">
+                  <div className="w-8 h-8 shrink-0 ml-auto rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-500">
                     <ArrowRight className="h-4 w-4" />
                   </div>
                 </div>

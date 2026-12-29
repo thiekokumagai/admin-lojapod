@@ -270,7 +270,7 @@ export default function CouponFormModal({ isOpen, onClose, coupon }: Props) {
                   <Label className="text-sm font-bold text-slate-800 cursor-pointer" onClick={() => setApplyToPromotionalItems(!applyToPromotionalItems)}>
                     Aplicar em Itens Promocionais?
                   </Label>
-                  <p className="text-[12px] sm:text-[13px] text-slate-500 leading-tight">
+                  <p className="text-xs sm:text-sm text-slate-500 leading-tight">
                     Permite usar o cupom em produtos que já estão em promoção.
                   </p>
                 </div>
@@ -286,7 +286,7 @@ export default function CouponFormModal({ isOpen, onClose, coupon }: Props) {
                   <Label className="text-sm font-bold text-slate-800 cursor-pointer" onClick={() => setStatus(!status)}>
                     Status do Cupom
                   </Label>
-                  <p className="text-[12px] sm:text-[13px] text-slate-500 leading-tight">
+                  <p className="text-xs sm:text-sm text-slate-500 leading-tight">
                     Habilita ou desabilita o uso imediato do cupom.
                   </p>
                 </div>

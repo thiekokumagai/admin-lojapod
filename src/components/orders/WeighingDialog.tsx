@@ -264,11 +264,11 @@ export function WeighingDialog({
 
         <div className="grid grid-cols-3 gap-2 text-center text-sm">
           <div className="rounded-xl bg-slate-50 p-2">
-            <div className="text-[11px] text-slate-500">Bruto</div>
+            <div className="text-xs text-slate-500">Bruto</div>
             <div className="font-semibold tabular-nums">{grossKg !== null ? formatKg(grossKg) : "—"}</div>
           </div>
           <div className="rounded-xl bg-slate-50 p-2">
-            <Label htmlFor="tare" className="text-[11px] font-normal text-slate-500">Tara (g)</Label>
+            <Label htmlFor="tare" className="text-xs font-normal text-slate-500">Tara (g)</Label>
             <Input
               id="tare"
               inputMode="numeric"
@@ -279,7 +279,7 @@ export function WeighingDialog({
             />
           </div>
           <div className="rounded-xl bg-slate-50 p-2">
-            <div className="text-[11px] text-slate-500">Líquido</div>
+            <div className="text-xs text-slate-500">Líquido</div>
             <div className="font-semibold tabular-nums">{netKg !== null ? formatKg(netKg) : "—"}</div>
           </div>
         </div>

@@ -103,7 +103,7 @@ export default function CustomerDetailsPage() {
           <p className="text-sm font-semibold text-slate-500">Carregando detalhes do cliente...</p>
         </div>
       ) : !customer ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-3 text-slate-400 bg-white/40 border border-slate-200/50 rounded-2xl">
+        <div className="flex flex-col items-center justify-center py-24 gap-3 text-slate-500 bg-white/40 border border-slate-200/50 rounded-2xl">
           <User className="h-10 w-10" />
           <p className="text-sm font-semibold">Cliente não encontrado</p>
         </div>
@@ -123,12 +123,12 @@ export default function CustomerDetailsPage() {
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h1 className="text-2xl font-extrabold text-slate-800 tracking-tight">Detalhes do Cliente</h1>
                   {customer.isBlocked ? (
-                    <Badge variant="destructive" className="text-[11px] font-semibold h-5 px-2 gap-1 rounded-full">
+                    <Badge variant="destructive" className="text-xs font-semibold h-5 px-2 gap-1 rounded-full">
                       <Ban className="h-3 w-3" />
                       Bloqueado
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="text-[11px] font-semibold h-5 px-2 text-emerald-700 bg-emerald-50 border-emerald-200 rounded-full">
+                    <Badge variant="outline" className="text-xs font-semibold h-5 px-2 text-emerald-700 bg-emerald-50 border-emerald-200 rounded-full">
                       Ativo
                     </Badge>
                   )}
@@ -237,13 +237,13 @@ export default function CustomerDetailsPage() {
               {/* Pedidos */}
               <div className="space-y-4 bg-slate-50/50 p-5 rounded-2xl border border-slate-200/60 flex flex-col">
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                  <ShoppingBag className="h-4 w-4 text-slate-400" />
+                  <ShoppingBag className="h-4 w-4 text-slate-500" />
                   Histórico de Pedidos ({customer.orders?.length || 0})
                 </h3>
 
                 <div className="space-y-3">
                   {!customer.orders || customer.orders.length === 0 ? (
-                    <div className="bg-white rounded-xl border border-slate-200/60 p-6 text-center text-slate-400 font-medium text-sm">
+                    <div className="bg-white rounded-xl border border-slate-200/60 p-6 text-center text-slate-500 font-medium text-sm">
                       Nenhum pedido realizado.
                     </div>
                   ) : (
@@ -262,7 +262,7 @@ export default function CustomerDetailsPage() {
                             {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(order.totalOrder)}
                           </p>
                           <div className="mt-1 flex flex-wrap justify-end gap-1">
-                            <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${order.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700' : order.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+                            <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${order.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700' : order.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
                               {order.status === 'PENDING' && 'PENDENTE'}
                               {order.status === 'CONFIRMED' && 'CONFIRMADO'}
                               {order.status === 'DISPATCHED' && 'DESPACHADO'}
@@ -284,7 +284,7 @@ export default function CustomerDetailsPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                    <User className="h-4 w-4 text-slate-400" />
+                    <User className="h-4 w-4 text-slate-500" />
                     Dados Pessoais
                   </h3>
                   {!isEditing ? (
@@ -329,7 +329,7 @@ export default function CustomerDetailsPage() {
                     ) : (
                       <div className="font-semibold text-slate-800 text-base flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <Phone className="h-4 w-4 text-slate-400" />
+                          <Phone className="h-4 w-4 text-slate-500" />
                           <span>{formatPhone(customer.phone)}</span>
                         </div>
                         {customer.phone && (
@@ -357,7 +357,7 @@ export default function CustomerDetailsPage() {
                 {/* Último Endereço Usado (Principal) */}
                 {defaultAddress && (
                   <div className="bg-white rounded-xl border border-slate-200/60 p-4 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-bl-lg">
+                    <div className="absolute top-0 right-0 bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-bl-lg">
                       ÚLTIMO UTILIZADO (PRINCIPAL)
                     </div>
                     <div className="flex items-start justify-between">
@@ -367,14 +367,14 @@ export default function CustomerDetailsPage() {
                         <p className="text-sm text-slate-500 font-medium">{defaultAddress.city} - {defaultAddress.state}</p>
                         <p className="text-sm text-slate-500 font-medium mt-1 tracking-widest">{defaultAddress.cep}</p>
                         {defaultAddress.complement && (
-                          <p className="text-sm text-slate-400 mt-2 italic">{defaultAddress.complement}</p>
+                          <p className="text-sm text-slate-500 mt-2 italic">{defaultAddress.complement}</p>
                         )}
                       </div>
                       <Button 
                         variant="outline" 
                         size="icon" 
                         onClick={handleCopyAddress}
-                        className="h-8 w-8 text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition-colors shrink-0"
+                        className="h-8 w-8 text-slate-500 hover:text-violet-600 hover:bg-violet-50 transition-colors shrink-0"
                         title="Copiar Endereço"
                       >
                         {copiedAddress ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
@@ -389,13 +389,13 @@ export default function CustomerDetailsPage() {
               {/* Endereços */}
               <div className="space-y-4">
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-slate-400" />
+                  <MapPin className="h-4 w-4 text-slate-500" />
                   Endereços Salvos ({customer.addresses?.length || 0})
                 </h3>
 
                 <div className="space-y-3">
                   {customer.addresses?.length === 0 ? (
-                    <div className="bg-white rounded-xl border border-slate-200/60 p-6 text-center text-slate-400 font-medium text-sm">
+                    <div className="bg-white rounded-xl border border-slate-200/60 p-6 text-center text-slate-500 font-medium text-sm">
                       Nenhum endereço salvo.
                     </div>
                   ) : (
@@ -412,7 +412,7 @@ export default function CustomerDetailsPage() {
                         return (
                           <div key={addr.id} className="bg-white rounded-xl border border-slate-200/60 p-4 shadow-sm relative overflow-hidden">
                             {isPrincipal && (
-                              <div className="absolute top-0 right-0 bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-bl-lg">
+                              <div className="absolute top-0 right-0 bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-bl-lg">
                                 ÚLTIMO UTILIZADO (PRINCIPAL)
                               </div>
                             )}
@@ -421,7 +421,7 @@ export default function CustomerDetailsPage() {
                             <p className="text-sm text-slate-500 font-medium">{addr.city} - {addr.state}</p>
                             <p className="text-sm text-slate-500 font-medium mt-1 tracking-widest">{addr.cep}</p>
                             {addr.complement && (
-                              <p className="text-sm text-slate-400 mt-2 italic">{addr.complement}</p>
+                              <p className="text-sm text-slate-500 mt-2 italic">{addr.complement}</p>
                             )}
                           </div>
                         );

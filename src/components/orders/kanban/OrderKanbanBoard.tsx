@@ -166,7 +166,7 @@ export const OrderKanbanBoard: React.FC<OrderKanbanBoardProps> = ({
               >
                 <div className="flex items-center gap-1">
                   <Icon className="h-3 w-3 shrink-0" />
-                  <span className="text-[11px] font-bold truncate">
+                  <span className="text-xs font-bold truncate">
                     {item.label}
                   </span>
                 </div>
@@ -191,7 +191,7 @@ export const OrderKanbanBoard: React.FC<OrderKanbanBoardProps> = ({
             {totalTodayOrders} {totalTodayOrders === 1 ? "pedido hoje" : "pedidos hoje"}
           </span>
           <span className="text-slate-300">•</span>
-          <span className="text-slate-400">Arraste os cards entre as colunas ou use o botão de ação</span>
+          <span className="text-slate-500">Arraste os cards entre as colunas ou use o botão de ação</span>
         </div>
       </div>
 

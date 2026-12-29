@@ -483,7 +483,7 @@ export default function SuperAdminStoresPage() {
           <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
             {/* Busca */}
             <div className="relative flex-1 max-w-md">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="h-4 w-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 aria-label="Buscar lojas"
@@ -497,7 +497,7 @@ export default function SuperAdminStoresPage() {
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Limpar busca"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-600 rounded-md"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -644,7 +644,7 @@ export default function SuperAdminStoresPage() {
                       </h2>
                       <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${
                             store.isActive
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
                               : 'bg-red-50 text-red-700 border border-red-200/80'
@@ -658,7 +658,7 @@ export default function SuperAdminStoresPage() {
                           {store.isActive ? 'Ativa' : 'Inativa'}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${typeMeta.badgeClass}`}
+                          className={`px-2 py-0.5 rounded-full text-xs font-semibold ${typeMeta.badgeClass}`}
                         >
                           {typeMeta.label}
                         </span>
@@ -684,13 +684,13 @@ export default function SuperAdminStoresPage() {
                   {/* E-mail e Data */}
                   <div className="space-y-1.5 text-xs text-slate-600">
                     <div className="flex items-center gap-2">
-                      <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                      <Mail className="h-3.5 w-3.5 text-slate-500 shrink-0" />
                       <span className="truncate" title={store.adminEmail}>
                         {store.adminEmail}
                       </span>
                     </div>
                     {createdLabel && (
-                      <div className="flex items-center gap-2 text-slate-400">
+                      <div className="flex items-center gap-2 text-slate-500">
                         <Calendar className="h-3.5 w-3.5 shrink-0" />
                         <span>Criada em {createdLabel}</span>
                       </div>
@@ -700,31 +700,31 @@ export default function SuperAdminStoresPage() {
                   {/* Métricas */}
                   <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
                     <div className="bg-slate-50/90 border border-slate-100 rounded-xl px-2.5 py-2 text-center">
-                      <div className="flex items-center justify-center gap-1 text-slate-400 mb-0.5">
+                      <div className="flex items-center justify-center gap-1 text-slate-500 mb-0.5">
                         <Package className="h-3.5 w-3.5" />
                       </div>
                       <p className="text-sm font-bold text-slate-800 leading-tight">
                         {store._count?.products || 0}
                       </p>
-                      <p className="text-[10px] font-medium text-slate-500">produtos</p>
+                      <p className="text-xs font-medium text-slate-500">produtos</p>
                     </div>
                     <div className="bg-slate-50/90 border border-slate-100 rounded-xl px-2.5 py-2 text-center">
-                      <div className="flex items-center justify-center gap-1 text-slate-400 mb-0.5">
+                      <div className="flex items-center justify-center gap-1 text-slate-500 mb-0.5">
                         <ShoppingBag className="h-3.5 w-3.5" />
                       </div>
                       <p className="text-sm font-bold text-slate-800 leading-tight">
                         {store._count?.orders || 0}
                       </p>
-                      <p className="text-[10px] font-medium text-slate-500">pedidos</p>
+                      <p className="text-xs font-medium text-slate-500">pedidos</p>
                     </div>
                     <div className="bg-slate-50/90 border border-slate-100 rounded-xl px-2.5 py-2 text-center">
-                      <div className="flex items-center justify-center gap-1 text-slate-400 mb-0.5">
+                      <div className="flex items-center justify-center gap-1 text-slate-500 mb-0.5">
                         <Users className="h-3.5 w-3.5" />
                       </div>
                       <p className="text-sm font-bold text-slate-800 leading-tight">
                         {store._count?.customers || 0}
                       </p>
-                      <p className="text-[10px] font-medium text-slate-500">clientes</p>
+                      <p className="text-xs font-medium text-slate-500">clientes</p>
                     </div>
                   </div>
                 </div>
@@ -761,7 +761,7 @@ export default function SuperAdminStoresPage() {
                         setDeletingStore(store);
                         setDeleteConfirmInput('');
                       }}
-                      className="p-2 text-slate-400 hover:text-red-600 bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 rounded-lg transition"
+                      className="p-2 text-slate-500 hover:text-red-600 bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 rounded-lg transition"
                       title="Excluir Loja Permanentemente"
                       aria-label={`Excluir ${store.title}`}
                     >
@@ -796,7 +796,7 @@ export default function SuperAdminStoresPage() {
                 type="button"
                 onClick={closeCreateModal}
                 aria-label="Fechar modal de criação"
-                className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition"
+                className="p-1.5 text-slate-500 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -812,7 +812,7 @@ export default function SuperAdminStoresPage() {
 
                 {/* Identificação */}
                 <div className="space-y-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Identificação da Loja
                   </p>
                   <div>
@@ -885,7 +885,7 @@ export default function SuperAdminStoresPage() {
 
                 {/* Acesso do Administrador */}
                 <div className="space-y-3.5 pt-4 border-t border-slate-100">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Acesso do Administrador
                   </p>
                   <div>
@@ -938,7 +938,7 @@ export default function SuperAdminStoresPage() {
                         onClick={() => setShowCreatePassword((prev) => !prev)}
                         aria-label={showCreatePassword ? 'Ocultar senha inicial' : 'Mostrar senha inicial'}
                         title={showCreatePassword ? 'Ocultar senha' : 'Mostrar senha'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-700 rounded-lg transition"
                       >
                         {showCreatePassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -996,7 +996,7 @@ export default function SuperAdminStoresPage() {
                 type="button"
                 onClick={closeEditModal}
                 aria-label="Fechar modal de edição"
-                className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition shrink-0"
+                className="p-1.5 text-slate-500 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1012,7 +1012,7 @@ export default function SuperAdminStoresPage() {
 
                 {/* Identificação */}
                 <div className="space-y-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Dados da Loja
                   </p>
                   <div>
@@ -1088,7 +1088,7 @@ export default function SuperAdminStoresPage() {
 
                 {/* Acesso do Administrador */}
                 <div className="space-y-3.5 pt-4 border-t border-slate-100">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Acesso do Administrador
                   </p>
                   <div>
@@ -1117,10 +1117,10 @@ export default function SuperAdminStoresPage() {
                         htmlFor="edit-store-password"
                         className="flex items-center gap-1.5 text-sm font-medium text-slate-700"
                       >
-                        <KeyRound className="h-3.5 w-3.5 text-slate-400" />
+                        <KeyRound className="h-3.5 w-3.5 text-slate-500" />
                         <span>Redefinir Senha do Admin (Opcional)</span>
                       </label>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
                         Opcional
                       </span>
                     </div>
@@ -1146,7 +1146,7 @@ export default function SuperAdminStoresPage() {
                         onClick={() => setShowEditPassword((prev) => !prev)}
                         aria-label={showEditPassword ? 'Ocultar nova senha' : 'Mostrar nova senha'}
                         title={showEditPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-700 rounded-lg transition"
                       >
                         {showEditPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -1155,7 +1155,7 @@ export default function SuperAdminStoresPage() {
                         )}
                       </button>
                     </div>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Preencha apenas se quiser definir uma nova senha (mínimo 6 caracteres).
                     </p>
                   </div>

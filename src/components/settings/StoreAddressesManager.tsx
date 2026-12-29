@@ -665,7 +665,7 @@ export function StoreAddressesManager({
                             {addr.title}
                           </h4>
                           {isActive && (
-                            <Badge className="bg-emerald-600 hover:bg-emerald-600 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 text-white shadow-xs">
+                            <Badge className="bg-emerald-600 hover:bg-emerald-600 text-xs uppercase font-bold tracking-wider px-2 py-0.5 text-white shadow-xs">
                               Ativo no Frete &amp; Rodapé
                             </Badge>
                           )}
@@ -821,7 +821,7 @@ export function StoreAddressesManager({
                         <MapPin className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
                         <div>
                           <p className="font-semibold text-foreground">{p.mainText}</p>
-                          <p className="text-muted-foreground text-[11px]">{p.secondaryText}</p>
+                          <p className="text-muted-foreground text-xs">{p.secondaryText}</p>
                         </div>
                       </div>
                     ))}

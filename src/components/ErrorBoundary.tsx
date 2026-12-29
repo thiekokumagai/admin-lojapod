@@ -69,7 +69,7 @@ export class ErrorBoundary extends Component<Props, State> {
               {this.props.fallbackTitle || "Ops! Não foi possível carregar a página"}
             </h2>
 
-            <p className="text-sm text-slate-400 mb-6 leading-relaxed max-w-md">
+            <p className="text-sm text-slate-500 mb-6 leading-relaxed max-w-md">
               Ocorreu uma falha ao renderizar os componentes no dispositivo. Você pode recarregar a página ou limpar os dados em cache.
             </p>
 
@@ -106,7 +106,7 @@ export class ErrorBoundary extends Component<Props, State> {
               {this.state.showDetails && (
                 <div className="mt-3 p-3 bg-slate-950/80 border border-slate-800 rounded-lg text-xs font-mono text-rose-300 break-words max-h-48 overflow-y-auto">
                   <p className="font-bold mb-1">{this.state.error?.toString()}</p>
-                  <pre className="text-[11px] text-slate-400 whitespace-pre-wrap">
+                  <pre className="text-xs text-slate-500 whitespace-pre-wrap">
                     {this.state.errorInfo?.componentStack}
                   </pre>
                 </div>

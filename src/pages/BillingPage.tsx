@@ -136,7 +136,7 @@ export default function BillingPage() {
 
   if (loading) {
     return (
-      <div className="py-24 flex flex-col items-center justify-center text-slate-400 gap-3">
+      <div className="py-24 flex flex-col items-center justify-center text-slate-500 gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
         <span className="text-sm font-medium">Carregando dados de faturamento...</span>
       </div>
@@ -168,7 +168,7 @@ export default function BillingPage() {
         <div className="bg-white border rounded-2xl p-6 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-5">
             <div>
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Status Atual</span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Status Atual</span>
               <div className="mt-1 flex items-center gap-3">
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${
@@ -189,7 +189,7 @@ export default function BillingPage() {
             </div>
 
             <div className="text-left sm:text-right">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Valor Mensal</span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Valor Mensal</span>
               <div className="text-2xl font-black text-slate-900 mt-0.5">
                 {formatCurrency(Number(subscription.monthlyFee) || 150)}
                 <span className="text-xs font-normal text-slate-500">/mês</span>
@@ -277,11 +277,11 @@ export default function BillingPage() {
                     <div>
                       <h3 className="text-lg font-extrabold text-slate-900">{plan.name}</h3>
                       {plan.checkoutType === 'SINGLE_PRODUCT' ? (
-                        <span className="inline-block mt-1 bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold px-2 py-0.5 rounded-md">
+                        <span className="inline-block mt-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold px-2 py-0.5 rounded-md">
                           Produto Único + Assinatura
                         </span>
                       ) : (
-                        <span className="inline-block mt-1 bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold px-2 py-0.5 rounded-md">
+                        <span className="inline-block mt-1 bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold px-2 py-0.5 rounded-md">
                           Assinatura Recorrente
                         </span>
                       )}
@@ -293,7 +293,7 @@ export default function BillingPage() {
                       {plan.checkoutType === 'RECURRING_SUBSCRIPTION' && (
                         <span className="text-xs text-slate-500 font-medium">/mês</span>
                       )}
-                      <div className="text-[10px] text-slate-400 font-medium mt-0.5">
+                      <div className="text-xs text-slate-500 font-medium mt-0.5">
                         + R$ 0,99 de taxa de serviço
                       </div>
                     </div>
@@ -327,7 +327,7 @@ export default function BillingPage() {
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                       Assinatura Ativa & Em Dia
                     </div>
-                    <p className="text-[11px] text-emerald-700 font-medium">
+                    <p className="text-xs text-emerald-700 font-medium">
                       Próxima renovação em {formatDateUTC(targetDate)}. O botão de renovação ficará disponível 5 dias antes do vencimento.
                     </p>
                   </div>

@@ -209,12 +209,12 @@ export function ManualOrderLoyaltyCard({
                 }
               </span>
               {hasAnyReward && (
-                <span className="bg-emerald-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1 animate-pulse">
+                <span className="bg-emerald-500 text-white text-xs font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1 animate-pulse">
                   <Sparkles className="h-3 w-3" /> Prêmio Disponível!
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               {progType === "CASHBACK" && (
                 <>Saldo do cliente: <strong className="text-emerald-700 font-extrabold">{formatBRL(cashbackBalance)}</strong> ({program?.cashbackPercent || 5}% de volta por pedido)</>
               )}
@@ -232,7 +232,7 @@ export function ManualOrderLoyaltyCard({
         </div>
 
         {card?.totalCompleted ? (
-          <span className="text-[11px] font-semibold text-slate-500 bg-white/80 px-2 py-1 rounded-md border border-slate-200">
+          <span className="text-xs font-semibold text-slate-500 bg-white/80 px-2 py-1 rounded-md border border-slate-200">
             Resgatou {card.totalCompleted}x 🏆
           </span>
         ) : null}
@@ -249,12 +249,12 @@ export function ManualOrderLoyaltyCard({
                 <div
                   key={idx}
                   title={`Selo ${idx + 1}`}
-                  className={`h-6 w-6 rounded-md flex items-center justify-center text-[10px] font-bold transition-all ${
+                  className={`h-6 w-6 rounded-md flex items-center justify-center text-xs font-bold transition-all ${
                     hasStamp
                       ? "bg-emerald-600 text-white shadow-2xs"
                       : isLast
                       ? "bg-amber-100 border border-amber-300 text-amber-700"
-                      : "bg-white border border-slate-200 text-slate-400"
+                      : "bg-white border border-slate-200 text-slate-500"
                   }`}
                 >
                   {hasStamp ? <CheckCircle2 className="h-3 w-3" /> : isLast ? <Gift className="h-3 w-3" /> : idx + 1}

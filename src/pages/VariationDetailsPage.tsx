@@ -484,7 +484,7 @@ export default function VariationDetailsPage() {
                   />
                   {searchFilter && (
                     <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
-                      <span className="text-[11px] text-muted-foreground font-mono">
+                      <span className="text-xs text-muted-foreground font-mono">
                         {filteredFieldsWithIndex.length}
                       </span>
                       <button
@@ -543,7 +543,7 @@ export default function VariationDetailsPage() {
                           )}
                           title={searchFilter.trim() ? "Limpe o filtro de busca para arrastar" : "Arrastar para reordenar"}
                         />
-                        <span className="flex items-center justify-center text-[10px] sm:text-[11px] font-mono font-medium text-muted-foreground bg-muted/60 rounded px-1.5 py-0.5 min-w-[22px] select-none">
+                        <span className="flex items-center justify-center text-xs sm:text-xs font-mono font-medium text-muted-foreground bg-muted/60 rounded px-1.5 py-0.5 min-w-[22px] select-none">
                           {String(originalIndex + 1).padStart(2, "0")}
                         </span>
                       </div>
@@ -621,7 +621,7 @@ export default function VariationDetailsPage() {
                   Adicionar linha vazia
                 </Button>
 
-                <p className="text-[11px] sm:text-xs text-muted-foreground text-center sm:text-right">
+                <p className="text-xs sm:text-xs text-muted-foreground text-center sm:text-right">
                   Dica: use a barra rápida acima ou &quot;Em lote&quot; para colar dezenas de opções.
                 </p>
               </div>
@@ -670,12 +670,12 @@ export default function VariationDetailsPage() {
               {fields.length} {fields.length === 1 ? "opção" : "opções"}
             </span>
             {isSavingOrder ? (
-              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <Loader2 className="h-2.5 w-2.5 animate-spin text-primary" />
                 Salvando ordem...
               </span>
             ) : (
-              <span className="text-[10px] text-muted-foreground">Pronto para salvar</span>
+              <span className="text-xs text-muted-foreground">Pronto para salvar</span>
             )}
           </div>
 
@@ -738,7 +738,7 @@ export default function VariationDetailsPage() {
               <span className="font-medium text-foreground">
                 {bulkParsedCount} {bulkParsedCount === 1 ? "opção detectada" : "opções detectadas"}
               </span>
-              <span className="text-[11px]">Linhas ou vírgulas</span>
+              <span className="text-xs">Linhas ou vírgulas</span>
             </div>
           </div>
 

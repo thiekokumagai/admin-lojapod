@@ -514,7 +514,7 @@ export default function LoyaltyPage() {
   const getStatusBadge = (status: string) => {
     if (status === "COMPLETED") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-xs sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
           <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
           <span>Prêmio Pronto</span>
         </span>
@@ -522,7 +522,7 @@ export default function LoyaltyPage() {
     }
     if (status === "EXPIRED") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-xs sm:text-xs font-semibold bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">
           <AlertCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
           <span>Expirado</span>
         </span>
@@ -530,14 +530,14 @@ export default function LoyaltyPage() {
     }
     if (status === "REDEEMED") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-xs sm:text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
           <Gift className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
           <span>Resgatado</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-xs sm:text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
         <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
         <span>Em Progresso</span>
       </span>
@@ -636,7 +636,7 @@ export default function LoyaltyPage() {
         <div className="flex items-start sm:items-center gap-3 sm:gap-4">
           <div
             className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
-              program?.isActive ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-400"
+              program?.isActive ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-500"
             }`}
           >
             <currentProgramType.icon className="w-6 h-6" />
@@ -647,7 +647,7 @@ export default function LoyaltyPage() {
                 Modo: <span className="text-primary">{currentProgramType.title}</span> ({currentProgramType.badge})
               </h2>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                   program?.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"
                 }`}
               >
@@ -684,7 +684,7 @@ export default function LoyaltyPage() {
               <Gift className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>Brindes</span>
               {pendingRedemptionsCount > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 bg-emerald-500 text-white rounded-full text-[10px] font-extrabold animate-pulse">
+                <span className="ml-1 px-1.5 py-0.2 bg-emerald-500 text-white rounded-full text-xs font-extrabold animate-pulse">
                   {pendingRedemptionsCount}
                 </span>
               )}
@@ -711,7 +711,7 @@ export default function LoyaltyPage() {
                 <User className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block truncate">
+                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider block truncate">
                   Total Clientes
                 </span>
                 <div className="text-lg sm:text-xl font-black text-slate-900 leading-tight">
@@ -747,7 +747,7 @@ export default function LoyaltyPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
-                  <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block truncate">
+                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider block truncate">
                     {program?.type === "CASHBACK"
                       ? "Maior Cashback"
                       : program?.type === "FREE_PRODUCT"
@@ -784,7 +784,7 @@ export default function LoyaltyPage() {
                 <Gift className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block truncate">
+                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider block truncate">
                   Prêmio Pronto
                 </span>
                 <div className="text-lg sm:text-xl font-black text-emerald-600 leading-tight">
@@ -809,7 +809,7 @@ export default function LoyaltyPage() {
                 <Clock className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block truncate">
+                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider block truncate">
                   Vencendo Logo
                 </span>
                 <div className="text-lg sm:text-xl font-black text-orange-600 leading-tight">
@@ -824,7 +824,7 @@ export default function LoyaltyPage() {
             <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
               {/* Campo de Busca */}
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                 <Input
                   placeholder="Buscar por cliente ou telefone..."
                   value={searchTerm}
@@ -840,7 +840,7 @@ export default function LoyaltyPage() {
                       setSearchTerm("");
                       setPage(1);
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 p-1"
                     title="Limpar busca"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -943,7 +943,7 @@ export default function LoyaltyPage() {
             {isFilterActive && (
               <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs flex-wrap gap-2">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-slate-400 font-medium flex items-center gap-1">
+                  <span className="text-slate-500 font-medium flex items-center gap-1">
                     <Filter className="w-3.5 h-3.5" /> Ativos:
                   </span>
                   {searchTerm && (
@@ -1037,12 +1037,12 @@ export default function LoyaltyPage() {
           {/* Cards Mobile (Padronização de Layout da Loja) */}
           <div className="grid md:hidden gap-3">
             {isLoadingCards ? (
-              <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-200/60 p-6 flex items-center justify-center gap-2">
+              <div className="py-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200/60 p-6 flex items-center justify-center gap-2">
                 <Loader2 className="w-5 h-5 animate-spin text-primary" />
                 <span>Carregando participantes...</span>
               </div>
             ) : cards.length === 0 ? (
-              <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-200/60 p-6">
+              <div className="py-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200/60 p-6">
                 Nenhum cliente encontrado com os filtros atuais.
               </div>
             ) : (
@@ -1069,29 +1069,29 @@ export default function LoyaltyPage() {
                           {isRankingByModality && hasScore && (
                             <span className="shrink-0">
                               {cardRank === 1 ? (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
                                   🥇 1º
                                 </span>
                               ) : cardRank === 2 ? (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-300">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-300">
                                   🥈 2º
                                 </span>
                               ) : cardRank === 3 ? (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-900/80 border border-amber-200">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-900/80 border border-amber-200">
                                   🥉 3º
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 font-mono">
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500 font-mono">
                                   #{cardRank}
                                 </span>
                               )}
                             </span>
                           )}
-                          <User className="w-4 h-4 text-slate-400 shrink-0" />
+                          <User className="w-4 h-4 text-slate-500 shrink-0" />
                           <span className="truncate">{card.customerName || "Cliente sem nome"}</span>
                         </div>
                         <div className="text-xs text-slate-500 font-mono flex items-center gap-1.5 mt-0.5 truncate">
-                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <Phone className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                           <span className="truncate">{formatPhoneNumber(card.customerPhone)}</span>
                         </div>
                       </div>
@@ -1100,7 +1100,7 @@ export default function LoyaltyPage() {
 
                     <div className="p-3 bg-slate-50 rounded-xl flex items-center justify-between gap-2 border border-slate-100 min-w-0">
                       <div className="flex-1 min-w-0">
-                        <span className="text-[10px] sm:text-[11px] text-slate-400 uppercase font-bold tracking-wider block mb-1">
+                        <span className="text-xs sm:text-xs text-slate-500 uppercase font-bold tracking-wider block mb-1">
                           Progresso / Saldo
                         </span>
                         {program?.type === "CASHBACK" ? (
@@ -1113,7 +1113,7 @@ export default function LoyaltyPage() {
                               <Coins className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                               {Number(card.pointsBalance || 0).toLocaleString("pt-BR")} pts
                             </span>
-                            <span className="block text-[10px] text-slate-400 font-normal truncate mt-0.5">
+                            <span className="block text-xs text-slate-500 font-normal truncate mt-0.5">
                               {formatBRL(
                                 (Number(card.pointsBalance) || 0) * (Number(program.pointsRedemptionValue) || 0.05)
                               )}
@@ -1126,7 +1126,7 @@ export default function LoyaltyPage() {
                         ) : program?.type === "HYBRID" ? (
                           <div className="space-y-1 min-w-0">
                             <div className="font-bold text-slate-900 text-sm truncate">
-                              {card.currentStamps} <span className="text-slate-400 font-normal">/ {maxStamps} selos</span>
+                              {card.currentStamps} <span className="text-slate-500 font-normal">/ {maxStamps} selos</span>
                             </div>
                             <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
                               <div
@@ -1136,14 +1136,14 @@ export default function LoyaltyPage() {
                                 style={{ width: `${progressPct}%` }}
                               />
                             </div>
-                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 inline-block">
+                            <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 inline-block">
                               {Number(card.pointsBalance || 0).toLocaleString("pt-BR")} pts
                             </span>
                           </div>
                         ) : (
                           <div className="space-y-1 min-w-0">
                             <div className="font-bold text-slate-900 text-sm truncate">
-                              {card.currentStamps} <span className="text-slate-400 font-normal">/ {maxStamps} selos</span>
+                              {card.currentStamps} <span className="text-slate-500 font-normal">/ {maxStamps} selos</span>
                             </div>
                             <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
                               <div
@@ -1158,7 +1158,7 @@ export default function LoyaltyPage() {
                       </div>
 
                       <div className="text-right shrink-0 border-l border-slate-200 pl-3">
-                        <span className="text-[10px] sm:text-[11px] text-slate-400 uppercase font-bold tracking-wider block mb-0.5">
+                        <span className="text-xs sm:text-xs text-slate-500 uppercase font-bold tracking-wider block mb-0.5">
                           Ciclos
                         </span>
                         <span className="font-bold text-slate-800 text-xs">{card.totalCompleted}x 🏆</span>
@@ -1167,7 +1167,7 @@ export default function LoyaltyPage() {
 
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs text-slate-500 min-w-0">
                       <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                         <span className="truncate text-xs">
                           {card.expiresAt ? `Validade: ${formatDate(card.expiresAt)}` : "Sem validade definida"}
                         </span>
@@ -1247,7 +1247,7 @@ export default function LoyaltyPage() {
                 <tbody className="divide-y divide-slate-100">
                   {isLoadingCards ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                      <td colSpan={6} className="py-12 text-center text-slate-500">
                         <div className="flex items-center justify-center gap-2">
                           <Loader2 className="w-5 h-5 animate-spin text-primary" />
                           <span>Carregando participantes...</span>
@@ -1256,7 +1256,7 @@ export default function LoyaltyPage() {
                     </tr>
                   ) : cards.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                      <td colSpan={6} className="py-12 text-center text-slate-500">
                         Nenhum cliente encontrado com os filtros atuais.
                       </td>
                     </tr>
@@ -1298,11 +1298,11 @@ export default function LoyaltyPage() {
                                   )}
                                 </span>
                               )}
-                              <User className="w-4 h-4 text-slate-400 shrink-0" />
+                              <User className="w-4 h-4 text-slate-500 shrink-0" />
                               <span>{card.customerName || "Cliente sem nome"}</span>
                             </div>
                             <div className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
-                              <Phone className="w-3.5 h-3.5 text-slate-400" />
+                              <Phone className="w-3.5 h-3.5 text-slate-500" />
                               {formatPhoneNumber(card.customerPhone)}
                             </div>
                           </td>
@@ -1311,7 +1311,7 @@ export default function LoyaltyPage() {
                             {program?.type === "CASHBACK" ? (
                               <div className="font-bold text-emerald-600 text-sm">
                                 {formatBRL(Number(card.cashbackBalance) || 0)}
-                                <span className="block text-[11px] text-slate-400 font-normal">Saldo de cashback</span>
+                                <span className="block text-xs text-slate-500 font-normal">Saldo de cashback</span>
                               </div>
                             ) : program?.type === "POINTS_DISCOUNT" ? (
                               <div className="flex flex-col items-center">
@@ -1319,7 +1319,7 @@ export default function LoyaltyPage() {
                                   <Coins className="w-4 h-4 text-amber-500 shrink-0" />
                                   <span>{Number(card.pointsBalance || 0).toLocaleString("pt-BR")} pts</span>
                                 </div>
-                                <span className="block text-[11px] text-slate-400 font-normal mt-0.5">
+                                <span className="block text-xs text-slate-500 font-normal mt-0.5">
                                   equivale a{" "}
                                   {formatBRL(
                                     (Number(card.pointsBalance) || 0) * (Number(program.pointsRedemptionValue) || 0.05)
@@ -1331,7 +1331,7 @@ export default function LoyaltyPage() {
                                 <div className="font-bold text-slate-900 text-sm">
                                   {card.currentStamps} {card.currentStamps === 1 ? "pedido" : "pedidos"}
                                 </div>
-                                <span className="text-[11px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                <span className="text-xs text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                                   {(() => {
                                     const tiers = Array.isArray(program?.progressiveTiers)
                                       ? [...program.progressiveTiers].sort((a: any, b: any) => a.minOrders - b.minOrders)
@@ -1345,7 +1345,7 @@ export default function LoyaltyPage() {
                             ) : program?.type === "HYBRID" ? (
                               <div className="flex flex-col items-center gap-1.5">
                                 <div className="font-bold text-slate-900 text-sm">
-                                  {card.currentStamps} <span className="text-slate-400 font-normal">/ {maxStamps} selos</span>
+                                  {card.currentStamps} <span className="text-slate-500 font-normal">/ {maxStamps} selos</span>
                                 </div>
                                 <div className="w-28 bg-slate-100 h-2 rounded-full overflow-hidden">
                                   <div
@@ -1355,7 +1355,7 @@ export default function LoyaltyPage() {
                                     style={{ width: `${progressPct}%` }}
                                   />
                                 </div>
-                                <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                                <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                                   {Number(card.pointsBalance || 0).toLocaleString("pt-BR")} pts (
                                   {formatBRL(
                                     (Number(card.pointsBalance) || 0) * (Number(program.pointsRedemptionValue) || 0.05)
@@ -1366,7 +1366,7 @@ export default function LoyaltyPage() {
                             ) : (
                               <div className="flex flex-col items-center gap-1.5">
                                 <div className="font-bold text-slate-900 text-sm">
-                                  {card.currentStamps} <span className="text-slate-400 font-normal">/ {maxStamps} selos</span>
+                                  {card.currentStamps} <span className="text-slate-500 font-normal">/ {maxStamps} selos</span>
                                 </div>
                                 <div className="w-28 bg-slate-100 h-2 rounded-full overflow-hidden">
                                   <div
@@ -1384,17 +1384,17 @@ export default function LoyaltyPage() {
 
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                               {card.expiresAt ? (
                                 <span>
                                   Até <strong>{formatDate(card.expiresAt)}</strong> (23:59)
                                 </span>
                               ) : (
-                                <span className="text-slate-400">Não iniciado</span>
+                                <span className="text-slate-500">Não iniciado</span>
                               )}
                             </div>
                             {card.startedAt && (
-                              <div className="text-[11px] text-slate-400 mt-0.5">
+                              <div className="text-xs text-slate-500 mt-0.5">
                                 Iniciado em: {formatDate(card.startedAt)}
                               </div>
                             )}
@@ -1445,12 +1445,12 @@ export default function LoyaltyPage() {
             {hasNextPage && (
               <div ref={loaderRef} className="flex flex-col items-center justify-center gap-2 py-4">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                <span className="text-xs text-slate-400 font-medium">Carregando mais participantes ao rolar...</span>
+                <span className="text-xs text-slate-500 font-medium">Carregando mais participantes ao rolar...</span>
               </div>
             )}
 
             {!hasNextPage && cards.length > 0 && (
-              <div className="text-xs text-slate-400 font-medium py-2">
+              <div className="text-xs text-slate-500 font-medium py-2">
                 ✓ Todos os {totalItems} participantes foram carregados
               </div>
             )}
@@ -1470,11 +1470,11 @@ export default function LoyaltyPage() {
           {/* Cards Mobile para Brindes */}
           <div className="grid md:hidden gap-3">
             {isLoadingRedemptions ? (
-              <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-200/60 p-6">
+              <div className="py-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200/60 p-6">
                 Carregando resgates...
               </div>
             ) : redemptions.length === 0 ? (
-              <div className="py-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-200/60 p-6">
+              <div className="py-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200/60 p-6">
                 Nenhum brinde resgatado até o momento.
               </div>
             ) : (
@@ -1494,11 +1494,11 @@ export default function LoyaltyPage() {
                     </div>
                     <div className="shrink-0">
                       {item.status === "PENDING_DELIVERY" ? (
-                        <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                           ⏳ Separar Brinde
                         </span>
                       ) : (
-                        <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
                           ✅ {item.rewardType === 'POINTS_DISCOUNT' || item.rewardType === 'CASHBACK' ? 'Aplicado' : 'Entregue'}
                         </span>
                       )}
@@ -1507,7 +1507,7 @@ export default function LoyaltyPage() {
 
                   <div className="p-3 bg-slate-50 rounded-xl flex flex-col gap-1.5 border border-slate-100 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 font-medium">Recompensa:</span>
+                      <span className="text-slate-500 font-medium">Recompensa:</span>
                       <span 
                         className={`font-semibold px-2 py-0.5 rounded-md border inline-flex items-center gap-1 max-w-[200px] truncate ${
                           item.rewardType === 'FREE_PRODUCT' || item.rewardType === 'HYBRID'
@@ -1530,7 +1530,7 @@ export default function LoyaltyPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-slate-400 text-[11px]">
+                    <div className="flex items-center justify-between text-slate-500 text-xs">
                       <span>Data:</span>
                       <span>
                         {new Date(item.createdAt).toLocaleString("pt-BR", {
@@ -1576,13 +1576,13 @@ export default function LoyaltyPage() {
                 <tbody className="divide-y divide-slate-100">
                   {isLoadingRedemptions ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                      <td colSpan={6} className="py-12 text-center text-slate-500">
                         Carregando resgates...
                       </td>
                     </tr>
                   ) : redemptions.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-slate-400">
+                      <td colSpan={6} className="py-12 text-center text-slate-500">
                         Nenhum brinde resgatado até o momento.
                       </td>
                     </tr>
@@ -1600,7 +1600,7 @@ export default function LoyaltyPage() {
                         </td>
                         <td className="px-5 py-3">
                           <div className="font-semibold text-slate-900 text-xs sm:text-sm">{item.customerName || "Cliente"}</div>
-                          <div className="text-[11px] text-slate-500">{formatPhoneNumber(item.customerPhone)}</div>
+                          <div className="text-xs text-slate-500">{formatPhoneNumber(item.customerPhone)}</div>
                         </td>
                         <td className="px-5 py-3">
                           <span 
@@ -1622,11 +1622,11 @@ export default function LoyaltyPage() {
                         </td>
                         <td className="px-5 py-3 text-center">
                           {item.status === "PENDING_DELIVERY" ? (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                               ⏳ Separar Brinde
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
                               ✅ {item.rewardType === 'POINTS_DISCOUNT' || item.rewardType === 'CASHBACK' ? 'Aplicado' : 'Entregue'}
                             </span>
                           )}
@@ -1694,11 +1694,11 @@ export default function LoyaltyPage() {
                       }`}
                     >
                       <div className="flex items-center gap-2">
-                        <Icon className={`w-4 h-4 ${isSelected ? "text-primary" : "text-slate-400"}`} />
+                        <Icon className={`w-4 h-4 ${isSelected ? "text-primary" : "text-slate-500"}`} />
                         <span className="font-bold text-xs text-slate-900">{t.title}</span>
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-1 leading-tight">{t.desc}</p>
-                      <span className="text-[10px] text-primary font-semibold mt-1 block">{t.example}</span>
+                      <p className="text-xs text-slate-500 mt-1 leading-tight">{t.desc}</p>
+                      <span className="text-xs text-primary font-semibold mt-1 block">{t.example}</span>
                     </div>
                   );
                 })}
@@ -1723,7 +1723,7 @@ export default function LoyaltyPage() {
                     placeholder="Ex: 10"
                     required
                   />
-                  <p className="text-[11px] text-slate-400">Ex: 10 pedidos para completar.</p>
+                  <p className="text-xs text-slate-500">Ex: 10 pedidos para completar.</p>
                 </div>
 
                 <div className="space-y-1.5">
@@ -1747,7 +1747,7 @@ export default function LoyaltyPage() {
                     <Label className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
                       <TrendingUp className="w-4 h-4 text-emerald-600" /> Níveis de Desconto Progressivo
                     </Label>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Defina a quantidade de compras necessárias para o cliente subir de nível e ganhar mais desconto.
                     </p>
                   </div>
@@ -1820,7 +1820,7 @@ export default function LoyaltyPage() {
                             }}
                             className="h-8 pr-6 text-center font-bold rounded-lg text-emerald-700 text-xs"
                           />
-                          <Percent className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 text-slate-400" />
+                          <Percent className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 text-slate-500" />
                         </div>
                         <span className="text-xs text-slate-500">off</span>
                       </div>
@@ -1833,7 +1833,7 @@ export default function LoyaltyPage() {
                           const updated = (configForm.progressiveTiers || []).filter((_, i) => i !== idx);
                           setConfigForm((prev) => ({ ...prev, progressiveTiers: updated }));
                         }}
-                        className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg shrink-0 ml-auto"
+                        className="h-8 w-8 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg shrink-0 ml-auto"
                         title="Remover nível"
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -1859,9 +1859,9 @@ export default function LoyaltyPage() {
                     }}
                     className="h-10 rounded-xl bg-white pr-8 font-bold"
                   />
-                  <Percent className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Percent className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
                 </div>
-                <p className="text-[11px] text-emerald-700">Ex: 5% = em uma compra de R$ 100, o cliente ganha R$ 5 de saldo.</p>
+                <p className="text-xs text-emerald-700">Ex: 5% = em uma compra de R$ 100, o cliente ganha R$ 5 de saldo.</p>
               </div>
             )}
 
@@ -1893,14 +1893,14 @@ export default function LoyaltyPage() {
                       onChange={(e) => handlePointsRedemptionChange(e.target.value)}
                       className="h-10 rounded-xl bg-white font-semibold"
                     />
-                    <p className="text-[11px] text-amber-700">Ex: R$ 0,05 = 100 pontos valem R$ 5,00 de desconto.</p>
+                    <p className="text-xs text-amber-700">Ex: R$ 0,05 = 100 pontos valem R$ 5,00 de desconto.</p>
                   </div>
                 </div>
 
                 <div className="space-y-1.5 pt-1 border-t border-amber-200/60">
                   <Label className="text-xs font-semibold text-amber-900 flex items-center justify-between">
                     <span>Mínimo de Pontos para Resgate</span>
-                    <span className="text-[11px] text-amber-700 font-normal">0 = sem mínimo</span>
+                    <span className="text-xs text-amber-700 font-normal">0 = sem mínimo</span>
                   </Label>
                   <Input
                     type="text"
@@ -1914,7 +1914,7 @@ export default function LoyaltyPage() {
                     className="h-10 rounded-xl bg-white"
                     placeholder="Ex: 100 (equivale a R$ 5,00)"
                   />
-                  <p className="text-[11px] text-amber-700">
+                  <p className="text-xs text-amber-700">
                     O cliente só poderá aplicar o desconto se tiver atingido essa pontuação mínima.
                   </p>
                 </div>
@@ -1933,7 +1933,7 @@ export default function LoyaltyPage() {
                   onChange={(e) => handleMinOrderChange(e.target.value)}
                   className="h-10 rounded-xl font-semibold"
                 />
-                <p className="text-[11px] text-slate-400">R$ 0,00 para pontuar em qualquer compra.</p>
+                <p className="text-xs text-slate-500">R$ 0,00 para pontuar em qualquer compra.</p>
               </div>
 
               <div className="space-y-1.5">
@@ -1956,7 +1956,7 @@ export default function LoyaltyPage() {
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200/60 text-[11px] text-amber-800 flex items-start gap-2">
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200/60 text-xs text-amber-800 flex items-start gap-2">
               <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
               <span>
                 <strong>Ajuste de fuso horário seguro:</strong> O ciclo expira pontualmente às 23:59:59 do último dia no
@@ -2044,7 +2044,7 @@ export default function LoyaltyPage() {
                   <Plus className="w-4 h-4" />
                 </Button>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-500">
                 Use valores positivos para adicionar (ex: 1, 2) ou negativos para subtrair.
               </p>
             </div>

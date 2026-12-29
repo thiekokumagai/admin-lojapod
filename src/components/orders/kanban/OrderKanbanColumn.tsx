@@ -170,7 +170,7 @@ export const OrderKanbanColumn: React.FC<OrderKanbanColumnProps> = ({
             <h3 className="font-extrabold text-sm tracking-tight text-slate-800">
               {config.title}
             </h3>
-            <p className="text-[10px] text-slate-500 font-medium hidden sm:block">
+            <p className="text-xs text-slate-500 font-medium hidden sm:block">
               {config.subtitle}
             </p>
           </div>
@@ -191,13 +191,13 @@ export const OrderKanbanColumn: React.FC<OrderKanbanColumnProps> = ({
       >
         {orders.length === 0 ? (
           <div className="h-full min-h-[220px] flex flex-col items-center justify-center p-6 text-center rounded-xl border border-dashed border-slate-200/90 bg-white/40">
-            <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
+            <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 mb-2">
               <Inbox className="h-5 w-5" />
             </div>
             <h4 className="font-bold text-xs text-slate-700 mb-1">
               {config.emptyTitle}
             </h4>
-            <p className="text-[11px] text-slate-400 font-medium max-w-[200px]">
+            <p className="text-xs text-slate-500 font-medium max-w-[200px]">
               {config.emptyDesc}
             </p>
           </div>

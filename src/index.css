@@ -21,7 +21,7 @@
     --secondary-foreground: 222 47% 11%;
 
     --muted: 210 20% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted-foreground: 215 16% 44%; /* 47% ficava abaixo de 4,5:1 sobre --muted */
 
     --accent: 162 63% 41%;
     --accent-foreground: 0 0% 100%;
@@ -147,4 +147,55 @@
    para o gerenciador de senhas do navegador não preencher. Ver lib/no-autofill.ts / SecretInput. */
 input[data-secret-mask="true"] {
   -webkit-text-security: disc;
+}
+
+/* Vidro em camadas: translúcido com desfoque só quando o navegador suporta;
+   senão (ou com "reduzir transparência" ligado) o fundo fica sólido para não perder contraste. */
+@layer components {
+  .glass-surface {
+    background-color: hsl(var(--background));
+  }
+  .glass-scrim {
+    background-color: rgb(0 0 0 / 0.6);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-surface {
+      background-color: hsl(var(--background) / 0.82);
+      -webkit-backdrop-filter: blur(16px) saturate(1.6);
+      backdrop-filter: blur(16px) saturate(1.6);
+    }
+    .glass-scrim {
+      background-color: rgb(0 0 0 / 0.45);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-surface {
+      background-color: hsl(var(--background));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .glass-scrim {
+      background-color: rgb(0 0 0 / 0.75);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Foco visível padrão em todo item clicável (navegação por Tab). :where() tem
+   especificidade zero: componentes com o próprio anel (focus-visible:ring-*) continuam valendo. */
+@layer base {
+  :where(a[href], button, [role="button"], [role="tab"], [role="link"], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
 }

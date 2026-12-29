@@ -21,7 +21,7 @@ const ABC_STYLE: Record<AbcClass, string> = {
 function AbcBadge({ abc }: { abc: AbcClass | undefined }) {
   if (!abc) return <span className="text-muted-foreground">--</span>;
   return (
-    <span className={`inline-flex h-5 w-5 items-center justify-center rounded-md border text-[11px] font-bold ${ABC_STYLE[abc]}`}>
+    <span className={`inline-flex h-5 w-5 items-center justify-center rounded-md border text-xs font-bold ${ABC_STYLE[abc]}`}>
       {abc}
     </span>
   );
@@ -47,7 +47,7 @@ function VariationsToggle({ item, open, onToggle }: { item: BestSellerItem; open
       onClick={onToggle}
       aria-expanded={open}
       aria-label={`${open ? "Esconder" : "Ver"} variações de ${item.title}`}
-      className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] font-semibold text-primary hover:underline"
+      className="mt-0.5 inline-flex items-center gap-0.5 text-xs font-semibold text-primary hover:underline"
     >
       <ChevronRight className={`h-3 w-3 transition-transform ${open ? "rotate-90" : ""}`} aria-hidden="true" />
       {count} {count === 1 ? "variação" : "variações"}
@@ -187,7 +187,7 @@ export function ProductsTab({ range, stats, missingCost, categories, categoryId,
                             <ProductThumb item={item} />
                             <div className="min-w-0">
                               <p className="text-sm font-semibold text-foreground truncate max-w-[280px]">{item.title}</p>
-                              <p className="text-[11px] text-muted-foreground truncate">{item.categoryTitle}</p>
+                              <p className="text-xs text-muted-foreground truncate">{item.categoryTitle}</p>
                               <VariationsToggle
                                 item={item}
                                 open={openVariations.has(item.id)}
@@ -199,7 +199,7 @@ export function ProductsTab({ range, stats, missingCost, categories, categoryId,
                         <TableCell className="text-right tabular-nums">{formatInt(item.quantity)}</TableCell>
                         <TableCell className="text-right tabular-nums">
                           {formatBRL(item.totalRevenue)}
-                          <span className="block text-[10px] text-muted-foreground">
+                          <span className="block text-xs text-muted-foreground">
                             {formatPct(Number(sharePct(item.totalRevenue, abcTotal).toFixed(1)))}
                           </span>
                         </TableCell>
@@ -246,7 +246,7 @@ export function ProductsTab({ range, stats, missingCost, categories, categoryId,
                     <ProductThumb item={item} />
                     <div className="flex-1 min-w-0 space-y-0.5">
                       <p className="text-xs font-bold text-foreground line-clamp-2 break-words">{item.title}</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {formatInt(item.quantity)} un. · {formatBRL(item.totalRevenue)}
                       </p>
                       <VariationsToggle
@@ -257,7 +257,7 @@ export function ProductsTab({ range, stats, missingCost, categories, categoryId,
                       {openVariations.has(item.id) && item.variacoes && (
                         <ul className="mt-1 space-y-1 rounded-lg bg-muted/40 p-2" data-testid="variation-list">
                           {item.variacoes.map((v) => (
-                            <li key={v.label} className="flex items-baseline justify-between gap-2 text-[11px]">
+                            <li key={v.label} className="flex items-baseline justify-between gap-2 text-xs">
                               <span className="min-w-0 truncate text-foreground">{v.label}</span>
                               <span className="shrink-0 tabular-nums text-muted-foreground">
                                 {formatInt(v.quantity)} un. · {formatBRL(v.totalRevenue)}
@@ -267,13 +267,13 @@ export function ProductsTab({ range, stats, missingCost, categories, categoryId,
                         </ul>
                       )}
                       {item.lucro !== null ? (
-                        <p className="text-[11px] font-semibold text-emerald-700">
+                        <p className="text-xs font-semibold text-emerald-700">
                           Lucro {formatBRL(item.lucro)}
                           {item.margem !== null ? ` · ${formatPct(item.margem)}` : ""}
                           {item.semCusto ? " *" : ""}
                         </p>
                       ) : (
-                        <p className="text-[11px] font-semibold text-amber-600">Sem custo</p>
+                        <p className="text-xs font-semibold text-amber-600">Sem custo</p>
                       )}
                     </div>
                     <AbcBadge abc={abc.get(item.id)} />
@@ -281,7 +281,7 @@ export function ProductsTab({ range, stats, missingCost, categories, categoryId,
                 ))}
               </ul>
 
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Curva ABC pelo faturamento: <strong>A</strong> = produtos que somam os primeiros 80% das vendas,{" "}
                 <strong>B</strong> = até 95%, <strong>C</strong> = o restante. * = parte das vendas sem custo cadastrado (fora do
                 lucro).

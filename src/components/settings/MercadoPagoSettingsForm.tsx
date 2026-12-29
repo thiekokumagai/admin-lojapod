@@ -211,7 +211,7 @@ export function MercadoPagoSettingsForm() {
               Abrir painel do Mercado Pago
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Os nomes dos menus podem mudar um pouco no painel do Mercado Pago, mas o caminho é este.
             </p>
           </CollapsibleContent>
@@ -256,7 +256,7 @@ export function MercadoPagoSettingsForm() {
                   className="h-9"
                   {...noAutofillProps}
                 />
-                <p className="text-[11px] text-muted-foreground">Pode aparecer no site: serve só para criptografar o cartão.</p>
+                <p className="text-xs text-muted-foreground">Pode aparecer no site: serve só para criptografar o cartão.</p>
               </div>
 
               <div className="space-y-1.5">
@@ -277,7 +277,7 @@ export function MercadoPagoSettingsForm() {
                   className="h-9"
                   {...noAutofillProps}
                 />
-                <p className="text-[11px] text-muted-foreground" data-testid="mp-access-token-hint">
+                <p className="text-xs text-muted-foreground" data-testid="mp-access-token-hint">
                   {removeAccessToken
                     ? "O token salvo será removido ao salvar."
                     : savedHint(accessTokenSet, accessTokenLast4, "Token")}
@@ -285,7 +285,7 @@ export function MercadoPagoSettingsForm() {
                 {accessTokenSet && (
                   <button
                     type="button"
-                    className="text-[11px] underline text-muted-foreground hover:text-foreground"
+                    className="text-xs underline text-muted-foreground hover:text-foreground"
                     onClick={() => setRemoveAccessToken((v) => !v)}
                   >
                     {removeAccessToken ? "Manter o token salvo" : "Remover o token salvo"}
@@ -311,7 +311,7 @@ export function MercadoPagoSettingsForm() {
                   className="h-9"
                   {...noAutofillProps}
                 />
-                <p className="text-[11px] text-muted-foreground" data-testid="mp-webhook-secret-hint">
+                <p className="text-xs text-muted-foreground" data-testid="mp-webhook-secret-hint">
                   {removeWebhookSecret
                     ? "A chave salva será removida ao salvar."
                     : webhookSecretSet
@@ -321,7 +321,7 @@ export function MercadoPagoSettingsForm() {
                 {webhookSecretSet && (
                   <button
                     type="button"
-                    className="text-[11px] underline text-muted-foreground hover:text-foreground"
+                    className="text-xs underline text-muted-foreground hover:text-foreground"
                     onClick={() => setRemoveWebhookSecret((v) => !v)}
                   >
                     {removeWebhookSecret ? "Manter a chave salva" : "Remover a chave salva"}
@@ -368,10 +368,10 @@ export function MercadoPagoSettingsForm() {
                   {copied ? "Copiado!" : "Copiar"}
                 </Button>
               </div>
-              <code className="text-[11px] bg-background px-2.5 py-1.5 rounded border block select-all text-muted-foreground overflow-x-auto">
+              <code className="text-xs bg-background px-2.5 py-1.5 rounded border block select-all text-muted-foreground overflow-x-auto">
                 {webhookUrl}
               </code>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 No painel do Mercado Pago, em Suas integrações &gt; Webhooks, cadastre esta URL com o evento
                 "Pagamentos" e copie a chave secreta gerada para o campo acima.
               </p>

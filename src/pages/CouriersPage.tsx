@@ -224,7 +224,7 @@ export default function CouriersPage() {
       {!loading && couriers.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full min-w-0">
           <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Cadastrados</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Cadastrados</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-xl font-black text-slate-900">{stats.total}</span>
               <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
@@ -234,7 +234,7 @@ export default function CouriersPage() {
           </div>
 
           <div className="rounded-xl border border-amber-200/80 bg-amber-50/40 p-3.5 shadow-2xs">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Total a Pagar</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">Total a Pagar</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-xl font-black text-amber-700">{formatCurrency(stats.totalPendingBalance)}</span>
               <span className="text-xs font-medium text-amber-700">em taxas acumuladas</span>
@@ -242,7 +242,7 @@ export default function CouriersPage() {
           </div>
 
           <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Com Saldo Pendente</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Com Saldo Pendente</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-xl font-black text-slate-900">{stats.withPendingBalance}</span>
               <span className="text-xs font-medium text-slate-500">de {stats.total} motoboy(s)</span>
@@ -255,7 +255,7 @@ export default function CouriersPage() {
       {!loading && couriers.length > 0 && (
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full min-w-0">
           <div className="relative w-full max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
             <Input
               type="text"
               placeholder="Buscar por nome ou telefone..."
@@ -276,7 +276,7 @@ export default function CouriersPage() {
                 type="button"
                 onClick={() => handleToggleView("cards")}
                 className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
-                  viewMode === "cards" ? "bg-slate-100 text-slate-900 shadow-2xs font-bold" : "text-slate-400 hover:text-slate-700"
+                  viewMode === "cards" ? "bg-slate-100 text-slate-900 shadow-2xs font-bold" : "text-slate-500 hover:text-slate-700"
                 }`}
                 title="Visualização em cards"
               >
@@ -286,7 +286,7 @@ export default function CouriersPage() {
                 type="button"
                 onClick={() => handleToggleView("list")}
                 className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
-                  viewMode === "list" ? "bg-slate-100 text-slate-900 shadow-2xs font-bold" : "text-slate-400 hover:text-slate-700"
+                  viewMode === "list" ? "bg-slate-100 text-slate-900 shadow-2xs font-bold" : "text-slate-500 hover:text-slate-700"
                 }`}
                 title="Visualização em lista"
               >
@@ -334,7 +334,7 @@ export default function CouriersPage() {
                             {courier.name}
                           </h3>
                           <span
-                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                               courier.isActive
                                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
                                 : "bg-slate-100 text-slate-500 border border-slate-200"
@@ -348,23 +348,23 @@ export default function CouriersPage() {
                             href={`tel:${courier.phone.replace(/\D/g, "")}`}
                             className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 transition-colors"
                           >
-                            <Phone className="h-3 w-3 text-slate-400 shrink-0" />
+                            <Phone className="h-3 w-3 text-slate-500 shrink-0" />
                             <span className="truncate">{formatPhone(courier.phone)}</span>
                           </a>
                         ) : (
-                          <span className="text-xs text-slate-400">Sem telefone</span>
+                          <span className="text-xs text-slate-500">Sem telefone</span>
                         )}
                       </div>
                     </div>
 
                     {/* Saldo integrado no cabeçalho (sem card amarelo gigante no meio) */}
                     <div className="shrink-0 text-right">
-                      <span className={`block text-[11px] font-medium ${hasPendingBalance ? "text-amber-800 font-semibold" : "text-slate-400"}`}>
+                      <span className={`block text-xs font-medium ${hasPendingBalance ? "text-amber-800 font-semibold" : "text-slate-500"}`}>
                         {hasPendingBalance ? "Saldo a pagar" : "Saldo zerado"}
                       </span>
                       <span
                         className={`text-base font-black tracking-tight ${
-                          hasPendingBalance ? "text-amber-700" : "text-slate-400 font-bold"
+                          hasPendingBalance ? "text-amber-700" : "text-slate-500 font-bold"
                         }`}
                       >
                         {formatCurrency(courier.balance)}
@@ -377,7 +377,7 @@ export default function CouriersPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 shrink-0 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
+                      className="h-8 w-8 shrink-0 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
                       onClick={() => openEditModal(courier)}
                       title="Editar motoboy"
                     >
@@ -390,7 +390,7 @@ export default function CouriersPage() {
                         size="sm"
                         className="w-full h-8 text-xs font-semibold gap-1.5 text-slate-700 border-slate-200 hover:bg-slate-100 hover:text-slate-900"
                       >
-                        <Eye className="h-3 w-3 text-slate-400" />
+                        <Eye className="h-3 w-3 text-slate-500" />
                         Detalhes
                       </Button>
                     </Link>
@@ -401,7 +401,7 @@ export default function CouriersPage() {
                       className={`h-8 flex-1 min-w-0 text-xs font-semibold gap-1.5 transition-colors ${
                         hasPendingBalance
                           ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs"
-                          : "bg-slate-100 text-slate-400 hover:bg-slate-100 cursor-not-allowed border border-slate-200/50"
+                          : "bg-slate-100 text-slate-500 hover:bg-slate-100 cursor-not-allowed border border-slate-200/50"
                       }`}
                       onClick={() => {
                         setSelectedCourier(courier);
@@ -460,7 +460,7 @@ export default function CouriersPage() {
                     </TableCell>
                     <TableCell className="py-3">
                       <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                           courier.isActive
                             ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
                             : "bg-slate-100 text-slate-500 border border-slate-200"
@@ -477,7 +477,7 @@ export default function CouriersPage() {
                     <TableCell className="text-right py-3">
                       <span
                         className={`text-sm font-black ${
-                          hasPendingBalance ? "text-amber-700" : "text-slate-400 font-bold"
+                          hasPendingBalance ? "text-amber-700" : "text-slate-500 font-bold"
                         }`}
                       >
                         {formatCurrency(courier.balance)}
@@ -488,7 +488,7 @@ export default function CouriersPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md"
+                          className="h-7 w-7 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-md"
                           onClick={() => openEditModal(courier)}
                           title="Editar motoboy"
                         >
@@ -504,7 +504,7 @@ export default function CouriersPage() {
                           className={`h-7 px-2.5 text-xs font-semibold ${
                             hasPendingBalance
                               ? "bg-indigo-600 hover:bg-indigo-700 text-white"
-                              : "bg-slate-100 text-slate-400 hover:bg-slate-100 cursor-not-allowed"
+                              : "bg-slate-100 text-slate-500 hover:bg-slate-100 cursor-not-allowed"
                           }`}
                           onClick={() => {
                             setSelectedCourier(courier);

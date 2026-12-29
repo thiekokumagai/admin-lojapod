@@ -200,7 +200,7 @@ export function AdminLayout() {
               <Button
                 onClick={() => navigate('/minha-assinatura')}
                 size="sm"
-                className="bg-slate-950 text-white hover:bg-slate-900 font-extrabold text-[11px] h-7 px-3 rounded-lg shadow cursor-pointer"
+                className="bg-slate-950 text-white hover:bg-slate-900 font-extrabold text-xs h-7 px-3 rounded-lg shadow cursor-pointer"
               >
                 Renovar Assinatura Agora →
               </Button>

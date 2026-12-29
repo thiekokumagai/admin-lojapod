@@ -141,7 +141,7 @@ export function CopyReferralLinkButton({
         disabled={loading}
         title={copied ? "Link copiado!" : "Copiar link de indicação"}
         aria-label={copied ? "Link de indicação copiado" : "Copiar link de indicação"}
-        className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-full border text-[11px] font-semibold transition-colors shrink-0 ${
+        className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-full border text-xs font-semibold transition-colors shrink-0 ${
           copied
             ? "bg-emerald-50 border-emerald-300 text-emerald-700"
             : "bg-violet-50 border-violet-200/80 text-violet-700 hover:bg-violet-100"

@@ -208,7 +208,7 @@ export function ProductStockEditor({
                         <p className="font-medium">
                           {renderSavedItemLabel(item)}
                           {(item as any).isVirtual && (
-                            <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary uppercase">
+                            <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary uppercase">
                               Novo
                             </span>
                           )}

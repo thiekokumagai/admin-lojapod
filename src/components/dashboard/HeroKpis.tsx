@@ -94,7 +94,7 @@ export function HeroKpis({ stats, prev, chartData, loading, comparisonLabel }: H
               )}
 
               {!loading && card.delta && <KpiDeltaLine delta={card.delta} label={comparisonLabel} />}
-              {!loading && card.hint && <p className="text-[11px] text-muted-foreground leading-tight">{card.hint}</p>}
+              {!loading && card.hint && <p className="text-xs text-muted-foreground leading-tight">{card.hint}</p>}
 
               {!loading && card.spark && <Sparkline values={card.spark} color={card.color} id={card.key} />}
               {!loading && bar !== null && (

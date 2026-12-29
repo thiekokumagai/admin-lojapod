@@ -159,7 +159,7 @@ export function SalesReport({ filters, comparisonLabel }: SalesReportProps) {
                       <TableCell className="max-w-[220px] truncate">{o.cliente}</TableCell>
                       <TableCell className="text-xs">
                         {o.pagamento}
-                        <span className={`block text-[10px] ${o.statusPagamento === "PAID" ? "text-emerald-700" : "text-amber-600"}`}>
+                        <span className={`block text-xs ${o.statusPagamento === "PAID" ? "text-emerald-700" : "text-amber-600"}`}>
                           {o.statusPagamento === "PAID" ? "Pago" : "A receber"}
                         </span>
                       </TableCell>
@@ -177,13 +177,13 @@ export function SalesReport({ filters, comparisonLabel }: SalesReportProps) {
                     <p className="text-sm font-semibold text-foreground">
                       #{o.numero} · <span className="truncate">{o.cliente}</span>
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {formatDateTime(o.data)} · {o.pagamento} · {STATUS_LABEL[o.status] ?? o.status}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-sm font-bold tabular-nums">{formatBRL(o.total)}</p>
-                    <p className={`text-[10px] ${o.statusPagamento === "PAID" ? "text-emerald-700" : "text-amber-600"}`}>
+                    <p className={`text-xs ${o.statusPagamento === "PAID" ? "text-emerald-700" : "text-amber-600"}`}>
                       {o.statusPagamento === "PAID" ? "Pago" : "A receber"}
                     </p>
                   </div>

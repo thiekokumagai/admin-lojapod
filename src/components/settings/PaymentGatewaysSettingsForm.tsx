@@ -180,7 +180,7 @@ export function PaymentGatewaysSettingsForm() {
                 <li key={step}>{step}</li>
               ))}
             </ol>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Os nomes dos menus podem mudar um pouco no aplicativo da InfinitePay, mas o caminho é este.
             </p>
           </CollapsibleContent>
@@ -219,7 +219,7 @@ export function PaymentGatewaysSettingsForm() {
                   className="h-9"
                   {...noAutofillProps}
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Sua tag cadastrada no app da InfinitePay (sem o @).
                 </p>
               </div>
@@ -243,7 +243,7 @@ export function PaymentGatewaysSettingsForm() {
                   className="h-9"
                   {...noAutofillProps}
                 />
-                <p className="text-[11px] text-muted-foreground" data-testid="ip-api-key-hint">
+                <p className="text-xs text-muted-foreground" data-testid="ip-api-key-hint">
                   {removeSavedApiKey
                     ? "A chave salva será removida ao salvar."
                     : apiKeySet
@@ -253,7 +253,7 @@ export function PaymentGatewaysSettingsForm() {
                 {apiKeySet && (
                   <button
                     type="button"
-                    className="text-[11px] underline text-muted-foreground hover:text-foreground"
+                    className="text-xs underline text-muted-foreground hover:text-foreground"
                     onClick={() => setRemoveSavedApiKey((v) => !v)}
                   >
                     {removeSavedApiKey ? "Manter a chave salva" : "Remover a chave salva"}
@@ -279,7 +279,7 @@ export function PaymentGatewaysSettingsForm() {
                 <option value={6}>Cliente assume juros a partir da 7ª parcela (até 6x sem juros)</option>
                 <option value={12}>Loja assume todos os juros (até 12x sem juros)</option>
               </select>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Define até quantas parcelas a loja absorve as taxas. Definido como <strong>1x</strong>, a compra à vista não tem juros para o cliente, e ao parcelar a partir de 2x (até 12x), a InfinitePay cobra os juros do comprador.
               </p>
             </div>
@@ -302,10 +302,10 @@ export function PaymentGatewaysSettingsForm() {
                   {copiedWebhook ? "Copiado!" : "Copiar"}
                 </Button>
               </div>
-              <code className="text-[11px] bg-background px-2.5 py-1.5 rounded border block select-all text-muted-foreground overflow-x-auto">
+              <code className="text-xs bg-background px-2.5 py-1.5 rounded border block select-all text-muted-foreground overflow-x-auto">
                 {webhookUrl}
               </code>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Cadastre essa URL nas configurações de Webhooks da InfinitePay para atualizar automaticamente o pedido quando o pagamento for aprovado.
               </p>
             </div>

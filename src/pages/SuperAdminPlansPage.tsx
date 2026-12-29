@@ -216,7 +216,7 @@ export default function SuperAdminPlansPage() {
       {/* Tabela de Planos */}
       <div className="bg-white border rounded-2xl shadow-sm overflow-hidden">
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center text-slate-400 gap-3">
+          <div className="py-16 flex flex-col items-center justify-center text-slate-500 gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
             <span className="text-sm font-medium">Carregando planos cadastrados...</span>
           </div>
@@ -281,7 +281,7 @@ export default function SuperAdminPlansPage() {
                     <td className="py-4 px-4 text-xs font-mono text-slate-600">
                       <div>ID: {plan.providerProductId || '—'}</div>
                       {plan.nextSubscriptionPlan && (
-                        <div className="text-indigo-600 font-sans font-semibold text-[11px] mt-0.5">
+                        <div className="text-indigo-600 font-sans font-semibold text-xs mt-0.5">
                           ➔ Recorrência pós-compra: {plan.nextSubscriptionPlan.name}
                         </div>
                       )}
@@ -326,7 +326,7 @@ export default function SuperAdminPlansPage() {
               </h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-slate-400 hover:text-slate-600 font-bold text-lg"
+                className="text-slate-500 hover:text-slate-600 font-bold text-lg"
               >
                 ✕
               </button>
@@ -427,7 +427,7 @@ export default function SuperAdminPlansPage() {
                         </option>
                       ))}
                   </select>
-                  <p className="text-[11px] text-indigo-700">
+                  <p className="text-xs text-indigo-700">
                     Ao confirmar a compra deste produto único, a loja será ativada e este plano de assinatura recorrente será criado automaticamente para iniciar cobrança em 30 dias.
                   </p>
                 </div>

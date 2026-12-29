@@ -532,7 +532,7 @@ export default function ComboDetailsPage() {
                           onClick={() => setPreviewIndex(index)}
                         />
                         {index === 0 && (
-                          <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-primary text-primary-foreground text-[10px] font-bold">
+                          <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-primary text-primary-foreground text-xs font-bold">
                             Principal
                           </span>
                         )}
@@ -588,7 +588,7 @@ export default function ComboDetailsPage() {
                     {galleryImages.length < MAX_COMBO_IMAGES && (
                       <label className="aspect-square rounded-xl border-2 border-dashed flex flex-col items-center justify-center text-muted-foreground bg-muted/20 hover:bg-muted/40 hover:border-primary/50 cursor-pointer transition-colors text-center px-1">
                         <Upload className="w-6 h-6 mb-1" />
-                        <span className="text-[11px] font-medium">
+                        <span className="text-xs font-medium">
                           {galleryImages.length === 0 ? "Adicionar fotos" : "Adicionar"}
                         </span>
                         <input
@@ -1023,7 +1023,7 @@ export default function ComboDetailsPage() {
                 <div className="space-y-2 bg-muted/30 p-3 rounded-xl border">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-semibold">Variação do Produto (Opcional)</Label>
-                    <span className="text-[11px] text-muted-foreground">Opcional</span>
+                    <span className="text-xs text-muted-foreground">Opcional</span>
                   </div>
                   <Select
                     value={selectedProductItemId || "none"}
@@ -1057,7 +1057,7 @@ export default function ComboDetailsPage() {
                       })}
                     </SelectContent>
                   </Select>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Se você não escolher uma variação, o cliente poderá escolher pelo modal da loja ao comprar.
                   </p>
                 </div>

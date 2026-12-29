@@ -102,7 +102,7 @@ export default function AbandonedCartsPage() {
 
       <div className="flex flex-col sm:flex-row items-center gap-3 bg-white/70 backdrop-blur-md p-4 rounded-2xl border border-slate-200/60 shadow-sm">
         <div className="relative w-full sm:flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input
             type="text"
             placeholder="Buscar por cliente, telefone ou produto..."
@@ -160,12 +160,12 @@ export default function AbandonedCartsPage() {
                   <span className="font-bold text-slate-900">{cart.customerName}</span>
                   <span className="text-xs text-slate-500 font-mono">{formatPhone(cart.customerPhone)}</span>
                   {cart.contactedAt ? (
-                    <Badge variant="outline" className="text-blue-700 border-blue-200 bg-blue-50 text-[10px]">
+                    <Badge variant="outline" className="text-blue-700 border-blue-200 bg-blue-50 text-xs">
                       <CheckCircle2 className="h-3 w-3 mr-1" />
                       Chamado em {format(new Date(cart.contactedAt), "dd/MM 'às' HH:mm", { locale: ptBR })}
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="text-amber-700 border-amber-200 bg-amber-50 text-[10px]">
+                    <Badge variant="outline" className="text-amber-700 border-amber-200 bg-amber-50 text-xs">
                       Para chamar
                     </Badge>
                   )}

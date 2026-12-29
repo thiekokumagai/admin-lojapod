@@ -24,7 +24,7 @@ function DiagnosisRow({ item, onAction }: { item: DiagnosisItem; onAction: (url:
       <div className="flex-1 min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-sm font-bold text-foreground">{item.title}</h3>
-          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${style.badge}`}>
+          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${style.badge}`}>
             {style.label}
           </span>
         </div>
@@ -34,7 +34,7 @@ function DiagnosisRow({ item, onAction }: { item: DiagnosisItem; onAction: (url:
         {item.amount !== null && (
           <div className="text-right">
             <p className="text-sm font-bold text-foreground">{formatBRL(item.amount)}</p>
-            {item.estimated && <p className="text-[10px] text-muted-foreground">estimativa</p>}
+            {item.estimated && <p className="text-xs text-muted-foreground">estimativa</p>}
           </div>
         )}
         {item.actionUrl && item.actionLabel && (
@@ -118,7 +118,7 @@ export function DiagnosisTab({ range }: { range: DashboardRange | null }) {
                     <div className="space-y-0.5 sm:space-y-1 min-w-0 w-full">
                       <p className="text-xs text-muted-foreground font-medium leading-tight">{card.label}</p>
                       <p className="text-lg sm:text-xl font-bold leading-tight tabular-nums text-foreground [overflow-wrap:anywhere]">{card.value}</p>
-                      {"sub" in card && card.sub && <p className="text-[10px] text-muted-foreground">{card.sub}</p>}
+                      {"sub" in card && card.sub && <p className="text-xs text-muted-foreground">{card.sub}</p>}
                     </div>
                   </CardContent>
                 </Card>

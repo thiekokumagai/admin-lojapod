@@ -80,9 +80,9 @@ export default function SuperAdminDashboardPage() {
             <TrendingUp className="h-5 w-5 text-indigo-600" />
           </div>
           <div className="text-2xl font-black text-slate-900">
-            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : formatCurrency(mrr)}
+            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-500" /> : formatCurrency(mrr)}
           </div>
-          <p className="text-xs text-slate-400">Receita Mensal Recorrente</p>
+          <p className="text-xs text-slate-500">Receita Mensal Recorrente</p>
         </div>
 
         <div className="bg-white border rounded-xl p-5 shadow-sm space-y-2">
@@ -91,9 +91,9 @@ export default function SuperAdminDashboardPage() {
             <StoreIcon className="h-5 w-5 text-blue-600" />
           </div>
           <div className="text-2xl font-extrabold text-slate-900">
-            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : stores.length}
+            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-500" /> : stores.length}
           </div>
-          <p className="text-xs text-slate-400">Lojas cadastradas</p>
+          <p className="text-xs text-slate-500">Lojas cadastradas</p>
         </div>
 
         <div className="bg-white border rounded-xl p-5 shadow-sm space-y-2">
@@ -102,9 +102,9 @@ export default function SuperAdminDashboardPage() {
             <Package className="h-5 w-5 text-emerald-600" />
           </div>
           <div className="text-2xl font-extrabold text-slate-900">
-            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : totalProducts}
+            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-500" /> : totalProducts}
           </div>
-          <p className="text-xs text-slate-400">Catálogo consolidado</p>
+          <p className="text-xs text-slate-500">Catálogo consolidado</p>
         </div>
 
         <div className="bg-white border rounded-xl p-5 shadow-sm space-y-2">
@@ -113,9 +113,9 @@ export default function SuperAdminDashboardPage() {
             <ShoppingBag className="h-5 w-5 text-amber-600" />
           </div>
           <div className="text-2xl font-extrabold text-slate-900">
-            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : totalOrders}
+            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-500" /> : totalOrders}
           </div>
-          <p className="text-xs text-slate-400">Volume de vendas</p>
+          <p className="text-xs text-slate-500">Volume de vendas</p>
         </div>
 
         <div className="bg-white border rounded-xl p-5 shadow-sm space-y-2">
@@ -124,9 +124,9 @@ export default function SuperAdminDashboardPage() {
             <Users className="h-5 w-5 text-indigo-600" />
           </div>
           <div className="text-2xl font-extrabold text-slate-900">
-            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : totalCustomers}
+            {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-500" /> : totalCustomers}
           </div>
-          <p className="text-xs text-slate-400">Base total</p>
+          <p className="text-xs text-slate-500">Base total</p>
         </div>
       </div>
 
@@ -146,7 +146,7 @@ export default function SuperAdminDashboardPage() {
         </div>
 
         {loading ? (
-          <div className="py-12 flex justify-center items-center text-slate-400 gap-2">
+          <div className="py-12 flex justify-center items-center text-slate-500 gap-2">
             <Loader2 className="h-5 w-5 animate-spin" />
             <span>Carregando dados...</span>
           </div>

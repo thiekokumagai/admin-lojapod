@@ -26,7 +26,7 @@ export function SalesProfitChart({ data, loading, comparisonLabel }: SalesProfit
       <CardContent className="p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <h2 className="text-base font-bold text-foreground">Faturamento × Lucro</h2>
-          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground" aria-label="Legenda do gráfico">
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label="Legenda do gráfico">
             {LEGEND.map((l) => (
               <li key={l.key} className="flex items-center gap-1.5">
                 <span className={`h-2.5 w-2.5 rounded-sm ${l.swatch}`} aria-hidden="true" />

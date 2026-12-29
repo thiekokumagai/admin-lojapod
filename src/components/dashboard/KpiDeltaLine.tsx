@@ -9,7 +9,7 @@ export function KpiDeltaLine({ delta, label }: { delta: KpiDelta; label: string 
   const sign = delta.direction === "up" && delta.text !== "novo" ? "+" : delta.direction === "down" ? "−" : "";
   return (
     <p
-      className="flex flex-wrap items-center gap-x-1 text-[11px] leading-tight"
+      className="flex flex-wrap items-center gap-x-1 text-xs leading-tight"
       title={`Período anterior: ${delta.previousText}`}
     >
       <span className={`inline-flex items-center font-semibold tabular-nums ${tone}`}>

@@ -313,7 +313,7 @@ function VariationSlot({
               >
                 Todos
                 <span className={cn(
-                  "text-[11px] px-1.5 py-0.2 rounded-full",
+                  "text-xs px-1.5 py-0.2 rounded-full",
                   filterStatus === "all" ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
                 )}>
                   {totalOptions}
@@ -332,7 +332,7 @@ function VariationSlot({
               >
                 Selecionados
                 <span className={cn(
-                  "text-[11px] px-1.5 py-0.2 rounded-full",
+                  "text-xs px-1.5 py-0.2 rounded-full",
                   filterStatus === "selected" ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
                 )}>
                   {selectedCount}
@@ -351,7 +351,7 @@ function VariationSlot({
               >
                 Não selecionados
                 <span className={cn(
-                  "text-[11px] px-1.5 py-0.2 rounded-full",
+                  "text-xs px-1.5 py-0.2 rounded-full",
                   filterStatus === "unselected" ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
                 )}>
                   {unselectedCount}

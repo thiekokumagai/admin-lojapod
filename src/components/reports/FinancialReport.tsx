@@ -130,7 +130,7 @@ export function FinancialReport({ filters }: { filters: ReportFilters | null }) 
                 <TableRow key={l.label} className={l.strong ? "bg-muted/50" : undefined}>
                   <TableCell className={l.strong ? "font-bold" : ""}>
                     {l.label}
-                    {l.hint && <span className="block text-[10px] font-normal text-muted-foreground">{l.hint}</span>}
+                    {l.hint && <span className="block text-xs font-normal text-muted-foreground">{l.hint}</span>}
                   </TableCell>
                   <TableCell
                     className={`text-right tabular-nums ${l.strong ? "font-bold" : ""} ${

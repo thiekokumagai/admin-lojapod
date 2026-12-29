@@ -56,7 +56,7 @@ export function ScaleAgentCard() {
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-xl font-extrabold tracking-tight text-slate-900">Agente de Balança</h3>
-                <Badge variant="outline" className="text-[10px] font-semibold border-slate-300 text-slate-600 rounded-full">
+                <Badge variant="outline" className="text-xs font-semibold border-slate-300 text-slate-600 rounded-full">
                   Windows (.exe)
                 </Badge>
               </div>
@@ -73,7 +73,7 @@ export function ScaleAgentCard() {
                 Baixar Agente de Balança
               </a>
             </Button>
-            <span className="text-[11px] text-muted-foreground font-mono text-center md:text-right">balance-agent-setup.exe</span>
+            <span className="text-xs text-muted-foreground font-mono text-center md:text-right">balance-agent-setup.exe</span>
           </div>
         </div>
 
@@ -274,21 +274,21 @@ export function ScaleConfigDialog({
           {testing && (
             <div className="grid grid-cols-2 gap-3 text-sm" data-testid="scale-test-reading">
               <div>
-                <div className="text-[11px] text-slate-500">Peso lido</div>
+                <div className="text-xs text-slate-500">Peso lido</div>
                 <div className="text-2xl font-extrabold tabular-nums">
                   {live.reading ? formatKg(live.reading.weightKg) : "—"}
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs text-slate-500">
                   {!live.reading ? "Aguardando…" : live.reading.stable ? "Estável" : "Instável"}
                 </div>
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] text-slate-500">O que a balança mandou</div>
+                <div className="text-xs text-slate-500">O que a balança mandou</div>
                 <code className="block truncate rounded bg-white px-2 py-1 text-xs">{live.reading?.raw ?? "—"}</code>
               </div>
             </div>
           )}
-          <p className="text-[11px] text-slate-500">A leitura usa a configuração que já está salva na balança.</p>
+          <p className="text-xs text-slate-500">A leitura usa a configuração que já está salva na balança.</p>
         </div>
 
         <DialogFooter>

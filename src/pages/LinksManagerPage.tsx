@@ -276,7 +276,7 @@ export default function LinksManagerPage() {
                       ) : (
                         <div className="flex flex-col items-center gap-1 text-muted-foreground/60">
                           <ImageIcon className="h-8 w-8" />
-                          <span className="text-[11px]">Sem imagem</span>
+                          <span className="text-xs">Sem imagem</span>
                         </div>
                       )}
 

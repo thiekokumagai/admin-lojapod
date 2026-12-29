@@ -428,7 +428,7 @@ export default function OrdersPage() {
       <div className="flex flex-col sm:flex-row items-center gap-3 bg-white/70 backdrop-blur-md p-4 rounded-2xl border border-slate-200/60 shadow-sm">
         {/* Input 1: Número do Pedido */}
         <div className="relative w-full sm:w-36 shrink-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input 
             type="text" 
             placeholder="Nº Pedido" 
@@ -440,7 +440,7 @@ export default function OrdersPage() {
 
         {/* Input 2: Nome ou Telefone */}
         <div className="relative w-full sm:flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input 
             type="text" 
             placeholder="Buscar por cliente ou telefone..." 
@@ -498,7 +498,7 @@ export default function OrdersPage() {
                 onChange={(v) => { setStartDate(v); }}
                 className="h-11 border-slate-200 focus-visible:ring-emerald-600 rounded-xl font-medium text-slate-600 w-full"
               />
-              <span className="text-slate-400 font-medium">até</span>
+              <span className="text-slate-500 font-medium">até</span>
               <DatePicker 
                 value={endDate}
                 onChange={(v) => { setEndDate(v); }}
@@ -633,12 +633,12 @@ export default function OrdersPage() {
         <OrdersListSkeleton />
       ) : orders.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 bg-white/70 border border-slate-200/50 rounded-2xl text-center p-6 space-y-3">
-          <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+          <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
             <ShoppingBag className="h-6 w-6" />
           </div>
           <div className="space-y-1">
             <h3 className="font-bold text-slate-800 text-lg">Nenhum pedido encontrado</h3>
-            <p className="text-xs text-slate-400 max-w-xs font-medium">Tente ajustar seus filtros de busca ou verifique se há novas vendas.</p>
+            <p className="text-xs text-slate-500 max-w-xs font-medium">Tente ajustar seus filtros de busca ou verifique se há novas vendas.</p>
           </div>
         </div>
       ) : (
@@ -664,25 +664,25 @@ export default function OrdersPage() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="font-bold text-slate-800 text-sm">{order.customerName}</span>
                           {order.deliveryModality === "STORE_PICKUP" && (
-                            <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 font-bold border-0 px-1.5 py-0 h-4 text-[9px]">
+                            <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 font-bold border-0 px-1.5 py-0 h-4 text-xs">
                               Retirada
                             </Badge>
                           )}
                           <UberOrderBadge order={order} />
                         </div>
-                        <span className="font-mono font-bold text-slate-400 text-xs">#{order.orderNumber} • {new Date(order.createdAt).toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span className="font-mono font-bold text-slate-500 text-xs">#{order.orderNumber} • {new Date(order.createdAt).toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
                       <div className="flex flex-col items-end">
                         <span className="font-extrabold text-violet-600">
                           {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(order.totalOrder)}
                         </span>
                         {order.paymentDiscount > 0 && (
-                          <div className="text-[10px] text-emerald-600 font-bold mt-0.5">
+                          <div className="text-xs text-emerald-600 font-bold mt-0.5">
                             Desc. PIX: -{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(order.paymentDiscount)}
                           </div>
                         )}
                         {order.cardFee > 0 && (
-                          <div className="text-[10px] text-rose-500 font-bold mt-0.5">
+                          <div className="text-xs text-rose-500 font-bold mt-0.5">
                             Taxa Retida: -{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(order.cardFee)}
                           </div>
                         )}
@@ -691,17 +691,17 @@ export default function OrdersPage() {
 
                     <div className="grid grid-cols-2 gap-2 mt-1">
                       <div className="flex flex-col gap-1">
-                        <span className="text-[10px] uppercase font-bold text-slate-400">Pagamento</span>
+                        <span className="text-xs uppercase font-bold text-slate-500">Pagamento</span>
                         <div className="flex flex-col gap-0.5 items-start">
                           <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                             {order.status === 'CANCELLED' ? (
-                              <Badge className="bg-rose-100 text-rose-700 shadow-none font-bold rounded-full text-[10px] px-2 py-0 border-0">Cancelado</Badge>
+                              <Badge className="bg-rose-100 text-rose-700 shadow-none font-bold rounded-full text-xs px-2 py-0 border-0">Cancelado</Badge>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => handleUpdatePaymentStatus(order.id, order.paymentStatus === 'PAID' ? 'PENDING' : 'PAID')}
                                 title={order.paymentStatus === 'PAID' ? 'Clique para marcar como Pendente' : 'Clique para marcar como Pago'}
-                                className={`inline-flex items-center gap-1 font-bold rounded-full text-[10px] px-2.5 py-0.5 border transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95 ${
+                                className={`inline-flex items-center gap-1 font-bold rounded-full text-xs px-2.5 py-0.5 border transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95 ${
                                   order.paymentStatus === 'PAID'
                                     ? 'bg-emerald-100/90 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
                                     : 'bg-amber-100/90 text-amber-800 border-amber-300 hover:bg-amber-200'
@@ -722,17 +722,17 @@ export default function OrdersPage() {
                             )}
                           </div>
                           {order.paymentMethod && (
-                            <span className="text-[11px] text-slate-400 font-medium leading-tight">
+                            <span className="text-xs text-slate-500 font-medium leading-tight">
                               {formatPaymentMethod(order.paymentMethod)}
                             </span>
                           )}
                         </div>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <span className="text-[10px] uppercase font-bold text-slate-400">Entrega</span>
+                        <span className="text-xs uppercase font-bold text-slate-500">Entrega</span>
                         <div className="flex items-center" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
                           <Select value={order.status} onValueChange={(val) => handleUpdateStatus(order.id, val as OrderStatus)}>
-                            <SelectTrigger className={`h-auto w-auto inline-flex items-center justify-center gap-1 font-bold rounded-full border-0 shadow-none text-[10px] px-2 py-0.5 transition-all focus:ring-0 focus:ring-offset-0 focus:outline-none cursor-pointer hover:opacity-85 active:scale-95 select-none ${statusConfig[order.status]?.bg || 'bg-slate-100 text-slate-700'} [&>svg]:h-3 [&>svg]:w-3 [&>svg]:opacity-60 shrink-0`}>
+                            <SelectTrigger className={`h-auto w-auto inline-flex items-center justify-center gap-1 font-bold rounded-full border-0 shadow-none text-xs px-2 py-0.5 transition-all focus:ring-0 focus:ring-offset-0 focus:outline-none cursor-pointer hover:opacity-85 active:scale-95 select-none ${statusConfig[order.status]?.bg || 'bg-slate-100 text-slate-700'} [&>svg]:h-3 [&>svg]:w-3 [&>svg]:opacity-60 shrink-0`}>
                               <span>{statusConfig[order.status]?.label || order.status}</span>
                             </SelectTrigger>
                             <SelectContent className="rounded-xl">
@@ -786,38 +786,38 @@ export default function OrdersPage() {
                       onClick={() => setSelectedOrderId(order.id)}
                       className="group cursor-pointer hover:bg-violet-50/40 transition-colors text-md"
                     >
-                      <TableCell className="font-mono font-bold text-slate-400">#{order.orderNumber}</TableCell>
+                      <TableCell className="font-mono font-bold text-slate-500">#{order.orderNumber}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-700">{order.customerName}</span>
                           {order.loyaltyRedemption && (
                             <Badge 
-                              className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 font-semibold px-1.5 py-0 h-5 text-[10px] flex items-center gap-1 shrink-0"
+                              className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 font-semibold px-1.5 py-0 h-5 text-xs flex items-center gap-1 shrink-0"
                               title={`Fidelidade: ${order.loyaltyRedemption.rewardTitle}`}
                             >
                               🎁 <span className="max-w-[120px] truncate">{order.loyaltyRedemption.rewardTitle}</span>
                             </Badge>
                           )}
                           {order.deliveryModality === "STORE_PICKUP" && (
-                            <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 font-bold border-0 px-1.5 py-0 h-5 text-[10px]">
+                            <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 font-bold border-0 px-1.5 py-0 h-5 text-xs">
                               Retirada
                             </Badge>
                           )}
                           <UberOrderBadge order={order} />
                           {order.observation && (
-                            <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 px-1.5 py-0 h-5 text-[10px]" title={order.observation}>
+                            <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 px-1.5 py-0 h-5 text-xs" title={order.observation}>
                               OBS
                             </Badge>
                           )}
                         </div>
-                        <div className="text-md text-slate-400 font-medium">
+                        <div className="text-md text-slate-500 font-medium">
                           {new Date(order.createdAt).toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col gap-1 items-start" onClick={(e) => e.stopPropagation()}>
                           {order.status === 'CANCELLED' ? (
-                            <Badge className="bg-rose-100 text-rose-700 shadow-none font-bold rounded-full text-[12px] px-2.5 py-0.5 border-0 hover:bg-rose-100">
+                            <Badge className="bg-rose-100 text-rose-700 shadow-none font-bold rounded-full text-xs px-2.5 py-0.5 border-0 hover:bg-rose-100">
                               Cancelado
                             </Badge>
                           ) : (
@@ -826,7 +826,7 @@ export default function OrdersPage() {
                                 type="button"
                                 onClick={() => handleUpdatePaymentStatus(order.id, order.paymentStatus === 'PAID' ? 'PENDING' : 'PAID')}
                                 title={order.paymentStatus === 'PAID' ? 'Clique para marcar como Pendente' : 'Clique para marcar como Pago'}
-                                className={`inline-flex items-center gap-1 font-bold rounded-full text-[12px] px-2.5 py-0.5 border transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95 ${
+                                className={`inline-flex items-center gap-1 font-bold rounded-full text-xs px-2.5 py-0.5 border transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95 ${
                                   order.paymentStatus === 'PAID'
                                     ? 'bg-emerald-100/90 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
                                     : 'bg-amber-100/90 text-amber-800 border-amber-300 hover:bg-amber-200'
@@ -846,7 +846,7 @@ export default function OrdersPage() {
                               </button>
                             </div>
                           )}
-                          <span className="text-[11px] text-slate-400 font-medium">{formatPaymentMethod(order.paymentMethod)}</span>
+                          <span className="text-xs text-slate-500 font-medium">{formatPaymentMethod(order.paymentMethod)}</span>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -855,7 +855,7 @@ export default function OrdersPage() {
                             value={order.status} 
                             onValueChange={(val) => handleUpdateStatus(order.id, val as OrderStatus)}
                           >
-                            <SelectTrigger className={`h-auto w-auto inline-flex items-center justify-center gap-1.5 font-bold rounded-full border-0 shadow-none text-[12px] px-2.5 py-0.5 transition-all focus:ring-0 focus:ring-offset-0 focus:outline-none cursor-pointer hover:opacity-85 active:scale-95 select-none ${statusConfig[order.status]?.bg || 'bg-slate-100 text-slate-700'} [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:opacity-60 shrink-0`}>
+                            <SelectTrigger className={`h-auto w-auto inline-flex items-center justify-center gap-1.5 font-bold rounded-full border-0 shadow-none text-xs px-2.5 py-0.5 transition-all focus:ring-0 focus:ring-offset-0 focus:outline-none cursor-pointer hover:opacity-85 active:scale-95 select-none ${statusConfig[order.status]?.bg || 'bg-slate-100 text-slate-700'} [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:opacity-60 shrink-0`}>
                               <span>{statusConfig[order.status]?.label || order.status}</span>
                             </SelectTrigger>
                             <SelectContent className="rounded-xl">
@@ -876,12 +876,12 @@ export default function OrdersPage() {
                           }).format(order.totalOrder)}
                         </div>
                         {order.paymentDiscount > 0 && (
-                          <div className="text-[10px] text-emerald-600 font-bold mt-0.5">
+                          <div className="text-xs text-emerald-600 font-bold mt-0.5">
                             Desc. PIX: -{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(order.paymentDiscount)}
                           </div>
                         )}
                         {order.cardFee > 0 && (
-                          <div className="text-[10px] text-rose-500 font-bold mt-0.5">
+                          <div className="text-xs text-rose-500 font-bold mt-0.5">
                             Taxa Retida: -{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(order.cardFee)}
                           </div>
                         )}

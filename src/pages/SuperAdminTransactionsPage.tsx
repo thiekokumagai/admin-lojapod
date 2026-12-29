@@ -232,7 +232,7 @@ export default function SuperAdminTransactionsPage() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             {/* Input de Busca */}
             <div className="relative">
-              <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
                 placeholder="Buscar por loja, e-mail ou ID..."
@@ -244,7 +244,7 @@ export default function SuperAdminTransactionsPage() {
 
             {/* Selector de Status */}
             <div className="relative flex items-center">
-              <Filter className="h-3.5 w-3.5 absolute left-3 text-slate-400 pointer-events-none" />
+              <Filter className="h-3.5 w-3.5 absolute left-3 text-slate-500 pointer-events-none" />
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
@@ -262,7 +262,7 @@ export default function SuperAdminTransactionsPage() {
 
         {/* Conteúdo da Tabela */}
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center text-slate-400 gap-3">
+          <div className="py-16 flex flex-col items-center justify-center text-slate-500 gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
             <span className="text-sm font-medium">Carregando transações...</span>
           </div>
@@ -296,24 +296,24 @@ export default function SuperAdminTransactionsPage() {
                       {item.providerPaymentId ? (
                         <button
                           onClick={() => handleCopy(item.providerPaymentId!)}
-                          className="inline-flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition text-[11px]"
+                          className="inline-flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition text-xs"
                           title="Clique para copiar o ID"
                         >
                           <span>{item.providerPaymentId}</span>
                           {copiedId === item.providerPaymentId ? (
                             <Check className="h-3 w-3 text-emerald-600" />
                           ) : (
-                            <Copy className="h-3 w-3 text-slate-400" />
+                            <Copy className="h-3 w-3 text-slate-500" />
                           )}
                         </button>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-slate-500">—</span>
                       )}
                     </td>
 
                     <td className="py-4 px-4">
                       {item.kind?.includes('SETUP') ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">
                           <Sparkles className="h-3 w-3 text-indigo-600" />
                           Implantação + 1ª Mensalidade
                         </span>

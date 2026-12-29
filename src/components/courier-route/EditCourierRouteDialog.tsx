@@ -144,7 +144,7 @@ export default function EditCourierRouteDialog({
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-slate-800">
-                    <span className="mr-1 text-slate-400">{index + 1}.</span>#{o.orderNumber} <span className="font-normal text-slate-500">{o.customerName ?? ""}</span>
+                    <span className="mr-1 text-slate-500">{index + 1}.</span>#{o.orderNumber} <span className="font-normal text-slate-500">{o.customerName ?? ""}</span>
                   </span>
                   <span className="block truncate text-xs text-slate-500">
                     {locked ? "Já saiu ou foi entregue" : remove.has(o.id) ? "Vai sair da rota" : o.neighborhood ?? ""}

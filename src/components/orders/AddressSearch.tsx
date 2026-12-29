@@ -552,7 +552,7 @@ const AddressSearch = ({ onSave, onCancel, initialAddress }: AddressSearchProps)
         </button>
 
         {query.length >= 3 && (
-          <p className="mb-3 flex items-center justify-end gap-1 text-[10px] text-muted-foreground">
+          <p className="mb-3 flex items-center justify-end gap-1 text-xs text-muted-foreground">
             powered by <span className="font-medium">Google</span>
           </p>
         )}

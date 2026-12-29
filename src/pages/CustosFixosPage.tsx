@@ -207,11 +207,11 @@ export default function CustosFixosPage() {
             <CardTitle className="text-sm font-semibold text-gray-500">
               Total de Contas Cadastradas
             </CardTitle>
-            <Receipt className="h-5 w-5 text-gray-400" />
+            <Receipt className="h-5 w-5 text-gray-500" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-gray-800">{totalAccounts}</div>
-            <CardDescription className="text-xs text-gray-400 mt-1">
+            <CardDescription className="text-xs text-gray-500 mt-1">
               Contas configuradas no painel
             </CardDescription>
           </CardContent>
@@ -228,7 +228,7 @@ export default function CustosFixosPage() {
             <div className="text-3xl font-bold text-gray-800">
               R$ {totalCostValue.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
-            <CardDescription className="text-xs text-gray-400 mt-1">
+            <CardDescription className="text-xs text-gray-500 mt-1">
               Soma total dos valores bases estimados
             </CardDescription>
           </CardContent>
@@ -245,10 +245,10 @@ export default function CustosFixosPage() {
           {isLoading ? (
             <div className="py-8 text-center text-gray-500">Carregando custos fixos...</div>
           ) : !costs || costs.length === 0 ? (
-            <div className="py-12 text-center text-gray-400 space-y-2">
+            <div className="py-12 text-center text-gray-500 space-y-2">
               <Landmark className="h-12 w-12 mx-auto text-gray-200" />
               <p className="font-semibold text-gray-500">Nenhum custo fixo cadastrado</p>
-              <p className="text-xs text-gray-400">Clique em "Nova Conta Fixa" para registrar sua primeira conta.</p>
+              <p className="text-xs text-gray-500">Clique em "Nova Conta Fixa" para registrar sua primeira conta.</p>
             </div>
           ) : (
             <>
@@ -263,11 +263,11 @@ export default function CustosFixosPage() {
                          </div>
                          <div className="flex text-right">
                            {!cost.repeats ? (
-                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-800">Não repete</span>
+                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-800">Não repete</span>
                            ) : cost.type === "ALWAYS" ? (
-                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800">Mensal</span>
+                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800">Mensal</span>
                            ) : (
-                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800">
+                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800">
                                Parcela {cost.currentInstallment || ((cost.paidInstallments || 0) + 1)} de {cost.installmentsCount} (1 por caixa)
                              </span>
                            )}
@@ -427,7 +427,7 @@ export default function CustosFixosPage() {
               <div className="flex items-center justify-between py-2 border-t border-b border-gray-100">
                 <div className="space-y-0.5">
                   <Label className="font-semibold text-gray-800">Conta Recorrente / Repetitiva</Label>
-                  <p className="text-xs text-gray-400">Ative se a conta se repete mensalmente.</p>
+                  <p className="text-xs text-gray-500">Ative se a conta se repete mensalmente.</p>
                 </div>
                 <Switch
                   checked={watchRepeats}

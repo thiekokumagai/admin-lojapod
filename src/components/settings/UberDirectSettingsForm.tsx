@@ -178,7 +178,7 @@ export function UberDirectSettingsForm() {
                       Aguardar antes de chamar o Uber (Janela de Agrupamento)
                     </Label>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {uberDirectDispatchDelayMinutes === 0
                       ? "0 min (Imediato) — O Uber é chamado no mesmo instante em que o pedido é separado."
                       : `Aguardará ${uberDirectDispatchDelayMinutes} min após "Separado" para juntar outros pedidos que forem separados no mesmo rumo.`}
@@ -199,7 +199,7 @@ export function UberDirectSettingsForm() {
               </div>
             )}
 
-            <div className="flex items-start gap-2.5 pt-2 text-[11px] text-emerald-800 bg-emerald-50/90 p-3 rounded-lg border border-emerald-200">
+            <div className="flex items-start gap-2.5 pt-2 text-xs text-emerald-800 bg-emerald-50/90 p-3 rounded-lg border border-emerald-200">
               <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
                 <span className="font-bold">Regra de Segurança para Uber Direct (Só Ida):</span>
@@ -239,7 +239,7 @@ export function UberDirectSettingsForm() {
                 </div>
                 <ol className="space-y-2 list-none">
                   <li className="flex gap-3">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-[10px]">1</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs">1</span>
                     <span>Acesse o portal Uber Direct e faça login com a conta da loja:<br />
                       <a href="https://direct.uber.com" target="_blank" rel="noopener noreferrer"
                         className="text-violet-600 hover:underline font-mono inline-flex items-center gap-1 font-semibold">
@@ -248,23 +248,23 @@ export function UberDirectSettingsForm() {
                     </span>
                   </li>
                   <li className="flex gap-3">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-[10px]">2</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs">2</span>
                     <span>No menu lateral esquerdo, clique em <strong>Management</strong> → <strong>Developer</strong></span>
                   </li>
                   <li className="flex gap-3">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-[10px]">3</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs">3</span>
                     <span>Copie o campo <strong>User ID</strong> (também chamado de Customer ID — é o UUID que aparece na URL de exemplo) e cole no campo <strong>UBER_CUSTOMER_ID</strong> abaixo</span>
                   </li>
                   <li className="flex gap-3">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-[10px]">4</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs">4</span>
                     <span>Copie o campo <strong>Developer customer ID</strong> (também chamado de Client ID) e cole no campo <strong>UBER_CLIENT_ID</strong> abaixo</span>
                   </li>
                   <li className="flex gap-3">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-[10px]">5</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs">5</span>
                     <span>Clique em <strong>Reveal</strong> no <strong>Client secret</strong> (marcado "Set this as your authorization header"), copie e cole no campo <strong>UBER_CLIENT_SECRET</strong></span>
                   </li>
                   <li className="flex gap-3">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-[10px]">6</span>
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center font-bold text-xs">6</span>
                     <span>No portal da Uber, quando quiser corridas reais e faturamento, clique no botão <strong>Switch to production</strong>. As credenciais geradas lá já definem se a corrida é teste ou real automaticamente.</span>
                   </li>
                 </ol>
@@ -346,7 +346,7 @@ export function UberDirectSettingsForm() {
                   className="text-xs"
                   maxLength={20}
                 />
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   Número que o motorista liga ao chegar na loja — salvo no formato internacional (+55...)
                 </span>
               </div>
@@ -360,7 +360,7 @@ export function UberDirectSettingsForm() {
                   disabled={!uberDirectEnabled}
                   className="text-xs"
                 />
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   Exibido para o mototaxi no app Uber ao chegar na loja para retirar o(s) pedido(s)
                 </span>
               </div>
@@ -389,7 +389,7 @@ export function UberDirectSettingsForm() {
                   disabled={!uberDirectEnabled}
                   className="text-xs"
                 />
-                <span className="text-[11px] text-muted-foreground">Padrão: 3 pedidos por motorista</span>
+                <span className="text-xs text-muted-foreground">Padrão: 3 pedidos por motorista</span>
               </div>
 
               <div className="space-y-1.5">
@@ -403,13 +403,13 @@ export function UberDirectSettingsForm() {
                   disabled={!uberDirectEnabled}
                   className="text-xs"
                 />
-                <span className="text-[11px] text-muted-foreground">Padrão: 45° (cone frontal para frente da loja)</span>
+                <span className="text-xs text-muted-foreground">Padrão: 45° (cone frontal para frente da loja)</span>
               </div>
             </div>
           </div>
 
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end items-stretch sm:items-center gap-3 pt-4 border-t">
-            <span className="text-[11px] text-muted-foreground sm:mr-auto">
+            <span className="text-xs text-muted-foreground sm:mr-auto">
               O teste usa as credenciais já salvas. Salve antes de testar.
             </span>
             <Button

@@ -105,7 +105,7 @@ export function ProductListCard({
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="truncate text-sm font-semibold md:text-base">{product.title}</h3>
-                        <Badge variant="secondary" className="rounded-full px-2.5 py-0.5 text-[11px]">
+                        <Badge variant="secondary" className="rounded-full px-2.5 py-0.5 text-xs">
                           {getCategoryName(product.categoryId)}
                         </Badge>
                       </div>

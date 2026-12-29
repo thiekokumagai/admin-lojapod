@@ -404,9 +404,9 @@ export function ComboModal({
                       </button>
                     </div>
                   ) : (
-                    <div className="w-24 h-24 rounded-lg border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 bg-slate-50">
-                      <Upload className="w-6 h-6 mb-1 text-slate-400" />
-                      <span className="text-[10px]">Sem foto</span>
+                    <div className="w-24 h-24 rounded-lg border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-500 bg-slate-50">
+                      <Upload className="w-6 h-6 mb-1 text-slate-500" />
+                      <span className="text-xs">Sem foto</span>
                     </div>
                   )}
                   <div className="flex-1">
@@ -416,7 +416,7 @@ export function ComboModal({
                       onChange={handleImageChange}
                       className="cursor-pointer text-sm"
                     />
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                       JPG, PNG ou WebP. Será otimizado automaticamente.
                     </p>
                   </div>
@@ -474,7 +474,7 @@ export function ComboModal({
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-slate-400">
+                              <div className="w-full h-full flex items-center justify-center text-slate-500">
                                 <Package className="w-5 h-5" />
                               </div>
                             )}
@@ -718,7 +718,7 @@ export function ComboModal({
                   )}
                 </div>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                   <Input
                     id="product-search-input"
                     placeholder="Digite o nome do produto para buscar..."
@@ -731,7 +731,7 @@ export function ComboModal({
                     <button
                       type="button"
                       onClick={() => setProductSearch("")}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-600 rounded-full"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -786,7 +786,7 @@ export function ComboModal({
                                       className="w-full h-full object-cover"
                                     />
                                   ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                                    <div className="w-full h-full flex items-center justify-center text-slate-500">
                                       <Package className="w-4 h-4" />
                                     </div>
                                   )}
@@ -818,7 +818,7 @@ export function ComboModal({
                     )}
                   </div>
                 ) : (
-                  <div className="p-5 text-center text-xs text-slate-400 border border-dashed rounded-xl bg-slate-50/50">
+                  <div className="p-5 text-center text-xs text-slate-500 border border-dashed rounded-xl bg-slate-50/50">
                     Digite o nome do produto no campo acima para pesquisar.
                   </div>
                 )}
@@ -832,7 +832,7 @@ export function ComboModal({
                   <Label className="text-xs font-semibold text-slate-700">
                     Variação do Produto (Opcional)
                   </Label>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-xs text-slate-500">
                     Opcional
                   </span>
                 </div>
@@ -868,7 +868,7 @@ export function ComboModal({
                     })}
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Se você não escolher uma variação, o cliente poderá escolher pelo modal da loja ao comprar.
                 </p>
               </div>

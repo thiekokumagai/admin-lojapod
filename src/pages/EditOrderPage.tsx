@@ -705,14 +705,14 @@ export default function EditOrderPage() {
                         <img src={buildImageUrl(item.imageUrl)} alt={item.title} className="w-10 h-10 shrink-0 rounded-md object-cover" />
                       ) : (
                         <div className="w-10 h-10 shrink-0 rounded-md bg-slate-100 flex items-center justify-center">
-                          <span className="text-xs text-slate-400">Sem img</span>
+                          <span className="text-xs text-slate-500">Sem img</span>
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="font-semibold text-slate-700 text-sm leading-snug break-words">{item.title}</span>
                           {item.isCombo && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">
                               Combo
                             </span>
                           )}
@@ -729,10 +729,10 @@ export default function EditOrderPage() {
                     <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
                       <div className="text-left sm:text-right flex flex-col sm:items-end">
                         {item.isPromo && item.oldPrice && !isPromoAllowed(paymentMethod, storeSettings?.promoPaymentMethods) && (
-                          <span className="text-[10px] text-amber-500 font-bold">Sem preço promocional</span>
+                          <span className="text-xs text-amber-500 font-bold">Sem preço promocional</span>
                         )}
                         {item.isPromo && item.oldPrice && isPromoAllowed(paymentMethod, storeSettings?.promoPaymentMethods) && (
-                          <span className="text-[11px] text-muted-foreground line-through">
+                          <span className="text-xs text-muted-foreground line-through">
                             {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(item.oldPrice * item.quantity)}
                           </span>
                         )}

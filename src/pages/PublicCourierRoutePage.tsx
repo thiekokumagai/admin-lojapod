@@ -286,7 +286,7 @@ export default function PublicCourierRoutePage() {
               <Bike className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-xs text-slate-400 font-medium">{route.store?.name || "Rota de Entrega"}</div>
+              <div className="text-xs text-slate-500 font-medium">{route.store?.name || "Rota de Entrega"}</div>
               <div className="text-base font-bold text-white leading-tight">Olá, {route.courier?.name}</div>
             </div>
           </div>
@@ -302,13 +302,13 @@ export default function PublicCourierRoutePage() {
           <CardContent className="p-4 space-y-3">
             <div className="grid grid-cols-2 gap-2 text-center">
               <div className="bg-slate-50 border border-slate-100 rounded-lg p-2.5">
-                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Sua Taxa</span>
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Sua Taxa</span>
                 <span className="text-lg font-black text-emerald-700">
                   R$ {route.amount.toFixed(2).replace(".", ",")}
                 </span>
               </div>
               <div className="bg-slate-50 border border-slate-100 rounded-lg p-2.5">
-                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Cobrar na Rua</span>
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Cobrar na Rua</span>
                 <span className="text-lg font-black text-amber-600">
                   R$ {totalToCollect.toFixed(2).replace(".", ",")}
                 </span>
@@ -325,7 +325,7 @@ export default function PublicCourierRoutePage() {
                     <span>R$ {totalChangeToTake.toFixed(2).replace(".", ",")}</span>
                   </div>
                 )}
-                <div className="flex items-center justify-between text-slate-600 pt-0.5 text-[11px]">
+                <div className="flex items-center justify-between text-slate-600 pt-0.5 text-xs">
                   <span>Formas de cobrança:</span>
                   <span>
                     {cashOrdersCount > 0 && `${cashOrdersCount} dinheiro`}
@@ -437,7 +437,7 @@ export default function PublicCourierRoutePage() {
                           <span className="font-black text-slate-900 text-base">#{order.orderNumber}</span>
                           {order.createdAt && (
                             <span
-                              className="text-[11px] font-medium text-slate-600 flex items-center gap-1 bg-slate-100/80 px-1.5 py-0.5 rounded border border-slate-200/60"
+                              className="text-xs font-medium text-slate-600 flex items-center gap-1 bg-slate-100/80 px-1.5 py-0.5 rounded border border-slate-200/60"
                               title="Horário do pedido"
                             >
                               <Clock className="w-3 h-3 text-slate-500" />
@@ -445,21 +445,21 @@ export default function PublicCourierRoutePage() {
                             </span>
                           )}
                           {isPaid ? (
-                            <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 font-bold text-[10px] px-1.5 py-0 border-none">
+                            <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 font-bold text-xs px-1.5 py-0 border-none">
                               PAGO
                             </Badge>
                           ) : (
-                            <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 font-bold text-[10px] px-1.5 py-0 border-none">
+                            <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 font-bold text-xs px-1.5 py-0 border-none">
                               COBRAR
                             </Badge>
                           )}
                           {isCancelled && (
-                            <Badge variant="destructive" className="text-[10px] py-0 px-1.5">
+                            <Badge variant="destructive" className="text-xs py-0 px-1.5">
                               CANCELADO
                             </Badge>
                           )}
                           {isCompleted && (
-                            <Badge className="bg-emerald-600 text-white text-[10px] py-0 px-1.5">
+                            <Badge className="bg-emerald-600 text-white text-xs py-0 px-1.5">
                               ENTREGUE
                             </Badge>
                           )}
@@ -496,7 +496,7 @@ export default function PublicCourierRoutePage() {
                   {/* Endereço */}
                   <div className="text-xs text-slate-600 bg-slate-50/80 p-2.5 rounded-md border border-slate-100 flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2 min-w-0 flex-1">
-                      <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                      <MapPin className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
                       <div className={`leading-snug min-w-0 ${isCompleted ? "line-through opacity-70" : ""}`}>
                         <span className="font-semibold text-slate-800 break-words">
                           {order.street}, {order.number}
@@ -507,7 +507,7 @@ export default function PublicCourierRoutePage() {
                           {order.neighborhood} - {order.city}
                         </span>
                         {coord.precision === "APPROXIMATE" && !coord.manual && (
-                          <div className="mt-1 text-[10px] font-bold text-amber-700 flex items-center gap-1">
+                          <div className="mt-1 text-xs font-bold text-amber-700 flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3" /> Número aproximado pelo mapa
                           </div>
                         )}
@@ -518,7 +518,7 @@ export default function PublicCourierRoutePage() {
                       onClick={() => handleCopyAddress(order)}
                       aria-label={copiedOrderId === order.id ? "Endereço copiado" : "Copiar endereço"}
                       title="Copiar endereço"
-                      className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border text-[11px] font-semibold transition-colors ${
+                      className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border text-xs font-semibold transition-colors ${
                         copiedOrderId === order.id
                           ? "bg-emerald-50 border-emerald-300 text-emerald-700"
                           : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100 active:bg-slate-200"
@@ -550,21 +550,21 @@ export default function PublicCourierRoutePage() {
                   {!isPaid && !isCompleted && (
                     <div className="flex items-center justify-between bg-amber-50/80 border border-amber-200/80 rounded-md p-2 text-xs">
                       <div>
-                        <span className="text-[10px] font-semibold text-amber-800 uppercase block">Forma</span>
+                        <span className="text-xs font-semibold text-amber-800 uppercase block">Forma</span>
                         <span className="font-bold text-slate-900">
                           {formatPaymentMethod(order.paymentMethod)}
                           {order.installments && order.installments > 1 ? ` (${order.installments}x)` : ""}
                         </span>
                       </div>
                       <div className="text-right">
-                        <span className="text-[10px] font-semibold text-amber-800 uppercase block">Cobrar</span>
+                        <span className="text-xs font-semibold text-amber-800 uppercase block">Cobrar</span>
                         <span className="text-sm font-black text-amber-900">
                           R$ {order.totalOrder.toFixed(2).replace(".", ",")}
                         </span>
                       </div>
                       {order.changeAmount && order.changeAmount > 0 ? (
                         <div className="text-right pl-2 border-l border-amber-200">
-                          <span className="text-[10px] font-semibold text-amber-800 uppercase block">Troco</span>
+                          <span className="text-xs font-semibold text-amber-800 uppercase block">Troco</span>
                           <span className="text-xs font-black text-emerald-700">
                             R$ {order.changeAmount.toFixed(2).replace(".", ",")}
                           </span>
@@ -618,7 +618,7 @@ export default function PublicCourierRoutePage() {
             </span>
           </div>
           <div className="text-right">
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">A acertar com a loja</span>
+            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">A acertar com a loja</span>
             <span className="text-base font-black text-amber-700" data-testid="amount-to-settle">
               R$ {toSettle.toFixed(2).replace(".", ",")}
             </span>

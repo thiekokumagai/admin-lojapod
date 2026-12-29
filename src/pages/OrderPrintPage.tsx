@@ -76,7 +76,7 @@ export default function OrderPrintPage() {
     : [];
 
   return (
-    <div className="p-4 sm:p-8 max-w-[80mm] mx-auto text-black bg-white min-h-screen text-[12px] print:p-0 print:m-0 print:w-full print:max-w-none" style={{ fontFamily: "monospace" }}>
+    <div className="p-4 sm:p-8 max-w-[80mm] mx-auto text-black bg-white min-h-screen text-xs print:p-0 print:m-0 print:w-full print:max-w-none" style={{ fontFamily: "monospace" }}>
       <style>{`
         @page {
           margin: 0;
@@ -109,20 +109,20 @@ export default function OrderPrintPage() {
             <div className="flex justify-between mb-0.5 w-full gap-2 overflow-hidden">
               <span className="shrink-0">{item.quantity}x</span>
               <span className="shrink-0 font-medium">
-                {item.categoryName ? <span className="text-[10px] text-gray-500 font-normal">[{item.categoryName}] </span> : null}
-                {item.isOrderBump ? <span className="text-[10px] font-bold text-gray-800">[PEÇA TAMBÉM] </span> : null}
+                {item.categoryName ? <span className="text-xs text-gray-500 font-normal">[{item.categoryName}] </span> : null}
+                {item.isOrderBump ? <span className="text-xs font-bold text-gray-800">[PEÇA TAMBÉM] </span> : null}
                 {item.isCombo ? `[COMBO] ` : ''}{item.productName} {item.variation ? `(${item.variation})` : ''}
               </span>
               <span className="grow border-b border-dotted border-black relative top-[-4px] mx-1"></span>
               <span className="shrink-0">{formatCurrency(item.price * item.quantity)}</span>
             </div>
             {Number(item.weightKg) > 0 && Number(item.unitPricePerKg) > 0 && (
-              <div className="pl-4 text-[11px] text-gray-700">
+              <div className="pl-4 text-xs text-gray-700">
                 {formatWeighedLine(Number(item.weightKg), Number(item.unitPricePerKg))}
               </div>
             )}
             {item.isCombo && item.comboSnapshot?.items && (
-              <div className="pl-4 text-[11px] text-gray-700 space-y-0.5">
+              <div className="pl-4 text-xs text-gray-700 space-y-0.5">
                 {item.comboSnapshot.items.map((comp: any, cIdx: number) => (
                   <div key={cIdx}>
                     • {(comp.quantity || 1) * item.quantity}x {comp.productName}{comp.variation ? ` (${comp.variation})` : ''}

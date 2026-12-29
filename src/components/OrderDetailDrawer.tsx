@@ -757,7 +757,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                   {/* 2. Compartilhar */}
                   <button 
                     disabled
-                    className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 cursor-not-allowed" 
+                    className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-500 cursor-not-allowed" 
                     title="Compartilhar (Em breve)"
                   >
                     <Send className="h-3.5 w-3.5" />
@@ -853,7 +853,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                     <div>
                       <div className="flex items-center gap-2">
                         <div className="text-sm font-bold text-slate-700">{order.customerName}</div>
-                        <button onClick={handleCopyName} className="text-slate-400 hover:text-violet-600 transition-colors" title="Copiar Nome">
+                        <button onClick={handleCopyName} className="text-slate-500 hover:text-violet-600 transition-colors" title="Copiar Nome">
                           {copiedName ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                         </button>
                       </div>
@@ -865,7 +865,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                           <Phone className="h-3 w-3" />
                           <span>{formatPhone(order.customerPhone)}</span>
                         </a>
-                        <button onClick={handleCopyPhone} className="text-slate-400 hover:text-violet-600 transition-colors" title="Copiar Telefone">
+                        <button onClick={handleCopyPhone} className="text-slate-500 hover:text-violet-600 transition-colors" title="Copiar Telefone">
                           {copiedPhone ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                         </button>
                       </div>
@@ -876,7 +876,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
 
               {/* Product items section */}
               <div className="space-y-3">
-                <div className="text-xs uppercase tracking-wider text-slate-400 font-bold">Itens do Pedido</div>
+                <div className="text-xs uppercase tracking-wider text-slate-500 font-bold">Itens do Pedido</div>
                 <div className="space-y-3 bg-white rounded-xl border border-slate-200/60 p-4 shadow-sm">
                   {order.items.map((item) => (
                     <div key={item.id} className="flex items-center gap-3 relative">
@@ -890,11 +890,11 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                           />
                         ) : (
                           <div className="w-full h-full bg-slate-100 flex items-center justify-center">
-                            <span className="text-[10px] text-slate-400 font-medium text-center leading-none px-1">Sem foto</span>
+                            <span className="text-xs text-slate-500 font-medium text-center leading-none px-1">Sem foto</span>
                           </div>
                         )}
                         {/* Quantity Badge */}
-                        <div className="absolute -top-1.5 -left-1.5 min-w-[35px] h-[35px] rounded-full bg-blue-600 text-white flex items-center justify-center text-[15px] font-bold px-1 shadow-sm z-10">
+                        <div className="absolute -top-1.5 -left-1.5 min-w-[35px] h-[35px] rounded-full bg-blue-600 text-white flex items-center justify-center text-base font-bold px-1 shadow-sm z-10">
                           {item.quantity}
                         </div>
                       </div>
@@ -903,24 +903,24 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                       <div className="flex-1 flex items-start justify-between min-w-0 gap-3">
                         <div className="min-w-0 flex-1">
                           {item.isCombo ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded uppercase tracking-wider mb-1">
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded uppercase tracking-wider mb-1">
                               Combo Especial
                             </span>
                           ) : item.categoryName ? (
-                            <span className="block text-[10px] font-bold text-violet-600 uppercase tracking-wider mb-0.5">
+                            <span className="block text-xs font-bold text-violet-600 uppercase tracking-wider mb-0.5">
                               {item.categoryName}
                             </span>
                           ) : null}
                           <span className="text-sm font-bold text-slate-700 leading-snug break-words block" title={item.productName}>
                             {item.productName}
                             {item.isOrderBump && (
-                              <span className="inline-block ml-2 px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-purple-50 text-purple-700 border border-purple-200">
+                              <span className="inline-block ml-2 px-1.5 py-0.5 text-xs font-bold rounded-md bg-purple-50 text-purple-700 border border-purple-200">
                                 Peça também
                               </span>
                             )}
                           </span>
                           {item.variation && (
-                            <span className="block text-xs text-slate-400 font-medium mt-0.5 break-words">
+                            <span className="block text-xs text-slate-500 font-medium mt-0.5 break-words">
                               ({item.variation})
                             </span>
                           )}
@@ -929,7 +929,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                           {/* Se for combo, detalha os componentes sem alterar o total */}
                           {item.isCombo && item.comboSnapshot?.items && (
                             <div className="mt-2 pl-2.5 border-l-2 border-indigo-200 space-y-1">
-                              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+                              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
                                 Itens inclusos:
                               </span>
                               {item.comboSnapshot.items.map((comp: any, cIdx: number) => (
@@ -947,7 +947,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                           {/* Se for produto customizado, detalha as etapas e escolhas */}
                           {((item as any).isCustomized || (item as any).customizationSnapshot?.stages) && (item as any).customizationSnapshot?.stages && (
                             <div className="mt-2 pl-2.5 border-l-2 border-emerald-300 space-y-1">
-                              <span className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider block">
+                              <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wider block">
                                 Personalização / Montagem:
                               </span>
                               {(item as any).customizationSnapshot.stages.map((stage: any, sIdx: number) => (
@@ -1009,7 +1009,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded ${
+                          <span className={`text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded ${
                             order.loyaltyRedemption.rewardType === 'FREE_PRODUCT' || order.loyaltyRedemption.rewardType === 'HYBRID'
                               ? "text-emerald-800 bg-emerald-200/80"
                               : order.loyaltyRedemption.rewardType === 'CASHBACK'
@@ -1107,7 +1107,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                   <div className="flex justify-between text-violet-600 font-bold items-center bg-violet-50/30 px-1 py-0.5 rounded border border-violet-100">
                     <span>Cupom Aplicado</span>
                     <div className="flex items-center gap-2">
-                      <span className="bg-violet-600 text-white px-2 py-0.5 rounded text-[10px] uppercase">{order.coupon.title}</span>
+                      <span className="bg-violet-600 text-white px-2 py-0.5 rounded text-xs uppercase">{order.coupon.title}</span>
                       {couponDiscount > 0 && (
                         <span>- {formatCurrency(couponDiscount)}</span>
                       )}
@@ -1292,14 +1292,14 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                       </Select>
                     </div>
                     {activeRule && (
-                      <div className="text-right text-[11px] text-violet-600 font-bold bg-violet-50/70 px-2.5 py-1 rounded-md mt-0.5 border border-violet-100/50">
+                      <div className="text-right text-xs text-violet-600 font-bold bg-violet-50/70 px-2.5 py-1 rounded-md mt-0.5 border border-violet-100/50">
                         Taxa estimada (Juros): {formatCurrency(estimatedCardFee)} ({interestPercentage.toFixed(2)}%)
                       </div>
                     )}
                   </div>
                 )}
                 {(paymentMethod === "debit" || paymentMethod === "debito") && !isPaid && debitRule && (
-                  <div className="text-right text-[11px] text-violet-600 font-bold bg-violet-50/70 px-2.5 py-1 rounded-md mt-0.5 border border-violet-100/50">
+                  <div className="text-right text-xs text-violet-600 font-bold bg-violet-50/70 px-2.5 py-1 rounded-md mt-0.5 border border-violet-100/50">
                     Taxa estimada (Débito): {formatCurrency(estimatedDebitFee)} ({debitFeePercentage.toFixed(2)}%)
                   </div>
                 )}
@@ -1332,7 +1332,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
               {/* Shipping Address / Pickup Section */}
               <div className="bg-white rounded-xl border border-slate-200/60 p-4 shadow-sm space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider text-slate-400 font-bold">
+                  <span className="text-xs uppercase tracking-wider text-slate-500 font-bold">
                     {order.deliveryModality === "STORE_PICKUP" ? "Retirada" : "Endereço de Entrega"}
                   </span>
                   {order.deliveryModality !== "STORE_PICKUP" && (
@@ -1359,7 +1359,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                 {order.deliveryModality === "STORE_PICKUP" ? (
                   <div className="text-sm text-slate-600 leading-relaxed font-medium space-y-1">
                     <div className="font-bold text-slate-800 flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-slate-400" />
+                      <MapPin className="h-4 w-4 text-slate-500" />
                       <span>Retirada na Loja</span>
                     </div>
                     <div className="pl-6 text-slate-500 text-xs">O cliente virá buscar o pedido no estabelecimento.</div>
@@ -1377,7 +1377,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
               {/* Uber Direct Section */}
               {(order.uberDeliveryId || (uberReady && order.status !== "COMPLETED" && !readOnly && order.deliveryModality !== "STORE_PICKUP" && order.status !== "CANCELLED")) && (
                 <div className="bg-white rounded-xl border border-slate-200/60 p-4 shadow-sm space-y-2 mt-4">
-                  <span className="text-xs uppercase tracking-wider text-slate-400 font-bold">Uber Direct</span>
+                  <span className="text-xs uppercase tracking-wider text-slate-500 font-bold">Uber Direct</span>
                   {order.uberDeliveryId ? (
                     <>
                       <div className="text-xs text-slate-600 font-medium space-y-1">
@@ -1387,7 +1387,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
                         {order.uberDeliveryFee != null && (
                           <div>Taxa: <span className="font-bold text-slate-800">R$ {Number(order.uberDeliveryFee).toFixed(2).replace(".", ",")}</span></div>
                         )}
-                        <div className="text-slate-400 break-all">ID: {order.uberDeliveryId}</div>
+                        <div className="text-slate-500 break-all">ID: {order.uberDeliveryId}</div>
                       </div>
                       {order.uberTrackingUrl && (
                         <a
@@ -1556,7 +1556,7 @@ export default function OrderDetailDrawer({ orderId, isOpen, onClose, readOnly =
 
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center h-full text-slate-400">
+          <div className="flex flex-col items-center justify-center h-full text-slate-500">
             <p className="text-sm font-medium">Pedido não encontrado.</p>
           </div>
         )}

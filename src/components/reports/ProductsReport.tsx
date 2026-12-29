@@ -215,7 +215,7 @@ export function ProductsReport({ filters, onIdleDaysChange }: ProductsReportProp
                             <Thumb url={p.imagem} />
                             <div className="min-w-0">
                               <p className="text-sm font-semibold truncate max-w-[260px]">{p.titulo}</p>
-                              <p className="text-[11px] text-muted-foreground truncate">{p.categoria}</p>
+                              <p className="text-xs text-muted-foreground truncate">{p.categoria}</p>
                             </div>
                           </div>
                         </TableCell>
@@ -243,7 +243,7 @@ export function ProductsReport({ filters, onIdleDaysChange }: ProductsReportProp
                     ))}
                   </TableBody>
                 </Table>
-                <p className="text-[11px] text-muted-foreground mt-2">* Parte das vendas sem custo cadastrado ficou fora do lucro.</p>
+                <p className="text-xs text-muted-foreground mt-2">* Parte das vendas sem custo cadastrado ficou fora do lucro.</p>
               </div>
 
               <ul className="sm:hidden divide-y divide-border">
@@ -253,10 +253,10 @@ export function ProductsReport({ filters, onIdleDaysChange }: ProductsReportProp
                     <Thumb url={p.imagem} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground truncate">{p.titulo}</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {formatInt(p.unidadesAvulsas)} avulsos + {formatInt(p.unidadesEmCombos)} em boxes
                       </p>
-                      <p className="text-[11px] text-muted-foreground tabular-nums">
+                      <p className="text-xs text-muted-foreground tabular-nums">
                         {formatBRL(p.receita)} ·{" "}
                         {p.lucro !== null ? `lucro ${formatBRL(p.lucro)}${p.margem !== null ? ` (${formatPct(p.margem)})` : ""}` : "sem custo"}
                       </p>
@@ -286,15 +286,15 @@ export function ProductsReport({ filters, onIdleDaysChange }: ProductsReportProp
                   <Thumb url={c.imagem} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-foreground truncate">{c.titulo}</p>
-                    {c.composicao && <p className="text-[11px] text-muted-foreground">{c.composicao}</p>}
-                    <p className="text-[11px] text-muted-foreground tabular-nums">
+                    {c.composicao && <p className="text-xs text-muted-foreground">{c.composicao}</p>}
+                    <p className="text-xs text-muted-foreground tabular-nums">
                       {formatBRL(c.receita)} ·{" "}
                       {c.lucro !== null ? `lucro ${formatBRL(c.lucro)}${c.margem !== null ? ` (${formatPct(c.margem)})` : ""}` : "sem custo cadastrado"}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-lg font-extrabold tabular-nums">{formatInt(c.quantidade)}</p>
-                    <p className="text-[10px] text-muted-foreground">vendidos</p>
+                    <p className="text-xs text-muted-foreground">vendidos</p>
                   </div>
                 </li>
               ))}
@@ -338,10 +338,10 @@ export function ProductsReport({ filters, onIdleDaysChange }: ProductsReportProp
                     <Thumb url={p.imagem} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground truncate">{p.titulo}</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {p.categoria} · {formatInt(p.estoque)} em estoque
                       </p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {p.nuncaVendeu ? "Nunca vendeu" : `Última venda em ${dateBR(p.ultimaVenda!)}`}
                       </p>
                     </div>
@@ -349,7 +349,7 @@ export function ProductsReport({ filters, onIdleDaysChange }: ProductsReportProp
                       <p className="text-base font-extrabold tabular-nums text-amber-700">
                         {formatInt(p.diasSemVender)} {p.diasSemVender === 1 ? "dia" : "dias"}
                       </p>
-                      <p className="text-[11px] text-muted-foreground tabular-nums">
+                      <p className="text-xs text-muted-foreground tabular-nums">
                         {p.capitalParado !== null ? formatBRL(p.capitalParado) : "sem custo"}
                       </p>
                     </div>

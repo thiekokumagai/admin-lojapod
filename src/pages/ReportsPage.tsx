@@ -196,7 +196,7 @@ export default function ReportsPage() {
               <Icon className={`h-5 w-5 sm:mt-0.5 ${active ? "text-primary" : "text-muted-foreground"}`} aria-hidden="true" />
               <span className="min-w-0">
                 <span className={`block text-sm font-bold ${active ? "text-foreground" : "text-foreground/80"}`}>{t.label}</span>
-                <span className="hidden sm:block text-[11px] text-muted-foreground leading-snug">{t.description}</span>
+                <span className="hidden sm:block text-xs text-muted-foreground leading-snug">{t.description}</span>
               </span>
             </button>
           );

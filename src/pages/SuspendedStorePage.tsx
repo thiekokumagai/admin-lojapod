@@ -138,7 +138,7 @@ export default function SuspendedStorePage() {
           )}
 
           {loading ? (
-            <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
+            <div className="py-12 flex flex-col items-center justify-center text-slate-500 gap-2">
               <Loader2 className="w-7 h-7 animate-spin text-indigo-600" />
               <span className="text-xs font-medium">Carregando planos disponíveis...</span>
             </div>
@@ -162,7 +162,7 @@ export default function SuspendedStorePage() {
                       <div className="flex items-center gap-2">
                         <h3 className="font-bold text-slate-900 text-base">{plan.name}</h3>
                         {plan.checkoutType === 'SINGLE_PRODUCT' && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">
                             <Sparkles className="w-3 h-3 text-indigo-600" /> Recomendado
                           </span>
                         )}
@@ -176,10 +176,10 @@ export default function SuspendedStorePage() {
                       <div className="text-lg font-black text-slate-900">
                         {formatCurrency(Number(plan.price))}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-medium">
+                      <div className="text-xs text-slate-500 font-medium">
                         {plan.checkoutType === 'SINGLE_PRODUCT' ? 'taxa única + 1ª mensalidade' : '/mês'}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-medium mt-0.5">
+                      <div className="text-xs text-slate-500 font-medium mt-0.5">
                         + R$ 0,99 taxa de serviço
                       </div>
                     </div>

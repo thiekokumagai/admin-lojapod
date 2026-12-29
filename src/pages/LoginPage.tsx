@@ -85,7 +85,7 @@ export default function LoginPage() {
           </span>
           <div className="text-left">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-300">Área segura</p>
-            <p className="text-sm text-slate-400">Painel administrativo</p>
+            <p className="text-sm text-slate-500">Painel administrativo</p>
           </div>
         </div>
 
@@ -93,7 +93,7 @@ export default function LoginPage() {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-emerald-300/80 to-transparent" />
           <CardHeader className="space-y-3 px-6 pb-5 pt-8 text-center sm:px-8">
             <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl">Bem-vindo de volta</CardTitle>
-            <CardDescription className="text-sm leading-relaxed text-slate-400">
+            <CardDescription className="text-sm leading-relaxed text-slate-500">
               Entre com suas credenciais para continuar.
             </CardDescription>
           </CardHeader>
@@ -139,7 +139,7 @@ export default function LoginPage() {
                       <button
                         type="button"
                         onClick={() => setShowPassword((visible) => !visible)}
-                        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 transition-colors hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
+                        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 transition-colors hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
                         aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                         aria-pressed={showPassword}
                       >

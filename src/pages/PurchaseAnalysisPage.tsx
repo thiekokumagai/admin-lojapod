@@ -227,13 +227,13 @@ export default function PurchaseAnalysisPage() {
           <CardContent>
             {isLoading || isFetching ? (
                <div className="flex justify-center py-12">
-                  <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+                  <Loader2 className="h-8 w-8 animate-spin text-slate-500" />
                </div>
             ) : (data && data.itens && data.itens.length > 0) ? (
                <>
                  <div className="flex flex-col gap-3 mb-4 lg:flex-row lg:items-center lg:justify-between">
                    <div className="flex flex-wrap items-center gap-2">
-                     <ArrowUpDown className="h-4 w-4 text-slate-400" />
+                     <ArrowUpDown className="h-4 w-4 text-slate-500" />
                      <Select
                        value={sortConfig?.key ?? "categoria"}
                        onValueChange={(key) => setSortConfig({ key, direction: sortConfig?.direction ?? "asc" })}
@@ -297,9 +297,9 @@ export default function PurchaseAnalysisPage() {
                               <span className="text-xs text-slate-500 mt-1">{item.categoria}</span>
                            </div>
                            <Badge className={
-                                item.prioridade === 'alta' ? 'bg-rose-100 text-rose-700 hover:bg-rose-200 shadow-none px-2 py-0 text-[10px]' :
-                                item.prioridade === 'media' ? 'bg-amber-100 text-amber-700 hover:bg-amber-200 shadow-none px-2 py-0 text-[10px]' :
-                                'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 shadow-none px-2 py-0 text-[10px]'
+                                item.prioridade === 'alta' ? 'bg-rose-100 text-rose-700 hover:bg-rose-200 shadow-none px-2 py-0 text-xs' :
+                                item.prioridade === 'media' ? 'bg-amber-100 text-amber-700 hover:bg-amber-200 shadow-none px-2 py-0 text-xs' :
+                                'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 shadow-none px-2 py-0 text-xs'
                             } variant="secondary">{item.prioridade}</Badge>
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-sm mt-2">

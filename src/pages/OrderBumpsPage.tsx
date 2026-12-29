@@ -513,7 +513,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
       {/* Toolbar / Filtros */}
       <div className="flex flex-col sm:flex-row items-center gap-3 bg-white/70 backdrop-blur-md p-4 rounded-2xl border border-slate-200/60 shadow-xs">
         <div className="relative w-full sm:flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input
             type="text"
             placeholder="Buscar por título ou produto sugerido..."
@@ -618,7 +618,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
                         className="h-12 w-12 rounded-xl object-cover border shrink-0"
                       />
                     ) : (
-                      <div className="h-12 w-12 rounded-xl bg-slate-100 border flex items-center justify-center text-slate-400 shrink-0">
+                      <div className="h-12 w-12 rounded-xl bg-slate-100 border flex items-center justify-center text-slate-500 shrink-0">
                         <Package className="h-5 w-5" />
                       </div>
                     )}
@@ -642,25 +642,25 @@ const selectedTriggerCategories = formTriggerCategoryIds
 
                 <div className="p-3 bg-slate-50 rounded-xl flex items-center justify-between gap-2 border border-slate-100 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Gatilho</span>
+                    <span className="text-xs uppercase font-bold text-slate-500 block mb-0.5">Gatilho</span>
                     {bump.triggerType === "ALL" && (
-                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 font-semibold text-[11px]">
+                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 font-semibold text-xs">
                         Qualquer Pedido
                       </Badge>
                     )}
                     {bump.triggerType === "CATEGORY" && (
-                      <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200 font-semibold text-[11px]">
+                      <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200 font-semibold text-xs">
                         {getBumpTriggerCategoryTitles(bump).length > 1 ? "Categorias" : "Categoria"}: {formatTriggerCategoriesLabel(bump)}
                       </Badge>
                     )}
                     {bump.triggerType === "PRODUCT" && (
-                      <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 font-semibold text-[11px]">
+                      <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 font-semibold text-xs">
                         {getBumpTriggerTitles(bump).length > 1 ? "Produtos" : "Produto"}: {formatTriggerProductsLabel(bump)}
                       </Badge>
                     )}
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Preço da oferta</span>
+                    <span className="text-xs uppercase font-bold text-slate-500 block mb-0.5">Preço da oferta</span>
                     {bump.customPrice ? (
                       <div className="font-bold text-emerald-600">
                         R$ {Number(bump.customPrice).toFixed(2).replace(".", ",")}
@@ -678,15 +678,15 @@ const selectedTriggerCategories = formTriggerCategoryIds
                 {/* Métricas no Card Mobile */}
                 <div className="grid grid-cols-3 gap-2 p-2.5 bg-slate-50 rounded-xl text-center border border-slate-100 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Views</span>
+                    <span className="text-xs uppercase font-bold text-slate-500 block">Views</span>
                     <span className="font-semibold text-slate-700">{bump.viewsCount || 0}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Vendas</span>
+                    <span className="text-xs uppercase font-bold text-slate-500 block">Vendas</span>
                     <span className="font-bold text-purple-600">{bump.conversionsCount || 0}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Receita</span>
+                    <span className="text-xs uppercase font-bold text-slate-500 block">Receita</span>
                     <span className="font-bold text-emerald-600">
                       R$ {Number(bump.totalRevenue || 0).toFixed(2).replace(".", ",")}
                     </span>
@@ -710,7 +710,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
                         deleteMutation.mutate(bump.id);
                       }
                     }}
-                    className="h-8 w-8 rounded-xl text-slate-400 hover:text-destructive hover:bg-red-50"
+                    className="h-8 w-8 rounded-xl text-slate-500 hover:text-destructive hover:bg-red-50"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -961,7 +961,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
                   ))}
                 </SelectContent>
               </Select>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {ORDER_BUMP_LOCATION_OPTIONS.find((opt) => opt.value === formDisplayLocation)?.hint}
               </p>
             </div>
@@ -990,7 +990,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
                 <div className="flex items-center justify-between gap-2">
                   <Label className="text-xs font-semibold">Selecione as Categorias Gatilho *</Label>
                   {formTriggerCategoryIds.length > 0 && (
-                    <span className="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">
                       {formTriggerCategoryIds.length}{" "}
                       {formTriggerCategoryIds.length === 1 ? "selecionada" : "selecionadas"}
                     </span>
@@ -1059,7 +1059,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
                   )}
                 </div>
 
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   A sugestão aparece se o carrinho tiver qualquer produto de qualquer uma das categorias marcadas (regra OU).
                 </p>
               </div>
@@ -1071,7 +1071,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
                 <div className="flex items-center justify-between gap-2">
                   <Label className="text-xs font-semibold">Selecione os Produtos Gatilho *</Label>
                   {formTriggerProductIds.length > 0 && (
-                    <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">
                       {formTriggerProductIds.length}{" "}
                       {formTriggerProductIds.length === 1 ? "selecionado" : "selecionados"}
                     </span>
@@ -1205,7 +1205,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
                       )}
                     </div>
                   )}
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     A oferta aparece quando o carrinho ou a tela atual tiver qualquer um dos produtos escolhidos.
                   </p>
                 </div>
@@ -1230,7 +1230,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[11px] sm:text-xs text-indigo-600 font-semibold uppercase tracking-wider">
+                      <p className="text-xs sm:text-xs text-indigo-600 font-semibold uppercase tracking-wider">
                         Produto Sugerido
                       </p>
                       <p className="text-sm font-bold text-slate-900 truncate">
@@ -1334,7 +1334,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
                 <Label className="text-xs font-bold text-slate-800 uppercase tracking-wide block">
                   Preço da Oferta
                 </Label>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {formDisplayLocation === "PRODUCT"
                     ? "Defina o valor especial exibido na tela do produto."
                     : formDisplayLocation === "CART"
@@ -1443,7 +1443,7 @@ const selectedTriggerCategories = formTriggerCategoryIds
               <div className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 gap-3">
                 <div className="min-w-0 pr-2">
                   <Label className="text-xs font-semibold block">Status da Sugestão</Label>
-                  <span className="text-[11px] text-muted-foreground block mt-0.5">
+                  <span className="text-xs text-muted-foreground block mt-0.5">
                     Ative ou pause a exibição desta sugestão a qualquer momento.
                   </span>
                 </div>

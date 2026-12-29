@@ -447,7 +447,7 @@ export default function CategoriesPage() {
               )}
               
               <div className="flex flex-col flex-1 min-w-0">
-                <Badge variant={c.isVisible ? "default" : "secondary"} className="w-fit mt-1 py-0 text-[10px]">
+                <Badge variant={c.isVisible ? "default" : "secondary"} className="w-fit mt-1 py-0 text-xs">
                   {c.isVisible ? "Ativa" : "Inativa"}
                 </Badge>
               </div>

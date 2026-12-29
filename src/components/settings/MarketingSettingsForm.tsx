@@ -99,7 +99,7 @@ export function MarketingSettingsForm() {
               Token da API de Conversões
               <span
                 title="Token do Meta para envio de eventos server-side via Conversions API"
-                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-muted text-muted-foreground text-[10px] font-bold cursor-help"
+                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-muted text-muted-foreground text-xs font-bold cursor-help"
               >
                 ?
               </span>

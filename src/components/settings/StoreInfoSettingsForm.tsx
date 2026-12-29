@@ -254,7 +254,7 @@ export function StoreInfoSettingsForm() {
             </Select>
           </div>
           {!superAdmin && (
-            <span className="text-[11px] text-muted-foreground">Editável apenas pelo Super Admin</span>
+            <span className="text-xs text-muted-foreground">Editável apenas pelo Super Admin</span>
           )}
         </div>
       </SettingsCard>

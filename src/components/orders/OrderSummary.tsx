@@ -133,7 +133,7 @@ export function OrderSummary({
           <Ban className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <h4 className="text-xs font-bold text-rose-900">Cliente Bloqueado na Block List</h4>
-            <p className="text-[11px] text-rose-700 leading-relaxed">
+            <p className="text-xs text-rose-700 leading-relaxed">
               Este cliente está na lista de bloqueio. Não é permitido finalizar pedidos manuais para clientes bloqueados.
             </p>
           </div>
@@ -163,7 +163,7 @@ export function OrderSummary({
         {coupon && (
           <div className="text-xs font-semibold text-emerald-600 bg-emerald-50 p-2 rounded-md border border-emerald-100 flex items-center justify-between">
             <span>Cupom {coupon.title} aplicado!</span>
-            <button onClick={() => { setCouponCode(""); onApplyCoupon(null); }} className="text-slate-400 hover:text-slate-600">
+            <button onClick={() => { setCouponCode(""); onApplyCoupon(null); }} className="text-slate-500 hover:text-slate-600">
               Remover
             </button>
           </div>
@@ -287,7 +287,7 @@ export function OrderSummary({
         <div className="flex justify-between text-slate-500 font-medium">
           <span>Frete</span>
           {isCalculatingFreight ? (
-            <span className="text-slate-400 text-sm">Calculando...</span>
+            <span className="text-slate-500 text-sm">Calculando...</span>
           ) : deliveryModality === "STORE_PICKUP" ? (
             <span className="font-bold text-slate-700">Retirada na loja</span>
           ) : deliveryType === "NO_FEE" ? (
@@ -355,7 +355,7 @@ export function OrderSummary({
         </div>
         
         <div className="flex justify-between items-center pt-3">
-          <Label className="text-slate-700 font-bold">Total Final (Editar) <span className="font-normal text-slate-400 text-xs ml-1">(Opcional)</span></Label>
+          <Label className="text-slate-700 font-bold">Total Final (Editar) <span className="font-normal text-slate-500 text-xs ml-1">(Opcional)</span></Label>
           <div className="relative w-32">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium text-sm">R$</span>
             <Input 

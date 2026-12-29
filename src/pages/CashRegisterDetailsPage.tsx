@@ -44,25 +44,25 @@ const CategoryBadge = ({ category, description, className = "" }: { category: st
   const desc = description?.toLowerCase() || "";
   
   if (cat === "MOTOBOY") {
-    return <span className={`inline-flex items-center rounded-md bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-orange-700 ring-1 ring-inset ring-orange-600/20 ${className}`}>Motoboy</span>;
+    return <span className={`inline-flex items-center rounded-md bg-orange-50 px-1.5 py-0.5 text-xs font-bold text-orange-700 ring-1 ring-inset ring-orange-600/20 ${className}`}>Motoboy</span>;
   }
   if (cat === "INVESTMENT" || desc.includes("investimento")) {
-    return <span className={`inline-flex items-center rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold text-sky-700 ring-1 ring-inset ring-sky-600/20 ${className}`}>Investimento</span>;
+    return <span className={`inline-flex items-center rounded-md bg-sky-50 px-1.5 py-0.5 text-xs font-bold text-sky-700 ring-1 ring-inset ring-sky-600/20 ${className}`}>Investimento</span>;
   }
   if (cat === "MARKETING") {
-    return <span className={`inline-flex items-center rounded-md bg-pink-50 px-1.5 py-0.5 text-[10px] font-bold text-pink-700 ring-1 ring-inset ring-pink-600/20 ${className}`}>Marketing</span>;
+    return <span className={`inline-flex items-center rounded-md bg-pink-50 px-1.5 py-0.5 text-xs font-bold text-pink-700 ring-1 ring-inset ring-pink-600/20 ${className}`}>Marketing</span>;
   }
   if (cat === "FIXED_COSTS") {
-    return <span className={`inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 ring-1 ring-inset ring-slate-500/20 ${className}`}>Contas Fixas</span>;
+    return <span className={`inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-700 ring-1 ring-inset ring-slate-500/20 ${className}`}>Contas Fixas</span>;
   }
   if (cat === "PARTNERS") {
-    return <span className={`inline-flex items-center rounded-md bg-purple-50 px-1.5 py-0.5 text-[10px] font-bold text-purple-700 ring-1 ring-inset ring-purple-600/20 ${className}`}>Sócios</span>;
+    return <span className={`inline-flex items-center rounded-md bg-purple-50 px-1.5 py-0.5 text-xs font-bold text-purple-700 ring-1 ring-inset ring-purple-600/20 ${className}`}>Sócios</span>;
   }
   if (cat === "BANK") {
-    return <span className={`inline-flex items-center rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 ring-1 ring-inset ring-blue-600/20 ${className}`}>Banco</span>;
+    return <span className={`inline-flex items-center rounded-md bg-blue-50 px-1.5 py-0.5 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-600/20 ${className}`}>Banco</span>;
   }
   if (cat === "GENERAL") {
-    return <span className={`inline-flex items-center rounded-md bg-gray-50 px-1.5 py-0.5 text-[10px] font-bold text-gray-600 ring-1 ring-inset ring-gray-500/20 ${className}`}>Geral</span>;
+    return <span className={`inline-flex items-center rounded-md bg-gray-50 px-1.5 py-0.5 text-xs font-bold text-gray-600 ring-1 ring-inset ring-gray-500/20 ${className}`}>Geral</span>;
   }
   return null;
 };
@@ -556,7 +556,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                   {currencyFormatter.format(totalNetProfit)}
                 </p>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1 font-medium hidden sm:block">
+              <p className="text-xs text-muted-foreground mt-1 font-medium hidden sm:block">
                 Margem: <span className="font-bold text-slate-700">{netProfitMargin.toFixed(1)}%</span> sobre faturamento
               </p>
             </CardContent>
@@ -694,15 +694,15 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-1">
                        <div className="flex flex-col">
-                          <span className="text-[10px] text-slate-400 font-bold uppercase">Pagamento</span>
+                          <span className="text-xs text-slate-500 font-bold uppercase">Pagamento</span>
                           <span className="text-xs text-slate-600 font-medium">{order.paymentDate ? format(new Date(order.paymentDate), "dd/MM/yyyy HH:mm") : "-"}</span>
                        </div>
                        <div className="flex flex-col">
-                          <span className="text-[10px] text-slate-400 font-bold uppercase">Método</span>
+                          <span className="text-xs text-slate-500 font-bold uppercase">Método</span>
                           <span className="text-xs text-slate-600 font-bold">
                               {formatPaymentMethod(order.paymentMethod, "-")}
                               {(order.paymentMethod === "Cartão de Crédito" || order.paymentMethod === "credito" || order.paymentMethod === "credit") && order.installments && (
-                               <span className="text-slate-400 font-normal text-[11px] ml-1">({order.installments}x)</span>
+                               <span className="text-slate-500 font-normal text-xs ml-1">({order.installments}x)</span>
                              )}
                           </span>
                        </div>
@@ -745,7 +745,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                       <TableCell className="font-bold text-slate-600 text-xs">
                         {formatPaymentMethod(order.paymentMethod, "-")}
                         {(order.paymentMethod === "Cartão de Crédito" || order.paymentMethod === "credito" || order.paymentMethod === "credit") && order.installments && (
-                          <span className="text-slate-400 font-normal text-[11px] ml-1">({order.installments}x)</span>
+                          <span className="text-slate-500 font-normal text-xs ml-1">({order.installments}x)</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-medium text-slate-800">
@@ -814,7 +814,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                       </div>
                     ))}
                     {Object.keys(summary.totalsByMethod).length === 0 && (
-                      <div className="text-center py-4 text-gray-400 text-xs">Sem vendas consolidadas.</div>
+                      <div className="text-center py-4 text-gray-500 text-xs">Sem vendas consolidadas.</div>
                     )}
                   </div>
                 </CardContent>
@@ -843,7 +843,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                             Margem: {cat.marginPercent.toFixed(1)}%
                           </span>
                         </div>
-                        <div className="flex justify-between items-center text-[11px] text-slate-400">
+                        <div className="flex justify-between items-center text-xs text-slate-500">
                           <span>{cat.totalQuantity} item(ns) vendidos</span>
                           <span>Participação: {cat.sharePercent.toFixed(1)}%</span>
                         </div>
@@ -959,13 +959,13 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                   <div className="flex justify-between items-start">
                     <div className="flex flex-col gap-1">
                       <span className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[11px] font-black text-slate-600">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-xs font-black text-slate-600">
                           {idx + 1}
                         </span>
                         {prod.title}
                       </span>
                       {prod.variation && (
-                        <span className="ml-7 inline-flex items-center w-fit rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 border border-indigo-200">
+                        <span className="ml-7 inline-flex items-center w-fit rounded bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-700 border border-indigo-200">
                           {prod.variation}
                         </span>
                       )}
@@ -975,7 +975,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-xs border-t pt-2 mt-1 text-slate-600">
-                    <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                    <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
                       {prod.categoryName}
                     </span>
                     <span>Qtd Vendida: <strong className="font-bold text-slate-900 text-sm">{prod.totalQuantity} un.</strong></span>
@@ -1002,7 +1002,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                 <TableBody>
                   {topSellingProducts.map((prod, idx) => (
                     <TableRow key={idx} className="hover:bg-slate-50/50 transition-colors">
-                      <TableCell className="text-center font-bold text-slate-400">{idx + 1}</TableCell>
+                      <TableCell className="text-center font-bold text-slate-500">{idx + 1}</TableCell>
                       <TableCell className="font-bold text-slate-800">
                         <div className="flex items-center gap-2">
                           <span>{prod.title}</span>
@@ -1059,7 +1059,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                 <div key={idx} className="border rounded-lg p-4 flex flex-col gap-3 bg-white shadow-sm">
                   <div className="flex justify-between items-start">
                     <span className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-50 text-[11px] font-black text-indigo-700">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-50 text-xs font-black text-indigo-700">
                         {idx + 1}
                       </span>
                       {cust.customerName}
@@ -1074,7 +1074,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                   </div>
 
                   <div className="border-t pt-2 space-y-2">
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Lista de Pedidos ({cust.customerOrders.length}):</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Lista de Pedidos ({cust.customerOrders.length}):</span>
                     <div className="space-y-1.5">
                       {cust.customerOrders.map((ord: any) => (
                         <div
@@ -1084,7 +1084,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                         >
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-slate-900">#{ord.orderNumber}</span>
-                            <span className="text-slate-500 text-[11px]">
+                            <span className="text-slate-500 text-xs">
                               {ord.paymentDate ? format(new Date(ord.paymentDate), "dd/MM HH:mm") : "-"}
                             </span>
                           </div>
@@ -1121,10 +1121,10 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                 <TableBody>
                   {topCustomers.map((cust, idx) => (
                     <TableRow key={idx} className="hover:bg-slate-50/50 transition-colors">
-                      <TableCell className="text-center font-bold text-slate-400">{idx + 1}</TableCell>
+                      <TableCell className="text-center font-bold text-slate-500">{idx + 1}</TableCell>
                       <TableCell className="font-bold text-slate-800">
                         <div className="flex items-center gap-2">
-                          <Users className="h-4 w-4 text-slate-400 shrink-0" />
+                          <Users className="h-4 w-4 text-slate-500 shrink-0" />
                           <span>{cust.customerName}</span>
                         </div>
                       </TableCell>
@@ -1148,7 +1148,7 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                             >
                               <div className="flex items-center gap-2">
                                 <span className="font-bold text-slate-800">#{ord.orderNumber}</span>
-                                <span className="text-[11px] text-slate-400">
+                                <span className="text-xs text-slate-500">
                                   {ord.paymentDate ? format(new Date(ord.paymentDate), "dd/MM HH:mm") : "-"}
                                 </span>
                               </div>
@@ -1196,11 +1196,11 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
                    </div>
                    <div className="flex flex-wrap items-center gap-2">
                      {tx.type === "ENTRY" ? (
-                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-100">
+                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-100">
                          <ArrowUpRight className="h-3 w-3 text-emerald-600" /> Entrada
                        </span>
                      ) : (
-                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-800 border border-rose-100">
+                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-100">
                          <ArrowDownRight className="h-3 w-3 text-rose-600" /> Saída
                        </span>
                      )}

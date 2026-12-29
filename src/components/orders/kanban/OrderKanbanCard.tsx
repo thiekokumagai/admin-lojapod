@@ -148,7 +148,7 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
           <span className="font-mono font-extrabold text-xs text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
             #{order.orderNumber}
           </span>
-          <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400">
+          <div className="flex items-center gap-1 text-xs font-medium text-slate-500">
             <Clock className="h-3 w-3" />
             <span>{formattedTime}</span>
           </div>
@@ -161,7 +161,7 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 w-8 p-0 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
+                className="h-8 w-8 p-0 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
               >
                 <MoreHorizontal className="h-4 w-4" />
                 <span className="sr-only">Opções do pedido</span>
@@ -197,7 +197,7 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
                 </>
               )}
               <DropdownMenuSeparator />
-              <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="px-2 py-1 text-xs font-bold uppercase tracking-wider text-slate-500">
                 Mover Para
               </div>
               {order.status !== "PENDING" && (
@@ -264,13 +264,13 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
       {/* Delivery Modality Badge / Snippet */}
       <div className="flex items-center gap-1.5 flex-wrap mb-2.5">
         {order.deliveryModality === "STORE_PICKUP" ? (
-          <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border-0 font-bold px-2 py-0.5 text-[11px] flex items-center gap-1">
+          <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border-0 font-bold px-2 py-0.5 text-xs flex items-center gap-1">
             <Store className="h-3 w-3" />
             <span>Retirada no Local</span>
           </Badge>
         ) : (
-          <Badge variant="outline" className="bg-slate-50 text-slate-700 border-slate-200/80 font-medium px-2 py-0.5 text-[11px] flex items-center gap-1 max-w-full">
-            <MapPin className="h-3 w-3 text-slate-400 shrink-0" />
+          <Badge variant="outline" className="bg-slate-50 text-slate-700 border-slate-200/80 font-medium px-2 py-0.5 text-xs flex items-center gap-1 max-w-full">
+            <MapPin className="h-3 w-3 text-slate-500 shrink-0" />
             <span className="truncate">{deliverySummary}</span>
           </Badge>
         )}
@@ -279,7 +279,7 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
 
         {/* Loyalty Badge */}
         {order.loyaltyRedemption && (
-          <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 font-semibold px-1.5 py-0.5 text-[10px] flex items-center gap-1 shrink-0" title={`Fidelidade: ${order.loyaltyRedemption.rewardTitle}`}>
+          <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 font-semibold px-1.5 py-0.5 text-xs flex items-center gap-1 shrink-0" title={`Fidelidade: ${order.loyaltyRedemption.rewardTitle}`}>
             <Gift className="h-3 w-3 text-emerald-600" />
             <span className="max-w-[100px] truncate">{order.loyaltyRedemption.rewardTitle}</span>
           </Badge>
@@ -287,7 +287,7 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
 
         {/* OBS Badge */}
         {order.observation && (
-          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 px-1.5 py-0.5 text-[10px] font-bold" title={order.observation}>
+          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 px-1.5 py-0.5 text-xs font-bold" title={order.observation}>
             OBS
           </Badge>
         )}
@@ -308,7 +308,7 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
                 onClick={handleTogglePayment}
                 disabled={isUpdating}
                 title={order.paymentStatus === "PAID" ? "Clique para marcar como Não Pago" : "Clique para marcar como Pago"}
-                className={`group/pay inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-full text-[11px] border transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95 disabled:opacity-50 disabled:pointer-events-none ${
+                className={`group/pay inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-full text-xs border transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95 disabled:opacity-50 disabled:pointer-events-none ${
                   order.paymentStatus === "PAID"
                     ? "bg-emerald-100/90 text-emerald-800 border-emerald-300 hover:bg-emerald-200"
                     : "bg-amber-100/90 text-amber-800 border-amber-300 hover:bg-amber-200"
@@ -329,7 +329,7 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
             </div>
           ) : (
             <Badge 
-              className={`border-0 font-bold px-2 py-0.5 text-[10px] ${
+              className={`border-0 font-bold px-2 py-0.5 text-xs ${
                 order.paymentStatus === "PAID"
                   ? "bg-emerald-100 text-emerald-800"
                   : "bg-amber-100 text-amber-800"
@@ -338,7 +338,7 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
               {order.paymentStatus === "PAID" ? "Pago" : "Pendente"}
             </Badge>
           )}
-          <span className="text-[11px] text-slate-500 font-medium truncate max-w-[110px]">
+          <span className="text-xs text-slate-500 font-medium truncate max-w-[110px]">
             {formatPaymentMethod(order.paymentMethod)}
           </span>
         </div>
@@ -353,7 +353,7 @@ export const OrderKanbanCard: React.FC<OrderKanbanCardProps> = ({
 
       {/* Additional discount/fee information if any */}
       {Boolean((order.paymentDiscount && order.paymentDiscount > 0) || (order.cardFee && order.cardFee > 0)) && (
-        <div className="flex items-center justify-between text-[10px] font-bold pb-2 -mt-1">
+        <div className="flex items-center justify-between text-xs font-bold pb-2 -mt-1">
           {order.paymentDiscount && order.paymentDiscount > 0 ? (
             <span className="text-emerald-600">
               Desc. PIX: -{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(order.paymentDiscount)}

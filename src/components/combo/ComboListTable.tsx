@@ -173,7 +173,7 @@ function InlinePriceInput({ value, onSave }: InlinePriceInputProps) {
       <span className="font-semibold text-sm">
         {value !== undefined ? formatCurrency(value) : "—"}
       </span>
-      <span className="opacity-0 group-hover:opacity-100 text-[10px] text-muted-foreground underline">
+      <span className="opacity-0 group-hover:opacity-100 text-xs text-muted-foreground underline">
         editar
       </span>
     </div>
@@ -497,15 +497,15 @@ export function ComboListTable({
                   <span className="text-xs text-muted-foreground truncate">{getCategoryName(combo.categoryId)}</span>
                   <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                     {combo.isActive ? (
-                      <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 py-0 text-[10px]">Ativo</Badge>
+                      <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 py-0 text-xs">Ativo</Badge>
                     ) : (
-                      <Badge variant="secondary" className="py-0 text-[10px]">Inativo</Badge>
+                      <Badge variant="secondary" className="py-0 text-xs">Inativo</Badge>
                     )}
                     {combo.isFeatured && (
-                      <Badge className="bg-amber-100 text-amber-800 border-amber-200 py-0 text-[10px] font-semibold">⭐ Destaque</Badge>
+                      <Badge className="bg-amber-100 text-amber-800 border-amber-200 py-0 text-xs font-semibold">⭐ Destaque</Badge>
                     )}
                     {combo.discountPercentage > 0 && (
-                      <Badge className="bg-amber-100 text-amber-800 border-amber-200 py-0 text-[10px] font-semibold flex items-center gap-0.5">
+                      <Badge className="bg-amber-100 text-amber-800 border-amber-200 py-0 text-xs font-semibold flex items-center gap-0.5">
                         <Sparkles className="w-2.5 h-2.5" />
                         {combo.discountPercentage}% OFF
                       </Badge>
@@ -516,11 +516,11 @@ export function ComboListTable({
 
               <div className="grid grid-cols-3 gap-2 mt-2 bg-muted/30 p-2 rounded-lg" onClick={(e) => e.stopPropagation()}>
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-muted-foreground font-semibold">Itens</span>
+                  <span className="text-xs text-muted-foreground font-semibold">Itens</span>
                   <span className="text-xs font-semibold">{combo.items?.length || 0} produto(s)</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-muted-foreground font-semibold">Preço Combo</span>
+                  <span className="text-xs text-muted-foreground font-semibold">Preço Combo</span>
                   {onUpdateComboPrice ? (
                     <InlinePriceInput
                       value={Number(combo.price)}
@@ -533,7 +533,7 @@ export function ComboListTable({
                   )}
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-muted-foreground font-semibold">Estoque</span>
+                  <span className="text-xs text-muted-foreground font-semibold">Estoque</span>
                   <span className={`text-xs font-semibold ${(combo.stock ?? 0) <= 0 ? "text-rose-600 font-bold" : ""}`}>
                     {(combo.stock ?? 0) > 0 ? `${combo.stock} un.` : "Esgotado"}
                   </span>
@@ -656,7 +656,7 @@ export function ComboListTable({
                           </span>
                         ))}
                         {(combo.items?.length || 0) > 3 && (
-                          <span className="text-[11px] text-muted-foreground font-semibold">
+                          <span className="text-xs text-muted-foreground font-semibold">
                             + {(combo.items?.length || 0) - 3} outro(s)
                           </span>
                         )}
@@ -675,7 +675,7 @@ export function ComboListTable({
                           <span className="font-semibold text-sm">{formatCurrency(Number(combo.price))}</span>
                         )}
                         {combo.originalPrice > Number(combo.price) && (
-                          <span className="text-[11px] text-muted-foreground line-through">
+                          <span className="text-xs text-muted-foreground line-through">
                             De: {formatCurrency(combo.originalPrice)}
                           </span>
                         )}

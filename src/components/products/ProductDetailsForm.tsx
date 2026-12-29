@@ -221,24 +221,24 @@ export function ProductDetailsForm({
               {profitCalc.hasProfitInfo ? (
                 <div className="grid grid-cols-3 gap-3 text-center">
                   <div className="bg-muted/40 p-3 rounded-xl">
-                    <span className="text-[11px] text-muted-foreground font-semibold block">Lucro Bruto</span>
+                    <span className="text-xs text-muted-foreground font-semibold block">Lucro Bruto</span>
                     <span className={`text-base font-extrabold block ${profitCalc.isNegative ? "text-rose-600" : "text-emerald-600"}`}>
                       {formatCurrency(profitCalc.profit)}
                     </span>
                   </div>
                   <div className="bg-muted/40 p-3 rounded-xl">
-                    <span className="text-[11px] text-muted-foreground font-semibold block">Margem de Lucro</span>
+                    <span className="text-xs text-muted-foreground font-semibold block">Margem de Lucro</span>
                     <span className={`text-base font-extrabold block ${profitCalc.isNegative ? "text-rose-600" : "text-emerald-600"}`}>
                       {profitCalc.marginPercentage.toFixed(2)}%
                     </span>
-                    <span className="text-[10px] text-muted-foreground">(sobre a venda)</span>
+                    <span className="text-xs text-muted-foreground">(sobre a venda)</span>
                   </div>
                   <div className="bg-muted/40 p-3 rounded-xl">
-                    <span className="text-[11px] text-muted-foreground font-semibold block">Markup</span>
+                    <span className="text-xs text-muted-foreground font-semibold block">Markup</span>
                     <span className={`text-base font-extrabold block ${profitCalc.isNegative ? "text-rose-600" : "text-emerald-600"}`}>
                       {profitCalc.markupPercentage.toFixed(2)}%
                     </span>
-                    <span className="text-[10px] text-muted-foreground">(sobre o custo)</span>
+                    <span className="text-xs text-muted-foreground">(sobre o custo)</span>
                   </div>
                 </div>
               ) : (

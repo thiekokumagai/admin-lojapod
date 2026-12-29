@@ -236,7 +236,7 @@ export default function OrderDetailsPage() {
 
   if (!order) {
     return (
-      <div className="flex flex-col items-center justify-center h-[50vh] text-slate-400 space-y-4">
+      <div className="flex flex-col items-center justify-center h-[50vh] text-slate-500 space-y-4">
         <p className="text-sm font-medium">Pedido não encontrado.</p>
         <Button variant="outline" onClick={() => navigate("/pedidos")}>Voltar para pedidos</Button>
       </div>
@@ -272,7 +272,7 @@ export default function OrderDetailsPage() {
           {/* 2. Enviar (Compartilhar) */}
           <button 
             disabled
-            className="w-9 h-9 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 cursor-not-allowed shrink-0" 
+            className="w-9 h-9 rounded-full bg-slate-50 flex items-center justify-center text-slate-500 cursor-not-allowed shrink-0" 
             title="Compartilhar (Em breve)"
           >
             <Send className="h-4 w-4" />
@@ -355,7 +355,7 @@ export default function OrderDetailsPage() {
                         />
                       ) : (
                         <div className="w-full h-full bg-slate-100 flex items-center justify-center">
-                          <span className="text-[10px] text-slate-400 font-medium text-center leading-none px-1">Sem foto</span>
+                          <span className="text-xs text-slate-500 font-medium text-center leading-none px-1">Sem foto</span>
                         </div>
                       )}
                     </div>
@@ -372,7 +372,7 @@ export default function OrderDetailsPage() {
                         {item.productName}
                       </span>
                       {item.variation && (
-                        <span className="block text-xs text-slate-400 font-medium mt-0.5 break-words">
+                        <span className="block text-xs text-slate-500 font-medium mt-0.5 break-words">
                           ({item.variation})
                         </span>
                       )}
@@ -395,7 +395,7 @@ export default function OrderDetailsPage() {
                     <Gift className="w-8 h-8" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider bg-emerald-200/80 px-2 py-0.5 rounded">
+                    <span className="text-xs font-extrabold text-emerald-800 uppercase tracking-wider bg-emerald-200/80 px-2 py-0.5 rounded">
                       Brinde de Fidelidade
                     </span>
                     <span className="text-sm font-bold text-slate-800 block mt-1">
@@ -419,7 +419,7 @@ export default function OrderDetailsPage() {
         <div className="space-y-6">
           {/* Client info */}
           <div className="bg-white rounded-xl border border-slate-200/60 p-6 shadow-sm space-y-3">
-             <h3 className="text-sm uppercase tracking-wider text-slate-400 font-bold mb-1">Cliente</h3>
+             <h3 className="text-sm uppercase tracking-wider text-slate-500 font-bold mb-1">Cliente</h3>
              <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center text-violet-600 shrink-0">
                   <User className="h-5 w-5" />
@@ -440,7 +440,7 @@ export default function OrderDetailsPage() {
           {/* Shipping Address Section */}
           <div className="bg-white rounded-xl border border-slate-200/60 p-6 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm uppercase tracking-wider text-slate-400 font-bold">
+              <h3 className="text-sm uppercase tracking-wider text-slate-500 font-bold">
                 {order.deliveryModality === "STORE_PICKUP" ? "Retirada" : "Endereço de Entrega"}
               </h3>
               {order.deliveryModality !== "STORE_PICKUP" && (
@@ -457,7 +457,7 @@ export default function OrderDetailsPage() {
             {order.deliveryModality === "STORE_PICKUP" ? (
               <div className="text-sm text-slate-600 leading-relaxed font-medium space-y-1">
                 <div className="font-bold text-slate-800 flex items-start gap-2">
-                  <MapPin className="h-4 w-4 text-slate-400 mt-0.5 shrink-0" />
+                  <MapPin className="h-4 w-4 text-slate-500 mt-0.5 shrink-0" />
                   <span>Retirada na Loja</span>
                 </div>
                 <div className="pl-6 text-slate-500 text-xs mt-1">O cliente virá buscar o pedido no estabelecimento.</div>
@@ -465,7 +465,7 @@ export default function OrderDetailsPage() {
             ) : (
               <div className="text-sm text-slate-600 leading-relaxed font-medium space-y-1">
                 <div className="font-bold text-slate-800 flex items-start gap-2">
-                   <MapPin className="h-4 w-4 text-slate-400 mt-0.5 shrink-0" />
+                   <MapPin className="h-4 w-4 text-slate-500 mt-0.5 shrink-0" />
                    <span>{order.street}, {order.number}</span>
                 </div>
                 <div className="pl-6">{order.neighborhood} {order.complement ? `- ${order.complement}` : ""}</div>
@@ -477,7 +477,7 @@ export default function OrderDetailsPage() {
 
           {/* Payment Section */}
           <div className="bg-white rounded-xl border border-slate-200/60 p-6 shadow-sm space-y-3">
-             <h3 className="text-sm uppercase tracking-wider text-slate-400 font-bold">Pagamento</h3>
+             <h3 className="text-sm uppercase tracking-wider text-slate-500 font-bold">Pagamento</h3>
              <div className="space-y-2.5 text-sm font-medium">
                 <div className="flex justify-between text-slate-500">
                   <span>Pagamento</span>
@@ -506,7 +506,7 @@ export default function OrderDetailsPage() {
 
           {/* Financial values summary calculations */}
           <div className="bg-white rounded-xl border border-slate-200/60 p-6 shadow-sm space-y-3 text-sm font-medium">
-            <h3 className="text-sm uppercase tracking-wider text-slate-400 font-bold">Resumo Financeiro</h3>
+            <h3 className="text-sm uppercase tracking-wider text-slate-500 font-bold">Resumo Financeiro</h3>
             <div className="space-y-2.5 pt-1">
               <div className="flex justify-between text-slate-500">
                 <span>Total dos itens ({order.items.length})</span>

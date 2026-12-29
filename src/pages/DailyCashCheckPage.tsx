@@ -78,7 +78,7 @@ function StatusBadge({ status }: { status: CashCheckStatus }) {
 }
 
 function DifferenceText({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-slate-400">—</span>;
+  if (value === null) return <span className="text-slate-500">—</span>;
   const status = Math.abs(value) < 0.005 ? "ok" : value > 0 ? "over" : "short";
   const color = status === "ok" ? "text-emerald-700" : status === "over" ? "text-amber-700" : "text-red-700";
   return (
@@ -95,7 +95,7 @@ function Collapsible({ title, children }: { title: ReactNode; children: ReactNod
     <details className="group rounded-xl border bg-card">
       <summary className="flex cursor-pointer list-none items-center justify-between p-4 text-sm font-semibold text-slate-800">
         <span>{title}</span>
-        <ChevronDown className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-180" />
+        <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" />
       </summary>
       <div className="border-t px-4 pb-4 pt-2">{children}</div>
     </details>
@@ -303,28 +303,28 @@ export default function DailyCashCheckPage() {
                           <div className="flex items-center gap-1.5">
                             <p className="font-medium text-slate-800">{row.label}</p>
                             {updatedRows[row.label] && (
-                              <span className="inline-flex items-center rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                              <span className="inline-flex items-center rounded bg-amber-200 px-1.5 py-0.5 text-xs font-bold text-amber-900">
                                 atualizado agora
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-400">{row.orderCount} pedido(s)</p>
+                          <p className="text-xs text-slate-500">{row.orderCount} pedido(s)</p>
                           {row.label === CASH_LABEL && changeWithCouriers > 0 && (
                             <p className="text-xs font-medium text-amber-700">Troco com motoboys: {brl(changeWithCouriers)}</p>
                           )}
                         </td>
                         <td className="order-3 md:table-cell md:py-2 md:pr-3 md:text-right">
-                          <span className="block text-[11px] uppercase tracking-wide text-slate-400 md:hidden">Sistema</span>
+                          <span className="block text-xs uppercase tracking-wide text-slate-500 md:hidden">Sistema</span>
                           {brl(row.system)}
                         </td>
                         <td className="order-4 text-right font-medium md:table-cell md:py-2 md:pr-3">
-                          <span className="block text-[11px] font-normal uppercase tracking-wide text-slate-400 md:hidden">
+                          <span className="block text-xs font-normal uppercase tracking-wide text-slate-500 md:hidden">
                             Esperado
                           </span>
                           {brl(row.expected)}
                         </td>
                         <td className="order-5 md:table-cell md:py-2 md:pr-3">
-                          <span className="block text-[11px] uppercase tracking-wide text-slate-400 md:hidden">Contado</span>
+                          <span className="block text-xs uppercase tracking-wide text-slate-500 md:hidden">Contado</span>
                           <Input
                             aria-label={`Valor contado em ${row.label}`}
                             type="text"
@@ -336,7 +336,7 @@ export default function DailyCashCheckPage() {
                           />
                         </td>
                         <td className="order-6 self-end text-right md:table-cell md:py-2 md:pr-3">
-                          <span className="block text-[11px] uppercase tracking-wide text-slate-400 md:hidden">Diferença</span>
+                          <span className="block text-xs uppercase tracking-wide text-slate-500 md:hidden">Diferença</span>
                           <span className="inline-flex h-11 items-center md:h-auto">
                             <DifferenceText value={row.difference} />
                           </span>
@@ -392,14 +392,14 @@ export default function DailyCashCheckPage() {
                     <span className="min-w-0 break-words">
                       <span className="font-medium">#{o.orderNumber}</span>{" "}
                       <span className="text-slate-500">{o.customerName}</span>
-                      <span className="block text-xs text-slate-400">
+                      <span className="block text-xs text-slate-500">
                         {timeInStore(o.createdAt)} · {formatPaymentMethod(o.paymentMethod, "Outros")} ·{" "}
                         {ORDER_STATUS_LABEL[o.status] ?? o.status}
                       </span>
                       {o.courierId && (
                         <Link
                           to={`${settlementLink}&courier=${o.courierId}`}
-                          className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-200"
+                          className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 hover:bg-slate-200"
                         >
                           <Bike className="h-3 w-3" /> {o.courierName} · acertar
                         </Link>
@@ -425,7 +425,7 @@ export default function DailyCashCheckPage() {
                     <span className="min-w-0 break-words">
                       <span className="font-medium">#{o.orderNumber}</span>{" "}
                       <span className="text-slate-500">{o.customerName}</span>
-                      <span className="block text-xs text-slate-400">
+                      <span className="block text-xs text-slate-500">
                         {timeInStore(o.paymentDate)} · {formatPaymentMethod(o.paymentMethod, "Outros")}
                       </span>
                     </span>
@@ -445,7 +445,7 @@ export default function DailyCashCheckPage() {
                   <li key={t.id} className="flex items-center justify-between gap-3 py-2">
                     <span className="min-w-0 break-words">
                       {t.description}
-                      <span className="block text-xs text-slate-400">{timeInStore(t.date)}</span>
+                      <span className="block text-xs text-slate-500">{timeInStore(t.date)}</span>
                     </span>
                     <span className={`shrink-0 font-medium ${t.type === "OUTFLOW" ? "text-red-600" : "text-emerald-700"}`}>
                       {t.type === "OUTFLOW" ? "−" : "+"}

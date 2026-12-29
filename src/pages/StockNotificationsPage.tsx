@@ -243,7 +243,7 @@ export default function StockNotificationsPage() {
       <div className="flex flex-col sm:flex-row items-center gap-3 bg-white/70 backdrop-blur-md p-4 rounded-2xl border border-slate-200/60 shadow-sm">
         {/* Input de Busca de Cliente ou Telefone */}
         <div className="relative w-full sm:flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input
             type="text"
             placeholder="Buscar por cliente ou telefone..."
@@ -332,7 +332,7 @@ export default function StockNotificationsPage() {
                           className="h-12 w-12 rounded-xl object-cover border shrink-0"
                         />
                       ) : (
-                        <div className="h-12 w-12 rounded-xl bg-slate-100 border flex items-center justify-center text-slate-400 shrink-0">
+                        <div className="h-12 w-12 rounded-xl bg-slate-100 border flex items-center justify-center text-slate-500 shrink-0">
                           <Package className="h-5 w-5" />
                         </div>
                       )}
@@ -350,12 +350,12 @@ export default function StockNotificationsPage() {
                     </div>
                     <div className="shrink-0">
                       {item.status === "NOTIFIED" ? (
-                        <Badge variant="outline" className="text-blue-700 border-blue-200 bg-blue-50 text-[10px] px-2 py-0.5">
+                        <Badge variant="outline" className="text-blue-700 border-blue-200 bg-blue-50 text-xs px-2 py-0.5">
                           <CheckCircle2 className="h-3 w-3 mr-1" />
                           Notificado
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-amber-700 border-amber-200 bg-amber-50 text-[10px] px-2 py-0.5">
+                        <Badge variant="outline" className="text-amber-700 border-amber-200 bg-amber-50 text-xs px-2 py-0.5">
                           Aguardando
                         </Badge>
                       )}
@@ -365,25 +365,25 @@ export default function StockNotificationsPage() {
                   <div className="p-3 bg-slate-50 rounded-xl flex items-center justify-between gap-2 border border-slate-100 text-xs">
                     <div>
                       <div className="font-semibold text-slate-900">{item.customerName}</div>
-                      <div className="text-slate-500 font-mono text-[11px] mt-0.5">{item.customerPhone}</div>
+                      <div className="text-slate-500 font-mono text-xs mt-0.5">{item.customerPhone}</div>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block mb-0.5">
+                      <span className="text-xs text-slate-500 uppercase font-bold tracking-wider block mb-0.5">
                         Estoque
                       </span>
                       {item.currentStock > 0 ? (
-                        <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 font-semibold text-[11px] border border-emerald-200 px-2 py-0.5">
+                        <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 font-semibold text-xs border border-emerald-200 px-2 py-0.5">
                           🟢 {item.currentStock} un
                         </Badge>
                       ) : (
-                        <Badge variant="secondary" className="text-slate-500 font-normal text-[11px] px-2 py-0.5">
+                        <Badge variant="secondary" className="text-slate-500 font-normal text-xs px-2 py-0.5">
                           🔴 Esgotado
                         </Badge>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs text-slate-400">
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs text-slate-500">
                     <span>
                       {new Date(item.createdAt).toLocaleDateString("pt-BR", {
                         day: "2-digit",
@@ -411,7 +411,7 @@ export default function StockNotificationsPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-9 w-9 rounded-xl text-slate-400 hover:text-destructive hover:bg-rose-50"
+                        className="h-9 w-9 rounded-xl text-slate-500 hover:text-destructive hover:bg-rose-50"
                         onClick={() => {
                           if (window.confirm("Deseja realmente remover este aviso?")) {
                             deleteMutation.mutate(item.id);

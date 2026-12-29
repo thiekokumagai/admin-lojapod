@@ -74,11 +74,11 @@ export function AttentionStrip({ items, loading, onSeeAll }: AttentionStripProps
               {item.amount !== null && (
                 <span className="block text-sm font-extrabold tabular-nums text-foreground">
                   {formatBRL(item.amount)}
-                  {item.estimated && <span className="ml-1 text-[10px] font-medium text-muted-foreground">estimativa</span>}
+                  {item.estimated && <span className="ml-1 text-xs font-medium text-muted-foreground">estimativa</span>}
                 </span>
               )}
               {item.actionLabel && (
-                <span className="flex items-center gap-1 text-[11px] font-semibold text-primary">
+                <span className="flex items-center gap-1 text-xs font-semibold text-primary">
                   {item.actionLabel}
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </span>

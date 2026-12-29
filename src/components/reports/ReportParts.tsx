@@ -30,10 +30,10 @@ export function StatCard({ label, value, hint, tone = "default", delta, deltaLab
   return (
     <Card className="border border-border rounded-2xl shadow-sm" data-testid={testId}>
       <CardContent className="p-4 space-y-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
         <p className={`text-xl sm:text-2xl font-extrabold tabular-nums leading-tight ${TONE[tone]}`}>{value}</p>
         {delta && deltaLabel && <KpiDeltaLine delta={delta} label={deltaLabel} />}
-        {hint && <p className="text-[11px] text-muted-foreground leading-snug">{hint}</p>}
+        {hint && <p className="text-xs text-muted-foreground leading-snug">{hint}</p>}
       </CardContent>
     </Card>
   );
@@ -146,7 +146,7 @@ export function BucketList({
           >
             <div className="h-full rounded-full bg-primary/70" style={{ width: `${Math.min(100, it.percentual)}%` }} />
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {it.pedidos} {it.pedidos === 1 ? "pedido" : "pedidos"} · {it.percentual.toLocaleString("pt-BR")}%
           </p>
         </li>

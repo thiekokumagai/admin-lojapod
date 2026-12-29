@@ -58,7 +58,7 @@ export function StockTab({ stats, loading }: StockTabProps) {
   return (
     <div className="space-y-6">
       {/* Atualização automática: sem botão, só um aviso discreto de quando foi a última */}
-      <p className="text-[11px] text-muted-foreground" aria-live="polite" data-testid="stock-auto-refresh">
+      <p className="text-xs text-muted-foreground" aria-live="polite" data-testid="stock-auto-refresh">
         Atualiza sozinho a cada minuto{updatedAt ? ` · última atualização às ${updatedAt}` : ""}
       </p>
 
@@ -124,7 +124,7 @@ export function StockTab({ stats, loading }: StockTabProps) {
                   <p className="text-xs font-bold text-rose-950 group-hover:underline">
                     {opportunitiesData?.kpis.criticalCount ?? "--"} produtos podem acabar
                   </p>
-                  <p className="text-[11px] text-rose-700 font-medium">Abre produtos críticos</p>
+                  <p className="text-xs text-rose-700 font-medium">Abre produtos críticos</p>
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-rose-400 group-hover:translate-x-0.5 transition-transform" />
@@ -141,7 +141,7 @@ export function StockTab({ stats, loading }: StockTabProps) {
                   <p className="text-xs font-bold text-amber-950 group-hover:underline">
                     {opportunitiesData?.kpis.lowStockCount ?? "--"} abaixo do mínimo
                   </p>
-                  <p className="text-[11px] text-amber-700 font-medium">Abre reposição rápida</p>
+                  <p className="text-xs text-amber-700 font-medium">Abre reposição rápida</p>
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
@@ -158,10 +158,10 @@ export function StockTab({ stats, loading }: StockTabProps) {
                   <p className="text-xs font-bold text-slate-900 group-hover:underline">
                     R$ {(opportunitiesData?.kpis.stagnantCapital ?? 0).toLocaleString("pt-BR", { minimumFractionDigits: 0 })} parados
                   </p>
-                  <p className="text-[11px] text-slate-600 font-medium">Abre produtos parados (+45d)</p>
+                  <p className="text-xs text-slate-600 font-medium">Abre produtos parados (+45d)</p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="h-4 w-4 text-slate-500 group-hover:translate-x-0.5 transition-transform" />
             </button>
 
             {/* ⛔ Zerados */}
@@ -175,7 +175,7 @@ export function StockTab({ stats, loading }: StockTabProps) {
                   <p className="text-xs font-bold text-neutral-900 group-hover:underline">
                     {opportunitiesData?.kpis.outOfStockCount ?? "--"} produtos zerados
                   </p>
-                  <p className="text-[11px] text-neutral-600 font-medium">Abre produtos sem estoque</p>
+                  <p className="text-xs text-neutral-600 font-medium">Abre produtos sem estoque</p>
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
@@ -194,7 +194,7 @@ export function StockTab({ stats, loading }: StockTabProps) {
             <div>
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 Sugestões & Oportunidades do Dia
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                <span className="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                   Alocação de Capital
                 </span>
               </h2>
@@ -235,7 +235,7 @@ export function StockTab({ stats, loading }: StockTabProps) {
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <span
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${
+                      className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${
                         item.variant === "purple"
                           ? "bg-purple-50 text-purple-700 border-purple-200"
                           : item.variant === "success"
@@ -249,7 +249,7 @@ export function StockTab({ stats, loading }: StockTabProps) {
                     >
                       {item.badge}
                     </span>
-                    <span className="text-[10px] text-muted-foreground font-medium uppercase truncate max-w-[120px]">
+                    <span className="text-xs text-muted-foreground font-medium uppercase truncate max-w-[120px]">
                       {item.categoryName}
                     </span>
                   </div>
@@ -262,7 +262,7 @@ export function StockTab({ stats, loading }: StockTabProps) {
                   </div>
 
                   <div className="pt-2.5 border-t border-border/60 flex items-center justify-between">
-                    <div className="text-[11px]">
+                    <div className="text-xs">
                       <span className="text-muted-foreground">{item.metricLabel}: </span>
                       <span className="font-bold text-foreground">{item.metricValue}</span>
                     </div>

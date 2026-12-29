@@ -68,7 +68,7 @@ export function ProductSearch({ onSelectProduct, onSelectCombo }: ProductSearchP
   return (
     <div className="relative">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
         <Input 
           placeholder="Buscar produto ou combo por nome..." 
           className="pl-9 h-11"
@@ -85,14 +85,14 @@ export function ProductSearch({ onSelectProduct, onSelectCombo }: ProductSearchP
         <div className="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-72 overflow-auto">
           {isLoading ? (
             <div className="flex justify-center p-4">
-              <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+              <Loader2 className="h-5 w-5 animate-spin text-slate-500" />
             </div>
           ) : hasResults ? (
             <div className="py-1 divide-y divide-slate-100">
               {/* Seção de Combos */}
               {combos.length > 0 && (
                 <div>
-                  <div className="px-3 py-1.5 text-[11px] font-bold text-indigo-700 bg-indigo-50/70 uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="px-3 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50/70 uppercase tracking-wider flex items-center gap-1.5">
                     <Boxes className="w-3.5 h-3.5 text-indigo-600" /> Combos ({combos.length})
                   </div>
                   {combos.map((combo) => (
@@ -130,7 +130,7 @@ export function ProductSearch({ onSelectProduct, onSelectCombo }: ProductSearchP
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-semibold text-slate-800 text-sm truncate">{combo.name}</span>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 bg-indigo-100 text-indigo-700 rounded">
+                            <span className="text-xs font-bold px-1.5 py-0.5 bg-indigo-100 text-indigo-700 rounded">
                               Combo
                             </span>
                           </div>
@@ -157,7 +157,7 @@ export function ProductSearch({ onSelectProduct, onSelectCombo }: ProductSearchP
               {products.length > 0 && (
                 <div>
                   {combos.length > 0 && (
-                    <div className="px-3 py-1.5 text-[11px] font-bold text-slate-500 bg-slate-50 uppercase tracking-wider">
+                    <div className="px-3 py-1.5 text-xs font-bold text-slate-500 bg-slate-50 uppercase tracking-wider">
                       Produtos ({products.length})
                     </div>
                   )}
@@ -176,14 +176,14 @@ export function ProductSearch({ onSelectProduct, onSelectCombo }: ProductSearchP
                           <img src={buildImageUrl(product.images[0].url)} alt={product.title} className="w-10 h-10 rounded-md object-cover border shrink-0" />
                         ) : (
                           <div className="w-10 h-10 rounded-md bg-slate-100 flex items-center justify-center shrink-0">
-                            <span className="text-xs text-slate-400">Sem img</span>
+                            <span className="text-xs text-slate-500">Sem img</span>
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className="font-semibold text-slate-800 text-sm truncate">{product.title}</span>
                             {product.isSoldByWeight && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded shrink-0">
+                              <span className="text-xs font-bold px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded shrink-0">
                                 Por kg
                               </span>
                             )}

@@ -23,7 +23,7 @@ export function SortChips({
           type="button"
           onClick={() => onChange(opt.id)}
           aria-pressed={value === opt.id}
-          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
+          className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
             value === opt.id
               ? "bg-primary text-primary-foreground shadow-sm"
               : "bg-muted text-muted-foreground hover:text-foreground"
@@ -128,7 +128,7 @@ export function TopProducts({
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-foreground line-clamp-2 break-words">{item.title}</p>
-                      <p className="text-[11px] text-muted-foreground truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {item.categoryTitle} · {formatPct(Number(share.toFixed(1)))} das vendas
                       </p>
                     </div>

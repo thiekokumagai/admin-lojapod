@@ -32,7 +32,7 @@ const mobileNavItems = [
 
 export function MobileBottomNav() {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border md:hidden pb-[env(safe-area-inset-bottom)] shadow-lg">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 glass-surface border-t border-border md:hidden pb-[env(safe-area-inset-bottom)] shadow-lg">
       <div className="flex h-16 items-center justify-around px-1">
         {mobileNavItems.filter((item) => canAccessPath(item.url)).map((item) => {
           const Icon = item.icon;
@@ -43,7 +43,7 @@ export function MobileBottomNav() {
               end={item.exact}
               className={({ isActive }) =>
                 cn(
-                  "flex flex-col items-center justify-center flex-1 py-1 text-[11px] font-medium transition-all duration-200 select-none",
+                  "flex flex-col items-center justify-center flex-1 py-1 text-xs font-medium transition-all duration-200 select-none",
                   isActive
                     ? "text-primary font-bold"
                     : "text-muted-foreground hover:text-foreground"
@@ -60,7 +60,7 @@ export function MobileBottomNav() {
                   >
                     <Icon className={cn("h-5 w-5", isActive ? "stroke-[2.5px]" : "stroke-[1.75px]")} />
                   </div>
-                  <span className="truncate max-w-[76px] leading-tight text-[10px] mt-0.5">
+                  <span className="truncate max-w-[76px] leading-tight text-xs mt-0.5">
                     {item.title}
                   </span>
                 </>
