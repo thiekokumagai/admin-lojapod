@@ -8,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cashRegisterService } from "@/services/cash-register.service";
+import { useSettings } from "@/hooks/useSettings";
+import { getStoreTimezone, getLocalDateKey } from "@/utils/date-timezone";
 import { getAuthSession } from "@/lib/auth";
 import { formatPaymentMethod } from "@/utils/payment-method";
 import { changeFromDrawerKey } from "@/utils/courier-settlement";
@@ -20,15 +22,11 @@ import {
   type CashCheckStatus,
 } from "@/utils/daily-cash-check";
 
-const STORE_TIMEZONE = "America/Campo_Grande";
-
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const todayInStore = () => new Intl.DateTimeFormat("en-CA", { timeZone: STORE_TIMEZONE }).format(new Date());
-
-const timeInStore = (value: string | null) =>
+const timeInStore = (value: string | null, timeZone: string) =>
   value
-    ? new Intl.DateTimeFormat("pt-BR", { timeZone: STORE_TIMEZONE, hour: "2-digit", minute: "2-digit" }).format(
+    ? new Intl.DateTimeFormat("pt-BR", { timeZone, hour: "2-digit", minute: "2-digit" }).format(
         new Date(value),
       )
     : "—";
@@ -103,8 +101,11 @@ function Collapsible({ title, children }: { title: ReactNode; children: ReactNod
 }
 
 export default function DailyCashCheckPage() {
-  const [date, setDate] = useState(todayInStore);
-  const [counts, setCounts] = useState<SavedCounts>(() => loadCounts(todayInStore()));
+  const { data: settings } = useSettings();
+  const storeTimeZone = useMemo(() => getStoreTimezone(settings), [settings]);
+  const todayStr = useMemo(() => getLocalDateKey(storeTimeZone), [storeTimeZone]);
+  const [date, setDate] = useState(todayStr);
+  const [counts, setCounts] = useState<SavedCounts>(() => loadCounts(todayStr));
 
   useEffect(() => {
     setCounts(loadCounts(date));
@@ -199,7 +200,7 @@ export default function DailyCashCheckPage() {
             id="cash-check-date"
             type="date"
             value={date}
-            max={todayInStore()}
+            max={todayStr}
             onChange={(e) => e.target.value && setDate(e.target.value)}
             className="h-11 w-full md:h-10 md:w-44"
           />
@@ -393,7 +394,7 @@ export default function DailyCashCheckPage() {
                       <span className="font-medium">#{o.orderNumber}</span>{" "}
                       <span className="text-slate-500">{o.customerName}</span>
                       <span className="block text-xs text-slate-500">
-                        {timeInStore(o.createdAt)} · {formatPaymentMethod(o.paymentMethod, "Outros")} ·{" "}
+                        {timeInStore(o.createdAt, storeTimeZone)} · {formatPaymentMethod(o.paymentMethod, "Outros")} ·{" "}
                         {ORDER_STATUS_LABEL[o.status] ?? o.status}
                       </span>
                       {o.courierId && (
@@ -426,7 +427,7 @@ export default function DailyCashCheckPage() {
                       <span className="font-medium">#{o.orderNumber}</span>{" "}
                       <span className="text-slate-500">{o.customerName}</span>
                       <span className="block text-xs text-slate-500">
-                        {timeInStore(o.paymentDate)} · {formatPaymentMethod(o.paymentMethod, "Outros")}
+                        {timeInStore(o.paymentDate, storeTimeZone)} · {formatPaymentMethod(o.paymentMethod, "Outros")}
                       </span>
                     </span>
                     <span className="shrink-0 font-medium">{brl(o.totalReceived)}</span>
@@ -445,7 +446,7 @@ export default function DailyCashCheckPage() {
                   <li key={t.id} className="flex items-center justify-between gap-3 py-2">
                     <span className="min-w-0 break-words">
                       {t.description}
-                      <span className="block text-xs text-slate-500">{timeInStore(t.date)}</span>
+                      <span className="block text-xs text-slate-500">{timeInStore(t.date, storeTimeZone)}</span>
                     </span>
                     <span className={`shrink-0 font-medium ${t.type === "OUTFLOW" ? "text-red-600" : "text-emerald-700"}`}>
                       {t.type === "OUTFLOW" ? "−" : "+"}

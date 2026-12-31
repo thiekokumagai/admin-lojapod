@@ -1,4 +1,5 @@
 import type { DashboardRange } from "@/hooks/useDashboard";
+import { DEFAULT_STORE_TIMEZONE, getLocalDateKey } from "@/utils/date-timezone";
 
 export type FilterType = "today" | "7days" | "30days" | "6months" | "year" | "custom";
 
@@ -19,20 +20,26 @@ export const COMPARISON_LABEL: Record<FilterType, string> = {
   custom: "vs. período anterior",
 };
 
-// Envia a data LOCAL (YYYY-MM-DD). A API converte para início/fim do dia no fuso da loja.
-// Usar toISOString() aqui jogava o fim do dia para o dia seguinte em UTC, fazendo "Hoje"
-// virar 2 dias (e perder o gráfico por hora).
+// Envia a data da loja (YYYY-MM-DD). A API converte para início/fim do dia no fuso da loja.
 export const toLocalDateStr = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-export function getPresetRange(filter: Exclude<FilterType, "custom">, now: Date = new Date()): DashboardRange {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const start = new Date(today);
-  if (filter === "7days") start.setDate(start.getDate() - 6);
-  else if (filter === "30days") start.setDate(start.getDate() - 29);
-  else if (filter === "6months") start.setMonth(start.getMonth() - 6);
-  else if (filter === "year") start.setFullYear(start.getFullYear() - 1);
-  return { start: toLocalDateStr(start), end: toLocalDateStr(today) };
+const formatUtcDateKey = (d: Date) =>
+  `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+
+export function getPresetRange(
+  filter: Exclude<FilterType, "custom">,
+  now: Date = new Date(),
+  timeZone: string = DEFAULT_STORE_TIMEZONE,
+): DashboardRange {
+  const endKey = getLocalDateKey(timeZone, now);
+  const [y, m, d] = endKey.split("-").map(Number);
+  const start = new Date(Date.UTC(y, m - 1, d));
+  if (filter === "7days") start.setUTCDate(start.getUTCDate() - 6);
+  else if (filter === "30days") start.setUTCDate(start.getUTCDate() - 29);
+  else if (filter === "6months") start.setUTCMonth(start.getUTCMonth() - 6);
+  else if (filter === "year") start.setUTCFullYear(start.getUTCFullYear() - 1);
+  return { start: formatUtcDateKey(start), end: endKey };
 }
 
 /** "Hoje", "Últimos 7 dias", "01/11 a 14/11"… para o subtítulo da tela. */

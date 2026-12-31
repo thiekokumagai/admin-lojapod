@@ -26,6 +26,7 @@ import {
   type DashboardRange,
 } from "@/hooks/useDashboard";
 import { useStoreDiagnosis } from "@/hooks/useStoreDiagnosis";
+import { getStoreTimezone } from "@/utils/date-timezone";
 import { COMPARISON_LABEL, describeRange, getPresetRange, type FilterType } from "@/lib/dashboard-range";
 
 type ActiveTab = "resumo" | "produtos" | "estoque" | "diagnostico";
@@ -48,6 +49,7 @@ const isDashboardQuery = (key: unknown) =>
 
 export default function DashboardPage() {
   const { data: settings, isLoading: isLoadingSettings } = useSettings();
+  const storeTimeZone = useMemo(() => getStoreTimezone(settings), [settings]);
   const { data: ordersData, isLoading: isLoadingOrders } = useOrders(undefined, undefined, undefined, undefined, 1, 1);
   const queryClient = useQueryClient();
 
@@ -65,8 +67,8 @@ export default function DashboardPage() {
   const [rankingSort, setRankingSort] = useState<BestSellerSort>(DEFAULT_RANKING_SORT);
 
   const range = useMemo<DashboardRange | null>(
-    () => (filter === "custom" ? appliedCustom : getPresetRange(filter)),
-    [filter, appliedCustom],
+    () => (filter === "custom" ? appliedCustom : getPresetRange(filter, new Date(), storeTimeZone)),
+    [filter, appliedCustom, storeTimeZone],
   );
 
   // Na aba Estoque os números de estoque (que vêm do /stats) se atualizam sozinhos.

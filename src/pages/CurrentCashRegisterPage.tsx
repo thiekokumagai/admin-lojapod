@@ -10,6 +10,8 @@ import { cashRegisterService } from "@/services/cash-register.service";
 import { courierSettlementService } from "@/services/courier-settlement.service";
 import { useStoreRealtime } from "@/hooks/useStoreRealtime";
 import { hasPermission } from "@/lib/permissions";
+import { useSettings } from "@/hooks/useSettings";
+import { getStoreTimezone } from "@/utils/date-timezone";
 
 interface CurrentCashRegisterPageProps {
   tab?: "caixa" | "conferencia" | "acerto-motoboy";
@@ -18,6 +20,8 @@ interface CurrentCashRegisterPageProps {
 export default function CurrentCashRegisterPage({ tab }: CurrentCashRegisterPageProps) {
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { data: settings } = useSettings();
+  const storeTimeZone = useMemo(() => getStoreTimezone(settings), [settings]);
 
   const activeTab: "caixa" | "conferencia" | "acerto-motoboy" =
     tab ??
@@ -30,9 +34,9 @@ export default function CurrentCashRegisterPage({ tab }: CurrentCashRegisterPage
   const todayStr = useMemo(
     () =>
       new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Campo_Grande",
+        timeZone: storeTimeZone,
       }).format(new Date()),
-    [],
+    [storeTimeZone],
   );
 
   // Consulta de caixas

@@ -9,6 +9,8 @@ import { useStoreRealtime } from "@/hooks/useStoreRealtime";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { generateCashRegisterPDF } from "@/utils/cash-register-pdf";
+import { useSettings } from "@/hooks/useSettings";
+import { getStoreTimezone } from "@/utils/date-timezone";
 import {
   Table,
   TableBody,
@@ -73,6 +75,8 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
   const { id: paramId } = useParams();
   const id = currentId || paramId;
   const queryClient = useQueryClient();
+  const { data: settings } = useSettings();
+  const timeZone = getStoreTimezone(settings);
 
   const [isTxOpen, setIsTxOpen] = useState(false);
   const [txType, setTxType] = useState<"ENTRY" | "OUTFLOW">("OUTFLOW");
@@ -183,8 +187,6 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
     style: "currency",
     currency: "BRL",
   });
-
-  const timeZone = "America/Campo_Grande";
   const todayStr = new Date().toLocaleDateString("en-CA", { timeZone });
 
   const ordersToday = orders.filter((order: any) => {
@@ -206,8 +208,11 @@ export default function CashRegisterDetailsPage({ currentId }: { currentId?: str
     const itemsQty = order.items?.reduce((itemAcc: number, item: any) => itemAcc + (item.quantity || 0), 0) || 0;
     return acc + itemsQty;
   }, 0);
-  const faturamentoTotalCaixa = summary.totalGross || summary.totalReceived;
-  const ticketMedioCaixa = pedidosTotaisCaixa > 0 ? (faturamentoTotalCaixa / pedidosTotaisCaixa) : 0;
+  const vendasTotaisCaixa =
+    summary.totalReceived !== undefined
+      ? Number(summary.totalReceived) || 0
+      : orders.reduce((acc: number, order: { totalReceived?: number }) => acc + (Number(order.totalReceived) || 0), 0);
+  const ticketMedioCaixa = pedidosTotaisCaixa > 0 ? (vendasTotaisCaixa / pedidosTotaisCaixa) : 0;
 
   const totalsByMethodToday = ordersToday.reduce((acc: Record<string, number>, order: any) => {
     const method = order.paymentMethod || 'Outros';

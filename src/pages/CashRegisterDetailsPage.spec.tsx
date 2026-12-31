@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 // Mock React Router
 vi.mock("react-router-dom", () => ({
   useParams: vi.fn(() => ({ id: "register-1" })),
+  useNavigate: vi.fn(() => vi.fn()),
   Link: ({ children, to }: any) => <a href={to}>{children}</a>,
 }));
 
@@ -18,6 +19,8 @@ vi.mock("@tanstack/react-query", () => ({
 }));
 
 // Mock Cash Register Service
+vi.mock("@/components/OrderDetailDrawer", () => ({ default: () => null }));
+
 vi.mock("@/services/cash-register.service", () => ({
   cashRegisterService: {
     getSummary: vi.fn(),
@@ -105,4 +108,43 @@ describe("CashRegisterDetailsPage", () => {
     expect(screen.getAllByText("Bob Jones").length).toBeGreaterThan(0);
     expect(screen.getAllByText("#1001").length).toBeGreaterThan(0);
   });
+
+  it("calcula Ticket Médio (Caixa) apenas com vendas (totalReceived), ignorando entradas manuais", () => {
+    const dataWithEntries = {
+      ...mockData,
+      summary: {
+        ...mockData.summary,
+        totalReceived: 500.0,
+        totalEntries: 6000.0,
+        totalGross: 6500.0,
+      },
+    };
+    vi.mocked(useQuery).mockReturnValue({ data: dataWithEntries, isLoading: false } as unknown as ReturnType<typeof useQuery>);
+
+    render(<CashRegisterDetailsPage />);
+
+    expect(screen.getByText(/250,00/)).toBeInTheDocument();
+    expect(screen.queryByText(/3.250,00/)).not.toBeInTheDocument();
+  });
+
+  it("exibe Ticket Médio (Caixa) zerado quando não há pedidos", () => {
+    const emptyData = {
+      ...mockData,
+      summary: {
+        ...mockData.summary,
+        totalReceived: 0,
+        totalEntries: 6000.0,
+        totalGross: 6000.0,
+        orderCount: 0,
+      },
+      orders: [],
+    };
+    vi.mocked(useQuery).mockReturnValue({ data: emptyData, isLoading: false } as unknown as ReturnType<typeof useQuery>);
+
+    render(<CashRegisterDetailsPage />);
+
+    const label = screen.getByText("Ticket Médio (Caixa)");
+    expect(label.parentElement).toHaveTextContent(/0,00/);
+  });
+
 });
